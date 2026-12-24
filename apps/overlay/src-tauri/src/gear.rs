@@ -216,6 +216,7 @@ Sanctuary Sword
     #[test]
     #[ignore]
     fn live_wear() {
+        pob2svc::accept_from_env();
         let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../builds/sunderstorm_maa");
         let d = std::env::temp_dir().join(format!("ovl-wear-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();

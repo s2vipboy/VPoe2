@@ -54,6 +54,17 @@ const ROOMS: Record<string, any> = {
   Helmet: { slot: "Helmet", item: "Blood Price", unique: true, dps: 4, ehp: 9.2, mods: ["+109 to maximum Life"] },
 };
 
+const UPDATE_NOTES: Record<string, [string, string]> = {
+  app: ["new", "1.0.0 → 1.0.1"], pob2: ["done", "0.2.0 → 0.2.24 · PoB2 0.27.0"], data: ["ok", "Patch 1.0.1"], prices: ["error", "không tải được: timeout"], filter: ["skip", "Chưa cài filter từ app"],
+};
+async function mockUpdate(ids: string[]) {
+  for (const id of ids) {
+    void emit("update-step", { id, state: "run", note: "Đang kiểm…" });
+    await new Promise((r) => setTimeout(r, 300));
+    void emit("update-step", { id, state: UPDATE_NOTES[id][0], note: UPDATE_NOTES[id][1] });
+  }
+}
+
 export function install(): void {
   const q = new URLSearchParams(location.search);
   const label = q.get("w") ?? "main";
@@ -126,10 +137,16 @@ export function install(): void {
     read_clipboard_once: () => clip,
     measure_build: () => d.sheet,
     get_cached_stats: () => d.sheet,
-    check_item: () => ({
-      item,
-      results: [{ slot: "Boots", dpsKey: "TotalDPS", dpsBefore: 18250, dpsAfter: 18250, ehpBefore: 6420, ehpAfter: 6890, lifeBefore: 1450, lifeAfter: 1512, deltas: [], warnings: [] }],
-    }),
+    update_all: () => mockUpdate(["app", "pob2", "data", "prices", "filter"]),
+    pob2_install: async () => { await mockUpdate(["pob2"]); q.delete("nopob"); },
+    pob2_gate_accept: () => { q.delete("gate"); },
+    check_item: () => {
+      if (q.has("gate")) throw '[RED_TEXT_GATE_REQUIRED] {"key":"ab12","effects":["Knight: Lead the Crusade: Skills which require Glory generate 3 Glory every 2 seconds","Runemark"]}';
+      return {
+        item,
+        results: [{ slot: "Boots", dpsKey: "TotalDPS", dpsBefore: 18250, dpsAfter: 18250, ehpBefore: 6420, ehpAfter: 6890, lifeBefore: 1450, lifeAfter: 1512, deltas: [], warnings: [] }],
+      };
+    },
     builds_that_use: () => ({ builds: [], skipped: 0 }),
     advise_item: () => ({ ...(q.get("lose") ? { verdict: "need_price", label: "Không hơn đồ đang mặc", tone: "dim" } : { verdict: "consider", label: "Cân nhắc", tone: "amber" }), priceLowEx: null, priceHighEx: null, reasons: [q.get("lang") === "en" ? "EHP +7%" : "EHP tăng 7%"], unique: null }),
     upgrade_slots: () => ["Weapon 1", "Weapon 2", "Helmet", "Gloves", "Boots", "Ring 1", "Charm 1", "Jewel 19598"],

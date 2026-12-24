@@ -819,7 +819,7 @@ fn major_minor(s: &str) -> Option<(u32, u32)> {
 pub fn engine_note(exiledb_patch: &str, tree: Option<&str>) -> Option<String> {
     let tree = tree?;
     if major_minor(exiledb_patch)? > major_minor(tree)? {
-        Some(format!("Engine PoB2 (cây {tree}) có thể chưa có patch {exiledb_patch} — chạy `pob2 bootstrap` khi có bản cập nhật"))
+        Some(format!("Engine PoB2 (cây {tree}) có thể chưa có patch {exiledb_patch}. Bấm Cập nhật tất cả."))
     } else {
         None
     }
@@ -1518,7 +1518,7 @@ mod tests {
         assert_eq!(engine_note("0.4.0", Some("1.0")), None);
         assert_eq!(engine_note("1.0.0", None), None);
         let n = engine_note("1.1.0", Some("1.0")).unwrap();
-        assert!(n.contains("cây 1.0") && n.contains("patch 1.1.0") && n.contains("pob2 bootstrap"));
+        assert!(n.contains("cây 1.0") && n.contains("patch 1.1.0") && n.contains("Cập nhật tất cả"));
     }
 
     #[test]

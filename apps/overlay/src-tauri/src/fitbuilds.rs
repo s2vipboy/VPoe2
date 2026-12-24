@@ -134,6 +134,9 @@ fn cache_key(text: &str, builds: &[BuildSummary]) -> String {
     k
 }
 
+/// Mỗi build có danh sách hiệu ứng riêng, nên phải xác nhận ở chính build đó.
+const GATED: &str = "Có hiệu ứng pob2 chưa mô phỏng. Chọn build này rồi soi một món để xác nhận.";
+
 fn run_build(
     idx: usize,
     dir: &Path,
@@ -163,6 +166,7 @@ fn what_if_build(pob: &Pob2, target: &str, slots: &[&'static str], tmp_s: &str) 
                 deltas: Vec::new(),
                 warnings: Vec::new(),
             }),
+            Err(pob2_client::Pob2Error::Gate { .. }) => return Err(GATED.into()),
             Err(e) => return Err(check::pob2_err(e)),
         }
     }
@@ -203,6 +207,9 @@ pub fn builds_that_use_blocking(
     let _ = std::fs::remove_file(&tmp);
     pob2svc::still_wanted()?;
     let res = FitResult { builds: rank(results), skipped };
+    if res.builds.iter().any(|b| b.error.as_deref() == Some(GATED)) {
+        return Ok(res); // xác nhận xong là phải tính lại
+    }
     let mut c = CACHE.lock().unwrap_or_else(|p| p.into_inner());
     if c.len() >= CACHE_CAP {
         c.remove(0);

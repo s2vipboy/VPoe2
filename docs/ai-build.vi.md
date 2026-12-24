@@ -19,11 +19,11 @@ Kiểm ngày 24/12/2026, trên Windows 11. Câu lệnh đã chạy thử thật 
 
 ## Chuẩn bị một lần
 
-1. Cài pob2: mở PowerShell, dán lệnh này rồi nhấn Enter.
+1. Cài pob2. Trong VPoe2, vào Cài đặt → Dữ liệu & sự cố, bấm **Cập nhật tất cả**. Không dùng VPoe2 thì mở PowerShell, dán lệnh này rồi nhấn Enter.
    ```powershell
    irm https://raw.githubusercontent.com/Path-of-Agents/pob4agents/main/install-poe2.ps1 | iex
    ```
-2. Mở cửa sổ PowerShell **mới**, gõ `pob2 --version`. Thấy số phiên bản là được.
+2. Mở cửa sổ PowerShell **mới**, gõ `pob2 --version`. Thấy số phiên bản là được. Nếu cài bằng lệnh thì chạy thêm `pob2 update` một lần.
 3. Tạo một thư mục trống, ví dụ `Documents\poe2-ai`. Đừng dùng thư mục có giấy tờ hay file riêng.
 
 ## Làm một build

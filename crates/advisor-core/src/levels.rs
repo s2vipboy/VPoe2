@@ -217,18 +217,31 @@ fn spec_nodes_range(xml: &str) -> Option<(usize, usize)> {
     Some((a, b))
 }
 
-/// Node ids of the first `<Spec>`.
-pub fn spec_nodes(xml: &str) -> Vec<u32> {
-    spec_nodes_range(xml)
-        .map(|(a, b)| xml[a..b].split(',').filter_map(|x| x.trim().parse().ok()).collect())
-        .unwrap_or_default()
+/// Campaign rewards that PoB2 0.27+ writes as passive nodes (`isQuestReward` in its tree, `QuestFlagReward…` in GGG's).
+/// They cost no point and connect to nothing.
+const QUEST_NODES: [u32; 19] = [
+    7753, 7855, 9654, 14354, 17386, 22820, 30762, 34570, 44745, 46213, 48343, 49123, 49308, 52660, 55625, 57906, 61559, 61963, 64768,
+];
+
+pub fn is_quest_node(id: u32) -> bool {
+    QUEST_NODES.binary_search(&id).is_ok()
 }
 
-/// Same XML with the first `<Spec nodes>` replaced.
+fn all_spec_nodes(xml: &str) -> impl Iterator<Item = u32> + '_ {
+    spec_nodes_range(xml).into_iter().flat_map(|(a, b)| xml[a..b].split(',').filter_map(|x| x.trim().parse().ok()))
+}
+
+/// Node ids of the first `<Spec>`, quest rewards left out.
+pub fn spec_nodes(xml: &str) -> Vec<u32> {
+    all_spec_nodes(xml).filter(|n| !is_quest_node(*n)).collect()
+}
+
+/// Same XML with the first `<Spec nodes>` replaced; the quest rewards it had are kept.
 pub fn replace_spec_nodes(xml: &str, nodes: &BTreeSet<u32>) -> String {
     match spec_nodes_range(xml) {
         Some((a, b)) => {
-            let list: Vec<String> = nodes.iter().map(u32::to_string).collect();
+            let quest = all_spec_nodes(xml).filter(|n| is_quest_node(*n));
+            let list: Vec<String> = nodes.iter().copied().chain(quest).map(|n| n.to_string()).collect();
             format!("{}{}{}", &xml[..a], list.join(","), &xml[b..])
         }
         None => xml.to_string(),
@@ -658,6 +671,14 @@ impl Scorer for Pob2Scorer {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn quest_rewards_are_not_points() {
+        let xml = r#"<Spec classId="3" nodes="5,7855,9,64768" treeVersion="1_0">"#;
+        assert_eq!(spec_nodes(xml), [5, 9]);
+        assert_eq!(replace_spec_nodes(xml, &BTreeSet::from([5, 6])), r#"<Spec classId="3" nodes="5,6,7855,64768" treeVersion="1_0">"#);
+        assert!(QUEST_NODES.is_sorted());
+    }
 
     /// 1 (class start) - 2 - 3(notable, big gain); 1 - 4 (small gain); 4 - 5; asc node 9 via 3.
     fn graph() -> TreeGraph {

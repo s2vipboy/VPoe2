@@ -102,6 +102,7 @@ pub fn parse_milestone(xml: &str, level_hint: u32) -> Milestone {
                     .unwrap_or("")
                     .split(',')
                     .filter_map(|s| s.trim().parse().ok())
+                    .filter(|n| !advisor_core::is_quest_node(*n))
                     .collect();
             }
             "Skills" => in_skills = true,

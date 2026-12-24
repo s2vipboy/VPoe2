@@ -13,7 +13,7 @@ pub use craft_fit::{
     ItemEntry,
 };
 pub use levels::{
-    adjacent_candidates, available_points, build_level, compute_levels, default_quest_points, hash_parts, load_stages,
+    adjacent_candidates, available_points, build_level, compute_levels, default_quest_points, hash_parts, is_quest_node, load_stages,
     quest_points_from_campaign, replace_spec_nodes, spec_nodes, target_paths, AddedNode, Gain, LevelEntry, LevelsFile,
     Plan, Pob2Scorer, Scorer, Stage, TreeGraph,
 };

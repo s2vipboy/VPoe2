@@ -353,6 +353,30 @@ pub async fn filter_base_measure(base: String, ilvl: u32, app: AppHandle, state:
     .map_err(|e| e.to_string())?
 }
 
+pub fn values_path(app: &AppHandle) -> Result<PathBuf, String> {
+    local_file(app, VALUES_FILE)
+}
+
+/// Việc "Item filter" của Cập nhật tất cả: chỉ đụng filter mà người chơi đã cài từ app.
+pub fn update_step(app: &AppHandle) -> Result<(crate::update::State, String), String> {
+    use crate::update::State;
+    let s = status_blocking(app, true)?;
+    let Some(old) = s.installed_tag.filter(|_| s.installed_file.is_some()) else {
+        return Ok((State::Skip, "Chưa cài filter từ app".into()));
+    };
+    let new = s.latest_tag.unwrap_or_else(|| old.clone());
+    let extra_old = {
+        let st = app.state::<AppState>();
+        let on = st.config.lock().unwrap().filter_extra.on;
+        on && load_report(app).is_none_or(|r| now_secs() - r.at > EXTRA_SECS)
+    };
+    if new == old && !extra_old {
+        return Ok((State::Ok, format!("NeverSink {old}")));
+    }
+    install_blocking(app)?;
+    Ok((State::Done, if new == old { format!("NeverSink {old}, giá mới") } else { format!("NeverSink {old} → {new}") }))
+}
+
 /// Khi mở app: nếu bật tự cập nhật, và có bản mới hoặc phần thêm theo giá đã cũ hơn 1 ngày, thì cài lại (nền, lỗi chỉ ghi log).
 pub fn spawn_auto_update(app: AppHandle) {
     tauri::async_runtime::spawn_blocking(move || {

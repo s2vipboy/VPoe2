@@ -9,6 +9,7 @@ import Ago from "../ui/Ago.vue";
 import Hint from "../ui/Hint.vue";
 import IconBtn from "../ui/IconBtn.vue";
 import Empty from "../ui/Empty.vue";
+import UpdateAll from "./UpdateAll.vue";
 
 const busy = ref(false);
 const err = ref<string | null>(null);
@@ -95,14 +96,16 @@ async function setAuto(on: boolean) {
   }
 }
 
-onMounted(async () => {
+async function reload() {
   await loadGamedata();
   await loadChanges();
-});
+}
+onMounted(reload);
 </script>
 
 <template>
   <div>
+    <UpdateAll @done="reload" />
     <h3>
       Dữ liệu game
       <Hint>

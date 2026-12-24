@@ -34,7 +34,8 @@ Mọi phím đổi được ở Cài đặt → Bảng & phím tắt. Giao diệ
    Get-FileHash .\VPoe2_1.0.0_x64-setup.exe
    ```
 3. Để game ở **Windowed Fullscreen** rồi làm theo 3 bước thiết lập.
-4. Nên có: [pob2](https://github.com/Path-of-Agents/pob4agents) để tính DPS và EHP. Màn thiết lập có sẵn lệnh cài. Không có pob2 thì app vẫn chạy, chỉ thiếu phần so với build.
+4. Nên có: [pob2](https://github.com/Path-of-Agents/pob4agents) để tính DPS và EHP. Bấm **Cài pob2** ở màn thiết lập, khoảng 60 MB. Không có pob2 thì app vẫn chạy, chỉ thiếu phần so với build.
+5. Game có patch mới thì bấm **Cập nhật tất cả** ở Cài đặt → Dữ liệu & sự cố: pob2, dữ liệu game, giá và item filter được cập nhật một lượt.
 
 Để nạp nhân vật của bạn: mở trang nhân vật trên poe.ninja, bấm **Copy PoB Code**, rồi dán ở Build → Chọn build → Tạo build mới.
 

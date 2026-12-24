@@ -10,4 +10,5 @@ First public release, for Path of Exile 2 1.0.1.
 - Item filter based on NeverSink 1.0.3 that keeps valuable drops visible
 - Create a build from a poe.ninja link or PoB code
 - Ready-made prompts for tuning a build with Codex, Antigravity and other AI tools, with a [step-by-step guide](docs/ai-build.md)
+- One-click pob2 install, and **Update everything** for pob2, game data, prices and the item filter
 - English and Vietnamese

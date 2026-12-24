@@ -33,6 +33,13 @@ thread_local! {
     /// Món mà luồng này đang tính cho; None = việc khác, không bao giờ bị bỏ.
     static JOB: Cell<Option<u64>> = const { Cell::new(None) };
 }
+/// Khoá red-text người chơi đã tự bấm xác nhận (config `redTextOk`). Chỉ những khoá này được gửi cho pob2.
+static ACCEPTED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+pub fn set_accepted(keys: Vec<String>) {
+    *ACCEPTED.lock().unwrap_or_else(|p| p.into_inner()) = keys;
+}
+
 const STALE: &str = "Đã chuyển sang món khác";
 
 /// Gọi ngay khi cửa sổ `label` xin tính cho món `text`, trước khi xếp hàng. Chỉ cửa sổ Kiểm giá mới bỏ việc cũ.
@@ -61,11 +68,17 @@ pub fn still_wanted() -> Result<(), String> {
     }
 }
 
+/// Test pob2 thật trên build mẫu: `POB2_TEST_ACCEPT=<khoá>,<khoá>` thay cho cú bấm của người chơi.
+#[cfg(test)]
+pub fn accept_from_env() {
+    set_accepted(std::env::var("POB2_TEST_ACCEPT").unwrap_or_default().split(',').map(str::to_owned).collect());
+}
+
 /// Tìm pob2; gọi trước mọi lệnh pob2 để ghi nhận quyền sở hữu daemon.
 pub fn locate() -> Result<Pob2, String> {
     let pob = Pob2::locate().map_err(pob2_err)?;
     OWNED.get_or_init(|| !process_running("pob2.exe"));
-    Ok(pob)
+    Ok(pob.with_accepted(ACCEPTED.lock().unwrap_or_else(|p| p.into_inner()).clone()))
 }
 
 /// Lệnh pob2 không cần build.

@@ -502,7 +502,7 @@ pub fn fresh_rates(path: &Path, league: &str, limiter: &Mutex<Limiter>) -> Resul
     Ok(load_cache(path).rates.into_iter().map(|(k, r)| (k, r.exalted)).collect())
 }
 
-fn refresh_rates(path: &Path, league: &str, limiter: &Mutex<Limiter>) -> Result<(), String> {
+pub fn refresh_rates(path: &Path, league: &str, limiter: &Mutex<Limiter>) -> Result<(), String> {
     let agent = agent()?;
     let league = resolve_league(&agent, league, limiter)?;
     let v = fetch_overview_blocking(&agent, &league, "Currency").map_err(|e| e.to_string())?;

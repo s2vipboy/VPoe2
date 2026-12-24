@@ -8,6 +8,7 @@ import Row from "./ui/Row.vue";
 import Switch from "./ui/Switch.vue";
 import KeyButton from "./ui/KeyButton.vue";
 import Icon from "./icons/Icon.vue";
+import { useUpdates } from "../updates";
 
 const props = defineProps<{ state: AppState }>();
 const emit = defineEmits<{ (e: "done"): void }>();
@@ -24,13 +25,11 @@ async function run(fn: () => Promise<unknown>) {
 }
 
 // ---- 1. Kiểm máy ----
-/** Lệnh cài chính thức trong README của pob4agents. */
-const POB2_INSTALL = "irm https://raw.githubusercontent.com/Path-of-Agents/pob4agents/main/install-poe2.ps1 | iex";
-const copied = ref(false);
-const copyInstall = () => run(async () => {
-  await api.copyText(POB2_INSTALL);
-  copied.value = true;
-});
+const { steps: pobSteps, busy: pobBusy, err: pobErr, run: pobRun } = useUpdates();
+const installPob2 = async () => {
+  await pobRun("pob2");
+  await check();
+};
 const diag = ref<Diagnostics | null>(null);
 const checking = ref(false);
 const logPath = ref(props.state.config.clientLogPath ?? "");
@@ -128,12 +127,13 @@ onUnmounted(() => {
         <span v-if="diag" :class="diag.pob2.found ? 'ok' : 'error'">{{ diag.pob2.found ? "Đạt" : "Chưa cài" }}</span>
       </Row>
       <div v-if="diag && !diag.pob2.found" class="pob">
-        <div>Không có pob2 thì app vẫn chạy, chỉ thiếu DPS, EHP và phần so với build. Để cài: mở PowerShell, dán lệnh này, nhấn Enter, đợi xong rồi bấm Kiểm lại.</div>
-        <code>{{ POB2_INSTALL }}</code>
+        <div>Không có pob2 thì app vẫn chạy, chỉ thiếu DPS, EHP và phần so với build. Tải khoảng 60 MB từ GitHub của pob4agents.</div>
         <div class="row">
-          <button @click="copyInstall">{{ copied ? "Đã chép" : "Chép lệnh" }}</button>
+          <button class="primary" :disabled="pobBusy" @click="installPob2">{{ pobBusy ? "Đang cài…" : "Cài pob2" }}</button>
           <button @click="run(() => api.openLink('https://github.com/Path-of-Agents/pob4agents'))">Trang của pob2</button>
         </div>
+        <div v-if="pobErr" class="error">{{ pobErr }}</div>
+        <div v-else-if="pobSteps.pob2" role="status" :class="pobSteps.pob2.state === 'error' ? 'error' : 'dim'">{{ pobSteps.pob2.note }}</div>
       </div>
       <Row label="Client.txt" :hint="logPath || 'Để biết vùng và level'">
         <span v-if="logPath" class="ok">Đạt</span>
@@ -192,7 +192,6 @@ onUnmounted(() => {
 .wiz { max-width: 640px; }
 .opt { display: block; width: 100%; text-align: left; margin: var(--s1) 0; padding: var(--s2) var(--s3); overflow-wrap: anywhere; }
 .pob { max-width: 540px; padding: var(--s2) 0 var(--s3); border-bottom: 1px solid var(--border-faint); }
-.pob code { display: block; margin-top: var(--s2); padding: var(--s2); background: rgba(0, 0, 0, 0.4); overflow-wrap: anywhere; user-select: text; }
 .sub { display: block; font-size: var(--fs-s); }
 .path-s { overflow-wrap: anywhere; align-self: center; }
 .nav { margin-top: var(--s4); }

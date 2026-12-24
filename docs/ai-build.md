@@ -19,11 +19,11 @@ Checked on 24 December 2026 on Windows 11. The prompt was tested for real with t
 
 ## Set up once
 
-1. Install pob2: open PowerShell, paste this command and press Enter.
+1. Install pob2. In VPoe2, go to Settings → Data & troubleshooting and click **Update everything**. Without VPoe2: open PowerShell, paste this command and press Enter.
    ```powershell
    irm https://raw.githubusercontent.com/Path-of-Agents/pob4agents/main/install-poe2.ps1 | iex
    ```
-2. Open a **new** PowerShell window and type `pob2 --version`. A version number means it works.
+2. Open a **new** PowerShell window and type `pob2 --version`. A version number means it works. If you used the command, also run `pob2 update` once.
 3. Create an empty folder, for example `Documents\poe2-ai`. Do not use a folder that holds private files.
 
 ## Make a build

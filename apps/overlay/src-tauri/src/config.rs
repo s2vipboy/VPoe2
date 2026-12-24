@@ -177,6 +177,8 @@ pub struct Config {
     pub filter_style: String,
     pub filter_auto_update: bool,
     pub filter_installed_tag: Option<String>,
+    /// Khoá red-text của pob2 mà người chơi đã tự bấm xác nhận (`update::pob2_gate_accept`).
+    pub red_text_ok: Vec<String>,
     /// Phần VPoe2 thêm vào filter (spec 30).
     pub filter_extra: FilterExtra,
     /// File đang có nhưng lúc mở app không đọc/giữ lại được: `save` không ghi đè nó.
@@ -251,6 +253,7 @@ impl Default for Config {
             filter_style: String::new(),
             filter_auto_update: false,
             filter_installed_tag: None,
+            red_text_ok: Vec::new(),
             filter_extra: FilterExtra::default(),
             read_only: false,
         }

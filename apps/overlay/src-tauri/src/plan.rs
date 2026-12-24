@@ -107,7 +107,7 @@ pub struct TreeSpec {
 
 fn node_ids(tag: &str) -> Vec<u32> {
     xml_attr(tag, "nodes")
-        .map(|v| v.split(',').filter_map(|n| n.trim().parse().ok()).collect())
+        .map(|v| v.split(',').filter_map(|n| n.trim().parse().ok()).filter(|n| !advisor_core::is_quest_node(*n)).collect())
         .unwrap_or_default()
 }
 

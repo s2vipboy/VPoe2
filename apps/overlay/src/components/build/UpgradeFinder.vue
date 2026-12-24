@@ -3,6 +3,7 @@ import Icon from "../icons/Icon.vue";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { api, fmtNum, type Room, type UpgradeDraft, type UpgradeResult } from "../../api";
 import Hint from "../ui/Hint.vue";
+import GateAsk from "../ui/GateAsk.vue";
 import IconBtn from "../ui/IconBtn.vue";
 import { nameColor } from "../../rarity";
 import StatText from "../ui/StatText.vue";
@@ -195,7 +196,7 @@ function cls(v: number | null): string {
     </div>
     <div v-if="busy === 'slots'" class="dim">Đang nạp build vào pob2, lần đầu khoảng 10 giây…</div>
     <div v-if="busy === 'draft'" class="dim">PoB2 đang thử từng mod (~5 s)…</div>
-    <div v-if="err" class="error">{{ err }}</div>
+    <GateAsk :err="err" @ok="makeDraft"><div v-if="err" class="error">{{ err }}</div></GateAsk>
 
     <template v-if="draft">
       <div class="dim">

@@ -20,6 +20,9 @@ pub enum Pob2Error {
         error: String,
         hint: Option<String>,
     },
+    /// The build has effects pob2 does not simulate, and the player has not accepted `key` yet.
+    #[error("pob2 does not simulate: {}", effects.join(" | "))]
+    Gate { key: String, effects: Vec<String> },
     #[error("pob2 engine failure (exit 5): {stderr}. Hint: run `pob2 status` / `pob2 stop` / `pob2 bootstrap`")]
     Engine { stderr: String },
     #[error("pob2 timed out")]
@@ -37,6 +40,7 @@ impl Pob2Error {
     pub fn code(&self) -> String {
         match self {
             Pob2Error::Command { code, .. } => code.clone(),
+            Pob2Error::Gate { .. } => GATE_CODE.into(),
             Pob2Error::Engine { .. } => "ENGINE".into(),
             Pob2Error::Timeout => "TIMEOUT".into(),
             Pob2Error::BadOutput { .. } => "BAD-OUTPUT".into(),
@@ -168,6 +172,35 @@ pub fn parse_diagnose(v: &Value) -> DiagnoseSummary {
     }
 }
 
+pub const GATE_CODE: &str = "RED_TEXT_GATE_REQUIRED";
+
+/// `(gateKey, effects)` of a red-text gate answer (CLI or daemon RPC envelope); `None` for anything else.
+pub fn parse_gate(v: &Value) -> Option<(String, Vec<String>)> {
+    if v.get("code").and_then(Value::as_str) != Some(GATE_CODE) {
+        return None;
+    }
+    let key = v.pointer("/details/gateKey")?.as_str()?.to_owned();
+    let effects = v
+        .pointer("/details/coreSuspects")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|s| {
+            let name = s.get("sourceName").and_then(Value::as_str).unwrap_or("");
+            let line = s.get("line").and_then(Value::as_str).unwrap_or("");
+            // Long probe notes are for developers; the effect name is enough for a player.
+            let line = if line.starts_with(name) && !name.is_empty() { "" } else { line };
+            match (name.is_empty(), line.is_empty()) {
+                (true, true) => None,
+                (false, true) => Some(name.to_owned()),
+                (true, false) => Some(line.to_owned()),
+                _ => Some(format!("{name}: {line}")),
+            }
+        })
+        .collect();
+    Some((key, effects))
+}
+
 /// Interpret raw pob2 stdout/stderr/exit code. Separated from process spawning for testing.
 pub fn interpret_output(
     stdout: &str,
@@ -178,6 +211,9 @@ pub fn interpret_output(
     let parsed: Option<Value> = serde_json::from_str(first).ok();
     if let Some(v) = &parsed {
         if v.get("ok").and_then(Value::as_bool) == Some(false) {
+            if let Some((key, effects)) = parse_gate(v) {
+                return Err(Pob2Error::Gate { key, effects });
+            }
             return Err(Pob2Error::Command {
                 code: v.get("code").and_then(Value::as_str).unwrap_or("UNKNOWN").into(),
                 error: v.get("error").and_then(Value::as_str).unwrap_or("").into(),
@@ -198,11 +234,22 @@ pub fn interpret_output(
 #[derive(Debug, Clone)]
 pub struct Pob2 {
     exe: PathBuf,
+    accepted: Vec<String>,
 }
 
 impl Pob2 {
     pub fn new(exe: impl Into<PathBuf>) -> Self {
-        Pob2 { exe: exe.into() }
+        Pob2 { exe: exe.into(), accepted: Vec::new() }
+    }
+
+    /// Gate keys the player has confirmed. Only these are ever sent as `--red-text-ack`.
+    pub fn with_accepted(mut self, keys: Vec<String>) -> Self {
+        self.accepted = keys;
+        self
+    }
+
+    pub fn accepted(&self, key: &str) -> bool {
+        self.accepted.iter().any(|k| k == key)
     }
 
     pub fn exe(&self) -> &Path {
@@ -235,6 +282,16 @@ impl Pob2 {
     }
 
     pub fn run(&self, args: &[&str], timeout: Duration) -> Result<Value, Pob2Error> {
+        match self.run_once(args, timeout) {
+            Err(Pob2Error::Gate { key, .. }) if self.accepted(&key) => {
+                let args: Vec<&str> = args.iter().copied().chain(["--red-text-ack", &key]).collect();
+                self.run_once(&args, timeout)
+            }
+            r => r,
+        }
+    }
+
+    fn run_once(&self, args: &[&str], timeout: Duration) -> Result<Value, Pob2Error> {
         if args.iter().any(|a| a.chars().count() > MAX_ARG_LEN) {
             return Err(Pob2Error::ArgTooLong);
         }
@@ -372,6 +429,16 @@ pub fn parse_tree_gain(v: &Value) -> TreeGain {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn red_text_gate_is_its_own_error() {
+        let out = r#"{"ok":false,"code":"RED_TEXT_GATE_REQUIRED","error":"[RED-TEXT-GATE] Blocked","details":{"gateKey":"ab12","coreSuspects":[{"sourceName":"Knight: Lead the Crusade","line":"Skills generate Glory"},{"sourceName":"Runemark","line":"Runemark (Lv18) declares unmapped stats"}]}}"#;
+        let Err(Pob2Error::Gate { key, effects }) = interpret_output(out, "", Some(2)) else { panic!() };
+        assert_eq!(key, "ab12");
+        assert_eq!(effects, ["Knight: Lead the Crusade: Skills generate Glory", "Runemark"]);
+        let p = Pob2::new("x").with_accepted(vec!["ab12".into()]);
+        assert!(p.accepted("ab12") && !p.accepted("cd34") && !Pob2::new("x").accepted("ab12"));
+    }
 
     fn fx(name: &str) -> String {
         std::fs::read_to_string(format!(

@@ -1,5 +1,6 @@
 import { invoke as tauriInvoke } from "@tauri-apps/api/core";
 import { isEn, trMsg, trRust, type Lang } from "./i18n";
+import { gate, parseGate } from "./gate";
 import { plainError } from "./plainError";
 
 /** Mọi lệnh đi qua đây: lỗi backend nhận ra được thì ném câu dễ hiểu, bản gốc ghi console. */
@@ -9,11 +10,18 @@ async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T
   } catch (e) {
     const plain = isEn() ? trMsg(plainError(e)) : plainError(e);
     if (plain === String(e)) throw e;
+    const g = parseGate(e);
+    if (g) gate.value = { ...g, message: plain };
     console.error(e);
     throw plain;
   }
 }
 
+export interface UpdateStep {
+  id: "app" | "pob2" | "data" | "prices" | "filter";
+  state: "run" | "ok" | "done" | "new" | "skip" | "error";
+  note: string;
+}
 export interface Rect {
   x: number;
   y: number;
@@ -645,7 +653,11 @@ export const api = {
   adviseItem: (input: AdviceInput) => invoke<Advice>("advise_item", { input }),
   setAdvisorPrefs: (sellThresholdEx: number, keepGainPct: number) =>
     invoke<void>("set_advisor_prefs", { sellThresholdEx, keepGainPct }),
-  patchPob2: () => invoke<string>("patch_pob2"),
+  /** Tiến độ tới qua sự kiện `update-step`. */
+  updateAll: () => invoke<void>("update_all"),
+  pob2Install: () => invoke<void>("pob2_install"),
+  openAppRelease: () => invoke<void>("open_app_release"),
+  pob2GateAccept: (key: string) => invoke<void>("pob2_gate_accept", { key }),
   currencyQuote: (name: string, force = false) => invoke<CurrencyQuote>("currency_quote", { name, force }),
   setLang: (lang: Lang) => invoke<void>("set_lang", { lang }),
   getState: () => getStateRetry(),

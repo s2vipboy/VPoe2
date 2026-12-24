@@ -101,25 +101,29 @@ pub fn rpc(pob: &Pob2, method: &str, params: Value) -> Result<Value, String> {
     let state: Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|e| format!("state daemon pob2 hỏng: {e}"))?;
     let port = state.get("port").and_then(Value::as_u64).ok_or("state daemon pob2 thiếu port")?;
     let token = state.get("token").and_then(Value::as_str).ok_or("state daemon pob2 thiếu token")?;
-    let body = json!({ "method": "rpc", "params": { "target": SLOT, "method": method, "params": params } });
+    let mut body = json!({ "method": "rpc", "params": { "target": SLOT, "method": method, "params": params } });
     let ag = ureq::AgentBuilder::new().timeout(Duration::from_secs(150)).build();
-    let res = ag
-        .post(&format!("http://127.0.0.1:{port}/rpc"))
-        .set("X-PoB2-Token", token)
-        .send_json(body);
-    let v = match res {
-        Ok(r) => r.into_json::<Value>().map_err(|e| format!("phản hồi daemon pob2 không đọc được: {e}"))?,
-        Err(ureq::Error::Status(code, r)) => r
-            .into_json::<Value>()
-            .map_err(|_| format!("daemon pob2 trả lỗi HTTP {code}"))?,
-        Err(e) => return Err(format!("không gọi được daemon pob2: {e}")),
+    let send = |body: &Value| -> Result<Value, String> {
+        match ag.post(&format!("http://127.0.0.1:{port}/rpc")).set("X-PoB2-Token", token).send_json(body) {
+            Ok(r) => r.into_json().map_err(|e| format!("phản hồi daemon pob2 không đọc được: {e}")),
+            Err(ureq::Error::Status(code, r)) => r.into_json().map_err(|_| format!("daemon pob2 trả lỗi HTTP {code}")),
+            Err(e) => Err(format!("không gọi được daemon pob2: {e}")),
+        }
     };
+    let mut v = send(&body)?;
+    if let Some((key, effects)) = pob2_client::parse_gate(&v) {
+        if !pob.accepted(&key) {
+            return Err(crate::check::gate_err(&key, &effects));
+        }
+        body["params"]["red_text_ack"] = key.into();
+        v = send(&body)?;
+    }
     parse_envelope(&v)
 }
 
 fn friendly_rpc_error(e: String) -> String {
     if e.contains("strfind") || e.contains("got table") {
-        "pob2 0.2.0 có lỗi ở trade_generate_query — vào Cài đặt › Sửa lỗi › Vá pob2".to_owned()
+        "Bản pob2 này không tính được trọng số. Vào Cài đặt → Dữ liệu & sự cố, bấm Cập nhật tất cả.".to_owned()
     } else {
         e
     }
@@ -538,53 +542,6 @@ pub fn upgrade_search_blocking(
     Ok(result)
 }
 
-// ---------- vá pob2 ----------
-
-const PATCH_ANCHOR: &str = "\tlocal query_tbl = captured_json and dkjson.decode(captured_json) or nil";
-const PATCH_CHECK: &str = "type(captured_json) == \"table\"";
-
-/// Chèn dòng vá trước dòng mốc. Trả "đã vá" / "đã có" / "không thấy dòng cần vá".
-pub fn patch_kernel_file(path: &Path) -> Result<&'static str, String> {
-    let text = std::fs::read_to_string(path).map_err(|e| format!("không đọc được {}: {e}", path.display()))?;
-    if text.contains(PATCH_CHECK) {
-        return Ok("đã có");
-    }
-    let Some(pos) = text.find(PATCH_ANCHOR) else {
-        return Ok("không thấy dòng cần vá");
-    };
-    let eol = if text.contains("\r\n") { "\r\n" } else { "\n" };
-    let ins = format!(
-        "\t-- poe2adv patch: upstream PoB2 now passes a table to requesterCallback{eol}\tif {PATCH_CHECK} then captured_json = dkjson.encode(captured_json) end{eol}"
-    );
-    let mut bak = path.as_os_str().to_owned();
-    bak.push(".bak");
-    std::fs::copy(path, &bak).map_err(|e| format!("không lưu được bản .bak: {e}"))?;
-    let mut out = String::with_capacity(text.len() + ins.len());
-    out.push_str(&text[..pos]);
-    out.push_str(&ins);
-    out.push_str(&text[pos..]);
-    std::fs::write(path, out).map_err(|e| format!("không ghi được {}: {e}", path.display()))?;
-    Ok("đã vá")
-}
-
-/// Tìm `trade_kernel.lua` cạnh pob2.exe, vá, rồi `pob2 stop` + reset build đã nạp để daemon nạp lại.
-pub fn patch_pob2_kernel() -> Result<String, String> {
-    let pob = pob2svc::locate()?;
-    let dir = pob.exe().parent().ok_or("không xác định được thư mục pob2")?;
-    let file = dir.join("assets").join("ssot").join("lua").join("trade_kernel.lua");
-    if !file.is_file() {
-        return Err(format!("không thấy {}", file.display()));
-    }
-    let r = patch_kernel_file(&file)?;
-    if r != "đã vá" {
-        return Ok(r.to_owned());
-    }
-    let mut loaded = pob2svc::lock();
-    let _ = pob.run(&["stop"], Duration::from_secs(30));
-    loaded.clear();
-    Ok("đã vá — đã dừng daemon pob2 để nạp lại (lần dùng sau sẽ tự nạp build)".to_owned())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -724,28 +681,12 @@ mod tests {
         assert!(r[2].is_none());
     }
 
-    #[test]
-    fn patch_once_then_already() {
-        let dir = std::env::temp_dir().join(format!("ovl-patch-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let f = dir.join("trade_kernel.lua");
-        let orig = format!("local x = 1\r\n{PATCH_ANCHOR}\r\nreturn x\r\n");
-        std::fs::write(&f, &orig).unwrap();
-        assert_eq!(patch_kernel_file(&f).unwrap(), "đã vá");
-        let patched = std::fs::read_to_string(&f).unwrap();
-        assert!(patched.contains("poe2adv patch") && patched.contains("dkjson.encode(captured_json) end\r\n\tlocal query_tbl"));
-        assert_eq!(std::fs::read_to_string(dir.join("trade_kernel.lua.bak")).unwrap(), orig);
-        assert_eq!(patch_kernel_file(&f).unwrap(), "đã có");
-        std::fs::write(&f, "nothing here\n").unwrap();
-        assert_eq!(patch_kernel_file(&f).unwrap(), "không thấy dòng cần vá");
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
     /// Cần daemon pob2 đang chạy: `cargo test -p poe2-overlay -- --ignored upgrade`.
     #[test]
     #[ignore]
     fn upgrade_integration_ring1_draft() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../builds/knight_cs");
+        pob2svc::accept_from_env();
         let d = upgrade_draft_blocking(&dir, "Ring 1").unwrap();
         assert!(d.weights.len() >= 5, "chỉ có {} weight", d.weights.len());
         assert!(d.min_weight > 0.0);

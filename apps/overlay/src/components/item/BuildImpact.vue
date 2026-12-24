@@ -10,6 +10,7 @@ import { deltaClass, gearText, verdictOf } from "../../price";
 import { statTerm } from "../../terms";
 import Term from "../ui/Term.vue";
 import Hint from "../ui/Hint.vue";
+import GateAsk from "../ui/GateAsk.vue";
 import Pill from "../ui/Pill.vue";
 import Icon from "../icons/Icon.vue";
 
@@ -209,7 +210,7 @@ const upgradeSlot = computed(() => (best.value && advice.value && !["wear", "wea
         </div>
         <ul v-if="shown.reasons.length"><li v-for="r in shown.reasons" :key="r">{{ r }}</li></ul>
       </template>
-      <div v-if="checkError" class="errbox">{{ checkError }}</div>
+      <GateAsk :err="checkError" @ok="runCheck"><div v-if="checkError" class="errbox">{{ checkError }}</div></GateAsk>
       <template v-if="best">
         <button type="button" class="line" :aria-expanded="open" title="Xem mọi chỉ số thay đổi" @click="open = !open">
           <Icon :name="open ? 'chevron-down' : 'chevron-right'" :size="13" />

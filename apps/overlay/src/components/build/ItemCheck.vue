@@ -6,6 +6,7 @@ import { rarityColor } from "../../rarity";
 import { statTerm } from "../../terms";
 import Term from "../ui/Term.vue";
 import Hint from "../ui/Hint.vue";
+import GateAsk from "../ui/GateAsk.vue";
 import Icon from "../icons/Icon.vue";
 
 const props = defineProps<{ incoming: Incoming | null }>();
@@ -21,9 +22,11 @@ let lastSeq = 0;
 
 /** Món mới hơn đang được kiểm thì bỏ kết quả của món cũ. */
 let run = 0;
+let lastText = "";
 
 async function runCheck(text: string) {
   const my = ++run;
+  lastText = text;
   checking.value = true;
   checkErr.value = null;
   parseErr.value = null;
@@ -88,7 +91,7 @@ function pct(before: number, after: number): number {
     </div>
     <div v-if="checking" class="dim">Đang tính… (vài giây)</div>
     <div v-if="parseErr" class="error">{{ parseErr }}</div>
-    <div v-if="checkErr" class="error">{{ checkErr }}</div>
+    <GateAsk :err="checkErr" @ok="runCheck(lastText)"><div v-if="checkErr" class="error">{{ checkErr }}</div></GateAsk>
     <div v-if="result">
       <div>
         <b :style="{ color: rarityColor(result.item.rarity) ?? undefined }">{{ result.item.name ?? result.item.baseType }}</b>

@@ -45,6 +45,7 @@ pub mod watchlist;
 pub mod regexgen;
 pub mod shop;
 pub mod uniques;
+mod update;
 pub mod valuables;
 pub mod upgrade;
 pub mod watcher;
@@ -1015,19 +1016,6 @@ async fn upgrade_trade_link(
     .map_err(|e| e.to_string())?
 }
 
-/// T5: vá trade_kernel.lua của pob2 (xem upgrade::patch_pob2_kernel).
-#[tauri::command]
-async fn patch_pob2(app: AppHandle) -> Result<String, String> {
-    let res = tauri::async_runtime::spawn_blocking(upgrade::patch_pob2_kernel)
-        .await
-        .map_err(|e| e.to_string())?;
-    match &res {
-        Ok(m) => log_line(&app, &format!("patch_pob2: {m}")),
-        Err(e) => log_line(&app, &format!("patch_pob2 lỗi: {e}")),
-    }
-    res
-}
-
 /// T4d: giá đổi 1 currency (cache < 30 phút thì 0 request, ngược lại 1 POST exchange).
 #[tauri::command]
 async fn currency_quote(
@@ -1536,6 +1524,7 @@ pub fn run() {
             let config_path = dir.join("config.json");
             let mut config = Config::load(&config_path);
             lang::set(&config.lang);
+            pob2svc::set_accepted(config.red_text_ok.clone());
             panels::reset_open_on_start(&mut config.panels);
             app.manage(AppState {
                 config: Mutex::new(config),
@@ -1684,7 +1673,10 @@ pub fn run() {
             newbuild::new_build_create,
             upgrade_search,
             upgrade_trade_link,
-            patch_pob2,
+            update::update_all,
+            update::pob2_install,
+            update::open_app_release,
+            update::pob2_gate_accept,
             currency_quote,
             measure_build,
             get_cached_stats,

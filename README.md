@@ -34,7 +34,8 @@ Every hotkey can be changed in Settings → Panels & hotkeys. The interface is a
    Get-FileHash .\VPoe2_1.0.0_x64-setup.exe
    ```
 3. Set the game to **Windowed Fullscreen** and follow the 3-step setup.
-4. Optional: install [pob2](https://github.com/Path-of-Agents/pob4agents), which calculates DPS and EHP. The setup screen shows the command. Without it, everything except build comparisons still works.
+4. Recommended: click **Install pob2** on the setup screen (about 60 MB). [pob2](https://github.com/Path-of-Agents/pob4agents) calculates DPS and EHP; without it, everything except build comparisons still works.
+5. After a game patch, click **Update everything** in Settings → Data & troubleshooting. It updates pob2, game data, prices and your item filter.
 
 To load your character, open your page on poe.ninja, click **Copy PoB Code**, then paste it in Build → Choose build → Create a new build.
 

@@ -124,7 +124,7 @@ fn measure(pob: &Pob2) -> Result<Preview, String> {
         "resists": { "fire": r("Fire"), "cold": r("Cold"), "lightning": r("Lightning"), "chaos": r("Chaos") },
         "spiritFree": n("/defence/SpiritUnreserved"),
     });
-    let main = sk.get("mainSocketGroup").and_then(Value::as_u64).unwrap_or(1) as usize;
+    let main = main_of(&sk);
     Ok(Preview {
         class: str_at(s, "/build/className"),
         ascendancy: str_at(s, "/build/ascendClassName").filter(|a| a != "None"),
@@ -138,6 +138,10 @@ fn measure(pob: &Pob2) -> Result<Preview, String> {
         patch,
         measured,
     })
+}
+
+fn main_of(skills: &Value) -> usize {
+    skills.get("mainSocketGroup").and_then(Value::as_u64).unwrap_or(1) as usize
 }
 
 fn set_main(xml: &str, group: usize) -> Option<String> {
@@ -169,6 +173,10 @@ pub fn main_blocking(cache: &Path, group: usize) -> Result<Preview, String> {
     std::fs::write(&tmp, &xml).map_err(|e| e.to_string())?;
     let p = pob2svc::with_pob(|pob| {
         pob.load(&BuildSource::File(tmp.clone()), SLOT).map_err(load_err)?;
+        // Skill không gây damage: pob2 tự chuyển sang nhóm khác, số đo khi đó không phải của skill vừa chọn.
+        if main_of(&pob.run(&["skills", "--target", SLOT], T).map_err(pob2_err)?) != group {
+            return Err("pob2 không tính được DPS của skill này. Chọn skill khác.".into());
+        }
         measure(pob)
     });
     let _ = std::fs::remove_file(&tmp);
@@ -340,7 +348,7 @@ mod tests {
     fn live_new() {
         let p = read_blocking(&std::env::var("POB2_NEW").unwrap()).unwrap();
         println!("{p:#?}");
-        let other = p.skills.iter().find(|s| s.name == "Stampede").or(p.skills.last()).unwrap().group;
+        let other = p.skills.iter().find(|s| s.name == "Stampede").or(p.skills.get(1)).unwrap().group;
         let q = main_blocking(&std::env::temp_dir(), other).unwrap();
         println!("{} → {}: DPS {} → {}", p.main_group, q.main_group, p.dps, q.dps);
         assert_eq!(q.main_group, other);

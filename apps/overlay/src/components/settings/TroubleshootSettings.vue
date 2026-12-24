@@ -40,7 +40,7 @@ const items = computed<Item[]>(() => {
       ok: d.pob2.found,
       label: "pob2",
       detail: [d.pob2.path, d.pob2.detail].filter(Boolean).join(" · ") || undefined,
-      hint: "Cài pob2 và chạy pob2 status.",
+      hint: "Bấm Cập nhật tất cả ở mục Cập nhật.",
     },
     {
       ok: d.hotkeys.errors.length === 0,
@@ -93,19 +93,6 @@ async function viewLog() {
   }
 }
 
-async function patchPob2() {
-  busy.value = true;
-  err.value = null;
-  info.value = null;
-  try {
-    info.value = "Đã chạy sửa lỗi Tìm đồ nâng cấp: " + (await api.patchPob2());
-  } catch (e) {
-    err.value = String(e);
-  } finally {
-    busy.value = false;
-  }
-}
-
 async function openLogs() {
   err.value = null;
   try {
@@ -146,10 +133,6 @@ async function openLogs() {
       </div>
     </div>
     <pre v-if="logLines" class="ts-log">{{ logLines.join("\n") }}</pre>
-    <div class="row">
-      <button :disabled="busy" @click="patchPob2">Sửa lỗi Tìm đồ nâng cấp</button>
-      <Hint text="Sửa một lỗi trong pob2 0.2.0 làm Nâng cấp không tính được trọng số. Có lưu bản cũ; pob2 tự khởi động lại." />
-    </div>
     <div v-if="info" class="ok">{{ info }}</div>
     <div v-if="err" class="error">{{ err }}</div>
   </div>

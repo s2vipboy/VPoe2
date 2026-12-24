@@ -43,18 +43,28 @@ pub struct CheckResult {
 }
 
 pub fn pob2_err(e: Pob2Error) -> String {
-    format!("[{}] {e}", e.code())
+    match e {
+        Pob2Error::Gate { key, effects } => gate_err(&key, &effects),
+        e => format!("[{}] {e}", e.code()),
+    }
+}
+
+/// Giao diện đọc phần JSON để hỏi người chơi (`src/gate.ts`).
+pub fn gate_err(key: &str, effects: &[String]) -> String {
+    format!("[{}] {}", pob2_client::GATE_CODE, serde_json::json!({ "key": key, "effects": effects }))
 }
 
 fn num(v: &Value, key: &str) -> f64 {
     v.get(key).and_then(Value::as_f64).unwrap_or(0.0)
 }
 
-/// Cảnh báo kỹ thuật của pob2 → câu dễ hiểu. Red-text gate: overlay không tự xác nhận (`--red-text-ack`), chỉ báo
+/// Cảnh báo kỹ thuật của pob2 → câu dễ hiểu. Red-text gate: đã được người chơi xác nhận, nhưng vẫn báo
 /// rằng build có hiệu ứng pob2 chưa mô phỏng nên số là ước tính.
+const ESTIMATE: &str = "Build có hiệu ứng pob2 chưa mô phỏng (xem mục \"Chưa mô phỏng\") — số liệu là ước tính.";
+
 fn friendly_warning(w: &str) -> String {
     if w.contains("RED-TEXT-GATE") {
-        "Build có hiệu ứng pob2 chưa mô phỏng (xem mục \"Chưa mô phỏng\") — số liệu là ước tính.".into()
+        ESTIMATE.into()
     } else {
         w.to_owned()
     }
@@ -80,16 +90,20 @@ pub fn parse_what_if(slot: &str, v: &Value) -> SlotResult {
                 .collect()
         })
         .unwrap_or_default();
-    let warnings = v
+    let mut warnings = v
         .get("warnings")
         .and_then(Value::as_array)
         .map(|a| {
             a.iter()
                 .map(|w| w.as_str().map(str::to_owned).unwrap_or_else(|| w.to_string()))
                 .map(|w| friendly_warning(&w))
-                .collect()
+                .collect::<Vec<_>>()
         })
         .unwrap_or_default();
+    // pob2 mới không nhắc lại sau khi người chơi đã xác nhận; app vẫn phải nói.
+    if v.pointer("/redTextGate/required").and_then(Value::as_bool) == Some(true) && !warnings.iter().any(|w| w == ESTIMATE) {
+        warnings.push(ESTIMATE.into());
+    }
     SlotResult {
         slot: slot.to_owned(),
         dps_key: before.get("primaryDpsKey").and_then(Value::as_str).unwrap_or("").to_owned(),
@@ -208,6 +222,14 @@ mod tests {
     }
 
     #[test]
+    fn accepted_gate_still_says_estimate() {
+        let r = parse_what_if("Helmet", &serde_json::json!({"ok": true, "redTextGate": {"required": true, "acknowledged": true}}));
+        assert_eq!(r.warnings, [ESTIMATE]);
+        let e = pob2_err(Pob2Error::Gate { key: "ab12".into(), effects: vec!["A \"b\"".into()] });
+        assert_eq!(e, r#"[RED_TEXT_GATE_REQUIRED] {"key":"ab12","effects":["A \"b\""]}"#);
+    }
+
+    #[test]
     fn missing_fields_default() {
         let r = parse_what_if("Helmet", &serde_json::json!({"ok": true}));
         assert!(r.deltas.is_empty() && r.warnings.is_empty());
@@ -247,6 +269,7 @@ mod tests {
     #[test]
     #[ignore]
     fn live_latest_item_wins() {
+        pob2svc::accept_from_env();
         let build = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../builds/maa_eviscerate_lv65");
         let item = |i: usize| format!("Item Class: Boots\nRarity: Rare\nVengeance Slippers\nIron Greaves\n--------\nItem Level: 20\n--------\n+{} to maximum Life\n", 20 + i);
         let check = |i| check_item_blocking(&build, &std::env::temp_dir(), &item(i));
