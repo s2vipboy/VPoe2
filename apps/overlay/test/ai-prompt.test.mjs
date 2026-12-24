@@ -16,6 +16,9 @@ test("AI chạy lệnh: nạp, dừng hỏi, kiểm, xuất rồi tắt pob2 đ�
   const at = ['pob2 load "https://poe.ninja/poe2/pob/1"', "RED-TEXT-GATE", "DỪNG", "pob2 tree plan", "pob2 undo", "pob2 export --target main --out build-out.txt", "pob2 stop"].map((s) => p.indexOf(s));
   assert.ok(at.every((x) => x > 0), String(at));
   assert.deepEqual([...at].sort((a, b) => a - b), at);
+  // pob2 0.2.24 chặn nếu chưa xác nhận: chỉ được gửi khoá sau khi người chơi trả lời.
+  assert.ok(p.indexOf("--red-text-ack") > p.indexOf("DỪNG"));
+  assert.match(p, /Đừng dùng --autonomous/);
   assert.ok(p.length < 4500, `câu lệnh dài ${p.length}: tốn hạn mức bản miễn phí`);
 });
 

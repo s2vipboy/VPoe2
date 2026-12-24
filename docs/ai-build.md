@@ -4,7 +4,34 @@
 
 The AI runs [pob2](https://github.com/Path-of-Agents/pob4agents) on your PC, reads an existing build, tries changes one at a time and measures real DPS and EHP. You then paste the result into VPoe2.
 
-Checked on 24 December 2026 on Windows 11. The prompt was tested for real with the terminal versions of Codex and Antigravity on free accounts. The in-app steps and the other three AIs are written from official documentation and were not tested.
+<img src="images/ai-en.png" width="560" alt="The Get help from an AI card in VPoe2">
+
+**Contents:** [A real example](#a-real-example) · [Pick an AI](#pick-an-ai) · [Set up once](#set-up-once) · [Make a build](#make-a-build) · [How to answer the AI](#how-to-answer-the-ai) · [Each AI](#each-ai) · [What to allow](#what-to-allow) · [Common problems](#common-problems)
+
+Checked on 24 December 2026, Windows 11, pob2 0.2.24. The prompt was really run with the terminal versions of Codex and Antigravity on free accounts. The steps inside the apps and the other three AIs follow the official docs and were not run.
+
+## A real example
+
+The same sample build (Knight, level 79, *Charged Slash*), the same request "melee, fast map clear", two free accounts:
+
+| | Before | Codex | Antigravity |
+|---|---:|---:|---:|
+| DPS | 17,467 | 22,561 (+29%) | **28,200 (+61%)** |
+| EHP | 6,422 | 6,422 | 6,422 |
+| Passive points | 123/123 | 123/123 | 123/123 |
+
+No item was changed. This build had many passive points in branches that did nothing for it, and the AI moved them:
+
+| Dropped (0% DPS, 0% EHP) | Taken | DPS after the step |
+|---|---|---:|
+| *Battle Trance* branch, 4 points | *Forces of Nature* | 22,561 |
+| *Prolonged Fury* branch, 4 points | *Crystal Elixir* | 24,628 |
+| *Finality* branch, 3 points | *Giantslayer* | 26,636 |
+| *Authority* and *Ripping Blade*, 3 points | *Lightning Rod* | 28,200 |
+
+Codex stopped after the first row. Both also listed what to fix in the game: missing Fire and Lightning Resistance, 3 charms active with only 2 slots, and running out of mana. VPoe2 measured the file from Antigravity again and got the same numbers.
+
+**How to read these numbers:** this is single-target DPS calculated by pob2, without two effects it cannot simulate. A build that is already well tuned gains much less, and an AI may choose differently each time.
 
 ## Pick an AI
 
@@ -34,6 +61,19 @@ Checked on 24 December 2026 on Windows 11. The prompt was tested for real with t
 4. **Answer permission requests.** When the AI asks to run `pob2` outside the sandbox, allow it. See [What to allow](#what-to-allow).
 5. **Answer its question.** The AI reports the current numbers and the effects pob2 does not calculate, then asks what to keep. For example: `OK. Keep all uniques and the ascendancy, go on.`
 6. **Take the result.** Open `build-out.txt`, press `Ctrl+A` and `Ctrl+C`, paste it into **Create a new build** in VPoe2 and click **Read**. VPoe2 measures DPS and EHP again, so compare them with what the AI reported.
+
+### How to answer the AI
+
+The AI asks once, after reading the build. Answer in one short message, for example:
+
+| You want | Send |
+|---|---|
+| Let the AI choose | `OK, I accept the numbers. Keep all uniques, the ascendancy and the main skill. Go on.` |
+| Tankier, no extra DPS needed | `OK. Put EHP and resistances first, DPS can stay the same.` |
+| Cheap, few points to refund | `OK. Move at most 8 passive points, do not change items.` |
+| More help afterwards | `Which slot is weakest and which stats does it need? Measure with pob2, do not guess.` |
+
+Do not just say "OK" before reading the list of effects the AI shows you: that is the part of your power the numbers cannot see.
 
 ### Save your free quota
 - One build takes two rounds: one to read, one to edit. The prompt already limits the number of commands and tells the AI not to read extra documents.
@@ -99,9 +139,9 @@ Do not turn on modes that run everything without asking (Full access, Turbo, Run
 | `pob2` is not found | Quit the AI app completely and reopen it, so it sees the newly installed command |
 | `POE2-RUNTIME-DIR-PERMISSION`, `EPERM`, `POE2-ENGINE-NOT-FOUND` | The command ran inside the sandbox. Type: `Ask to run pob2 outside the sandbox` |
 | `POE2-IMPORT-ERROR … HTTP GET` | The sandbox blocks the network, or the link is broken. Allow it outside the sandbox, or use `build-in.txt` |
-| `RED-TEXT-GATE` | The build has effects pob2 does not calculate, so real numbers may differ. Tell the AI you accept that and what to keep |
+| `RED-TEXT-GATE`, `RED_TEXT_GATE_REQUIRED` | The build has effects pob2 does not calculate, so real numbers may differ. pob2 only goes on after you agree: tell the AI you accept that and what to keep |
 | DPS is 0 | pob2 cannot calculate the main skill. Choose another main skill in VPoe2 |
-| One passive raises DPS far more than `tree plan` says | A pob2 bug, common with Master at Arms: Weapon Set 3 nodes turn into shared nodes. Tell the AI to run `pob2 undo` |
+| One passive raises DPS far more than `tree plan` says | A pob2 bug, common with Master at Arms: Weapon Set 3 nodes turn into shared nodes. The prompt tells the AI to check and undo this; if it misses one, tell it to run `pob2 undo`. On Master at Arms builds the AI can often only fix gems and point out problems |
 | The AI gives numbers without running a command | Do not trust them. Type: `Run pob2 and measure again` |
 
 ## Going further

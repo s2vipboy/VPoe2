@@ -4,7 +4,34 @@
 
 AI chạy [pob2](https://github.com/Path-of-Agents/pob4agents) trên máy bạn, đọc một build có sẵn, thử từng thay đổi và đo DPS, EHP thật. Xong bạn dán mã vào VPoe2.
 
-Kiểm ngày 24/12/2026, trên Windows 11. Câu lệnh đã chạy thử thật với Codex và Antigravity bản terminal, bằng tài khoản miễn phí. Các bước trong app và ba AI còn lại viết theo tài liệu chính thức, chưa chạy thử.
+<img src="images/ai-vi.png" width="560" alt="Thẻ Nhờ AI dựng build trong VPoe2">
+
+**Mục lục:** [Ví dụ thật](#ví-dụ-thật) · [Chọn AI](#chọn-ai) · [Chuẩn bị](#chuẩn-bị-một-lần) · [Làm một build](#làm-một-build) · [Nên trả lời AI thế nào](#nên-trả-lời-ai-thế-nào) · [Từng AI](#từng-ai) · [Nên cho quyền gì](#nên-cho-quyền-gì) · [Lỗi hay gặp](#lỗi-hay-gặp)
+
+Kiểm ngày 24/12/2026, trên Windows 11, với pob2 0.2.24. Câu lệnh đã chạy thử thật với Codex và Antigravity bản terminal, bằng tài khoản miễn phí. Các bước trong app và ba AI còn lại viết theo tài liệu chính thức, chưa chạy thử.
+
+## Ví dụ thật
+
+Cùng một build mẫu (Knight, level 79, skill *Charged Slash*), cùng câu lệnh "cận chiến, dọn map nhanh", hai tài khoản miễn phí:
+
+| | Trước | Codex | Antigravity |
+|---|---:|---:|---:|
+| DPS | 17.467 | 22.561 (+29%) | **28.200 (+61%)** |
+| EHP | 6.422 | 6.422 | 6.422 |
+| Điểm passive | 123/123 | 123/123 | 123/123 |
+
+Không đổi món đồ nào. Build này có nhiều điểm passive nằm ở nhánh không giúp gì; AI dời chúng sang chỗ có ích:
+
+| Bỏ (DPS và EHP đều 0%) | Lấy | DPS sau bước đó |
+|---|---|---:|
+| Nhánh *Battle Trance*, 4 điểm | *Forces of Nature* | 22.561 |
+| Nhánh *Prolonged Fury*, 4 điểm | *Crystal Elixir* | 24.628 |
+| Nhánh *Finality*, 3 điểm | *Giantslayer* | 26.636 |
+| *Authority* và *Ripping Blade*, 3 điểm | *Lightning Rod* | 28.200 |
+
+Codex dừng sau dòng đầu tiên. Cả hai còn chỉ ra việc phải tự làm trong game: thiếu Fire và Lightning Resistance, bật 3 charm mà chỉ có 2 ô, dễ hết mana. VPoe2 đo lại file kết quả của Antigravity và ra đúng số đó.
+
+**Đọc con số này thế nào:** đây là DPS đơn mục tiêu do pob2 tính, chưa gồm hai hiệu ứng pob2 không mô phỏng. Build đã tối ưu sẵn sẽ tăng ít hơn nhiều, và mỗi lần chạy AI có thể chọn khác nhau.
 
 ## Chọn AI
 
@@ -34,6 +61,19 @@ Kiểm ngày 24/12/2026, trên Windows 11. Câu lệnh đã chạy thử thật 
 4. **Duyệt quyền.** AI xin chạy `pob2` ngoài sandbox: đồng ý. Xem [Nên cho quyền gì](#nên-cho-quyền-gì).
 5. **Trả lời câu hỏi.** AI báo số hiện tại, các hiệu ứng pob2 chưa tính, rồi hỏi phải giữ gì. Ví dụ: `Đồng ý. Giữ hết unique và ascendancy, làm tiếp.`
 6. **Lấy kết quả.** Mở `build-out.txt`, `Ctrl+A`, `Ctrl+C`, dán vào **Tạo build mới** trong VPoe2 rồi bấm **Đọc**. VPoe2 đo lại DPS và EHP, nên so với số AI báo.
+
+### Nên trả lời AI thế nào
+
+AI hỏi lại một lần, sau khi đọc build. Trả lời gọn trong một tin nhắn, ví dụ:
+
+| Bạn muốn | Nhắn |
+|---|---|
+| Để AI tự chọn | `Đồng ý, chấp nhận số đo. Giữ hết unique, ascendancy và skill chính. Làm tiếp.` |
+| Trâu hơn, không cần thêm DPS | `Đồng ý. Ưu tiên EHP và kháng, DPS giữ nguyên là được.` |
+| Rẻ, ít tẩy điểm | `Đồng ý. Đổi tối đa 8 điểm passive, không đổi đồ.` |
+| Hỏi thêm sau khi xong | `Ô đồ nào đang yếu nhất, cần chỉ số gì? Chạy pob2 để đo, đừng đoán.` |
+
+Đừng nhắn "đồng ý" khi chưa đọc danh sách hiệu ứng AI nêu: đó là phần sức mạnh mà con số không thấy được.
 
 ### Tiết kiệm hạn mức miễn phí
 - Một build tốn hai lượt: một lượt đọc, một lượt sửa. Câu lệnh đã giới hạn số lệnh và dặn AI không đọc thêm tài liệu.
@@ -99,9 +139,9 @@ AI trên web hay điện thoại không chạy được pob2. Mã PoB và số D
 | Không có lệnh `pob2` | Tắt hẳn app AI rồi mở lại, vì nó chưa thấy lệnh mới cài |
 | `POE2-RUNTIME-DIR-PERMISSION`, `EPERM`, `POE2-ENGINE-NOT-FOUND` | Lệnh đang chạy trong sandbox. Nhắn: `Xin quyền chạy pob2 ngoài sandbox` |
 | `POE2-IMPORT-ERROR … HTTP GET` | Sandbox chặn mạng, hoặc link hỏng. Cho chạy ngoài sandbox, hoặc dùng `build-in.txt` |
-| `RED-TEXT-GATE` | Build có hiệu ứng pob2 chưa tính, nên số thật có thể khác. Trả lời AI là bạn chấp nhận và muốn giữ gì |
+| `RED-TEXT-GATE`, `RED_TEXT_GATE_REQUIRED` | Build có hiệu ứng pob2 chưa tính, nên số thật có thể khác. pob2 chỉ làm tiếp khi bạn đồng ý: trả lời AI là bạn chấp nhận và muốn giữ gì |
 | DPS bằng 0 | pob2 chưa tính được skill chính. Trong VPoe2, chọn Skill chính khác |
-| Lấy một passive mà DPS tăng vọt, lệch xa số trong `tree plan` | Lỗi của pob2, hay gặp với Master at Arms: node của Weapon Set 3 bị chuyển thành node chung. Bảo AI `pob2 undo` |
+| Lấy một passive mà DPS tăng vọt, lệch xa số trong `tree plan` | Lỗi của pob2, hay gặp với Master at Arms: node của Weapon Set 3 bị chuyển thành node chung. Câu lệnh đã dặn AI tự kiểm và hoàn tác; nếu nó bỏ sót, bảo nó `pob2 undo`. Với build Master at Arms, AI thường chỉ sửa được gem và chỉ ra lỗi |
 | AI đưa số mà không chạy lệnh | Đừng tin. Nhắn: `Chạy pob2 để đo lại` |
 
 ## Muốn làm nhiều hơn

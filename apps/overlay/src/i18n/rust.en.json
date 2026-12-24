@@ -317,5 +317,6 @@
  "cập nhật {0}: {1} {2}": "update {0}: {1} {2}",
  "Đang cập nhật rồi, chờ xong đã.": "An update is already running. Wait for it to finish.",
  "mã xác nhận không hợp lệ": "invalid confirmation code",
- "Bản pob2 này không tính được trọng số. Vào Cài đặt → Dữ liệu & sự cố, bấm Cập nhật tất cả.": "This pob2 version cannot calculate weights. Go to Settings → Data & troubleshooting and click Update everything."
+ "Bản pob2 này không tính được trọng số. Vào Cài đặt → Dữ liệu & sự cố, bấm Cập nhật tất cả.": "This pob2 version cannot calculate weights. Go to Settings → Data & troubleshooting and click Update everything.",
+ "Trong game": "In game"
 }

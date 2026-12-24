@@ -55,7 +55,7 @@ const ROOMS: Record<string, any> = {
 };
 
 const UPDATE_NOTES: Record<string, [string, string]> = {
-  app: ["new", "1.0.0 → 1.0.1"], pob2: ["done", "0.2.0 → 0.2.24 · PoB2 0.27.0"], data: ["ok", "Patch 1.0.1"], prices: ["error", "không tải được: timeout"], filter: ["skip", "Chưa cài filter từ app"],
+  app: ["ok", "1.0.0"], pob2: ["done", "0.2.0 → 0.2.24 · PoB2 0.27.0"], data: ["ok", "Patch 1.0.0"], prices: ["done", "Conquerors of Wraeclast"], filter: ["ok", "NeverSink 1.0.3"],
 };
 async function mockUpdate(ids: string[]) {
   for (const id of ids) {

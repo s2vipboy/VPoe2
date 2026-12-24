@@ -2,29 +2,68 @@
 
 **English** · [Tiếng Việt](README.vi.md)
 
-An in-game overlay for **Path of Exile 2**. It checks items against your own build, prices them, handles trade whispers, and shows quest, passive and endgame guides without leaving the game.
+An in-game overlay for **Path of Exile 2** that knows your build: check an item and see whether to wear it or sell it, trade in a few clicks, and **let an AI tune your build on your own PC, measured with real numbers**.
 
-[**Download the latest version**](../../releases/latest) · Windows 10/11 · free and open source
+[**Download the latest version**](../../releases/latest) · [User guide](docs/guide.md) · [Build with an AI](docs/ai-build.md) · Windows 10/11 · free and open source
 
 <p>
-  <img src="docs/images/price-en.png" width="300" alt="Price check window: verdict, mods worth crafting and the effect on your build">
-  <img src="docs/images/trade-en.png" width="340" alt="Trade panel with one card per buyer">
+  <img src="docs/images/price-en.png" width="300" alt="Price check window: verdict, mods to chase and the effect on your build">
+  <img src="docs/images/trade-en.png" width="340" alt="Trade panel, one card per buyer">
 </p>
-<p><img src="docs/images/main-en.png" width="640" alt="Main window with build DPS, EHP and resistances"></p>
 
-## What it does
+## Build with an AI
+
+Codex, Antigravity and some other AIs can run Path of Building on your PC, try changes and measure each one. VPoe2 writes the prompt, you just paste it. **Free accounts work.**
+
+Real results on a sample level 79 Knight, without changing a single item:
+
+| | Before | Codex | Antigravity |
+|---|---:|---:|---:|
+| DPS | 17,467 | 22,561 (+29%) | **28,200 (+61%)** |
+| EHP | 6,422 | 6,422 | 6,422 |
+| Passive points | 123/123 | 123/123 | 123/123 |
+
+The AI found 14 passive points that did nothing for the build and moved them to strong nodes. This is single-target DPS calculated by pob2; a build that is already well tuned gains less.
+
+<img src="docs/images/ai-en.png" width="560" alt="The Get help from an AI card in the app">
+
+1. On [poe.ninja](https://poe.ninja/poe2/builds), open your character or one you like, click **Copy PoB Code** and save it as `build-in.txt` in an empty folder.
+2. In VPoe2: **Build → Choose build → Get help from an AI**. Choose class, playstyle and budget, then click **Copy prompt**.
+3. Open that folder in the AI and paste the prompt. The AI reads the build, reports its problems and asks what you want to keep.
+4. Paste the content of `build-out.txt` into **Create a new build**. VPoe2 measures it again, so you see at once whether the numbers are right.
+
+The app does not call any AI and sends it nothing. **[Full guide](docs/ai-build.md)**: setting up each AI, how to answer it, which permissions to give, common errors.
+
+## Check an item: `Alt+E`
+
+Hover an item and press `Alt+E`. A few seconds later you know:
+- Whether to **wear it, keep it to craft, sell it or skip it**, and why.
+- How much DPS and EHP it changes on **the build you are playing**.
+- What similar items sell for, and how to craft it with estimated chances.
+
+It also works on currency, uniques and waystones (which waystones are safe to run and which to skip).
+
+## Trade in a few clicks: `Alt+T`
+
+When someone wants to buy, a card appears: which item, what price, where it is in your stash. Click **Invite → Trade → Done → Leave party**. Messages are written in the other player's language, and each click sends exactly one line.
+
+## Know which slot to upgrade first
+
+<img src="docs/images/upgrade-en.png" width="560" alt="Slots ranked by DPS and EHP gain">
+
+The app tests every slot on your build, ranks them, then finds the best value items on the market for your budget.
+
+## And more
 
 | | |
 |---|---|
-| **Price check** (`Alt+E`) | Hover an item and press the key: verdict (wear, sell, craft, vendor), DPS and EHP change on your build, similar listings, crafting routes with estimated odds |
-| **Market** (`Alt+M`) | Search items and exchange currency on the official trade site, watch prices |
-| **Trade** (`Alt+T`) | One card per buyer, with buttons for invite, trade, done (says thanks, then leaves the party) and more |
-| **Quests, Skill & Passive, Endgame, Atlas** (`Alt+1` to `Alt+4`) | Current area, rewards, next points to take, bosses, trials, farming |
-| **Quick search** (`Alt+F`) | Bosses, currency, gems, nodes and mechanics, offline |
-| **Item filter** | NeverSink's filter plus a section that keeps valuable drops visible |
-| **Build** | Paste a poe.ninja link or PoB code to load any build; find which slot to upgrade first; [get a ready-made prompt for Codex, Antigravity and other AIs](docs/ai-build.md) |
+| **Market** (`Alt+M`) | Find items, exchange currency on the official market, watch prices. No login |
+| **Guide panels** (`Alt+1` to `Alt+4`) | Quests and rewards in your current area, the next nodes to take, endgame, bosses, Trials, Atlas |
+| **Quick search** (`Alt+F`) | Look up bosses, currency, gems, nodes and mechanics, offline |
+| **Item filter** | NeverSink's filter plus a part that keeps valuable drops visible at today's prices |
+| **Update everything** | After a patch, one button updates pob2, game data, prices and the item filter |
 
-Every hotkey can be changed in Settings → Panels & hotkeys. The interface is available in English and Vietnamese.
+Every hotkey can be changed. The interface comes in English and Vietnamese. **[Illustrated guide to every feature](docs/guide.md)**.
 
 ## Install
 
@@ -38,17 +77,6 @@ Every hotkey can be changed in Settings → Panels & hotkeys. The interface is a
 5. After a game patch, click **Update everything** in Settings → Data & troubleshooting. It updates pob2, game data, prices and your item filter.
 
 To load your character, open your page on poe.ninja, click **Copy PoB Code**, then paste it in Build → Choose build → Create a new build.
-
-## Build with an AI
-
-An AI such as Codex or Antigravity (free accounts work) can run pob2 on your PC, try changes to a build and measure real DPS and EHP. VPoe2 writes the prompt for you; it does not call any AI itself.
-
-1. Find a character close to what you want on [poe.ninja](https://poe.ninja/poe2/builds), click **Copy PoB Code** and save it as `build-in.txt` in an empty folder.
-2. In VPoe2: **Build → Choose build → Get help from an AI**. Choose class, playstyle and budget, then click **Copy prompt**.
-3. Open that folder in the AI, paste the prompt and answer its questions.
-4. Paste the AI's `build-out.txt` into **Create a new build**. VPoe2 measures it again.
-
-**[Full guide](docs/ai-build.md)**: setup for Codex, Antigravity, Grok Build, Claude Code and Gemini CLI, which permissions to allow, and common errors.
 
 ## Is it allowed?
 

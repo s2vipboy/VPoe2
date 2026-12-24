@@ -36,7 +36,12 @@ async function copy() {
 
 <template>
   <details class="ai">
-    <summary>Nhờ AI dựng build</summary>
+    <summary>
+      <div>
+        <b>Nhờ AI dựng build</b>
+        <div class="dim small">Codex, Antigravity và AI khác chỉnh build, đo DPS thật trên máy bạn. Dùng được tài khoản miễn phí.</div>
+      </div>
+    </summary>
     <div class="body">
       <Segmented v-model="kind" :items="KINDS" label="Loại AI" />
       <div class="dim small">
@@ -62,7 +67,7 @@ async function copy() {
       <div v-if="err" class="error" role="alert">{{ err }}</div>
       <ol v-if="kind === 'run'">
         <li>Tạo một thư mục trống và mở nó trong AI.</li>
-        <li>Dán câu lệnh. AI xin quyền thì chỉ cho chạy <b>pob2</b>.</li>
+        <li>Dán câu lệnh. AI xin quyền thì chỉ cho chạy <b>pob2</b> và ghi file trong thư mục đó.</li>
         <li>AI đọc build rồi hỏi lại. Trả lời nó, ví dụ "đồng ý, giữ hết unique, làm tiếp".</li>
         <li>Xong, mở <b>build-out.txt</b>, chép hết, dán vào ô ở trên rồi bấm Đọc.</li>
       </ol>
@@ -76,7 +81,10 @@ async function copy() {
 </template>
 
 <style scoped>
-.ai { max-width: 540px; margin: var(--s2) 0; }
+.ai { max-width: 540px; margin: var(--s3) 0; }
+summary { padding: var(--s2) var(--s3); border: 1px solid var(--gold); border-radius: var(--radius); background: var(--bg-raise); cursor: pointer; }
+summary b { color: var(--gold); }
+.ai[open] summary { margin-bottom: var(--s2); }
 .body { display: flex; flex-direction: column; align-items: stretch; gap: var(--s2); padding: var(--s3); border: 1px solid var(--border-soft); border-radius: 3px; background: var(--bg-raise); }
 .body > :deep(.seg) { align-self: flex-start; }
 .f { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: var(--s2); }

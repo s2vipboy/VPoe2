@@ -2,29 +2,68 @@
 
 [English](README.md) · **Tiếng Việt**
 
-Overlay trong game cho **Path of Exile 2**: kiểm món đồ theo đúng build của bạn, xem giá, trả lời khách trade, và xem hướng dẫn nhiệm vụ, passive, endgame mà không phải rời game.
+Overlay trong game cho **Path of Exile 2** biết build của bạn: soi một món là biết nên mặc hay bán, trade bằng vài lần bấm, và **nhờ AI chỉnh build ngay trên máy bạn, đo bằng số thật**.
 
-[**Tải bản mới nhất**](../../releases/latest) · Windows 10/11 · miễn phí, mã nguồn mở
+[**Tải bản mới nhất**](../../releases/latest) · [Hướng dẫn sử dụng](docs/guide.vi.md) · [Nhờ AI dựng build](docs/ai-build.vi.md) · Windows 10/11 · miễn phí, mã nguồn mở
 
 <p>
   <img src="docs/images/price-vi.png" width="300" alt="Cửa sổ Kiểm giá: kết luận, mod nên săn và tác động lên build">
   <img src="docs/images/trade-vi.png" width="340" alt="Bảng Trade, mỗi khách một thẻ">
 </p>
-<p><img src="docs/images/main-vi.png" width="640" alt="Cửa sổ chính: DPS, EHP và kháng của build"></p>
 
-## App làm được gì
+## Nhờ AI dựng build
+
+Codex, Antigravity và vài AI khác có thể chạy Path of Building trên máy bạn, thử từng thay đổi rồi đo lại. VPoe2 soạn sẵn câu lệnh, bạn chỉ việc dán. **Tài khoản miễn phí dùng được.**
+
+Kết quả thật trên một build mẫu Knight level 79, không đổi món đồ nào:
+
+| | Trước | Codex | Antigravity |
+|---|---:|---:|---:|
+| DPS | 17.467 | 22.561 (+29%) | **28.200 (+61%)** |
+| EHP | 6.422 | 6.422 | 6.422 |
+| Điểm passive | 123/123 | 123/123 | 123/123 |
+
+AI tìm ra 14 điểm passive không giúp gì cho build và dời chúng sang node mạnh. Đây là DPS đơn mục tiêu do pob2 tính; build đã tối ưu sẵn sẽ tăng ít hơn.
+
+<img src="docs/images/ai-vi.png" width="560" alt="Thẻ Nhờ AI dựng build trong app">
+
+1. Trên [poe.ninja](https://poe.ninja/poe2/builds), mở nhân vật của bạn hoặc một nhân vật bạn thích, bấm **Copy PoB Code**, lưu thành `build-in.txt` trong một thư mục trống.
+2. Trong VPoe2: **Build → Chọn build → Nhờ AI dựng build**. Chọn class, lối chơi, ngân sách rồi bấm **Chép câu lệnh**.
+3. Mở thư mục đó trong AI, dán câu lệnh. AI đọc build, báo lỗi rồi hỏi bạn muốn giữ gì.
+4. Dán nội dung `build-out.txt` vào **Tạo build mới**. VPoe2 đo lại, bạn thấy ngay số có đúng không.
+
+App không tự gọi AI và không gửi gì cho AI. **[Hướng dẫn đầy đủ](docs/ai-build.vi.md)**: cách cài từng AI, nên trả lời thế nào, nên cho quyền gì, lỗi hay gặp.
+
+## Soi một món: `Alt+E`
+
+Rê chuột vào món đồ, bấm `Alt+E`. Vài giây sau bạn biết:
+- Nên **mặc, giữ để craft, bán hay bỏ**, và vì sao.
+- DPS và EHP của **build bạn đang chơi** đổi bao nhiêu.
+- Món tương tự đang bán giá nào, và cách craft kèm tỉ lệ ước tính.
+
+Dùng được cho cả currency, unique và waystone (waystone nào chạy được, waystone nào nên bỏ).
+
+## Trade gọn trong vài lần bấm: `Alt+T`
+
+Có người nhắn mua là một thẻ hiện ra: món gì, giá bao nhiêu, nằm ở đâu trong kho. Bấm lần lượt **Invite → Trade → Xong → Rời party**. App soạn tin theo ngôn ngữ của người kia, và mỗi lần bấm chỉ gửi đúng một dòng.
+
+## Biết nên nâng ô nào trước
+
+<img src="docs/images/upgrade-vi.png" width="560" alt="Các ô xếp theo mức tăng DPS và EHP">
+
+App thử từng ô đồ trên build của bạn rồi xếp hạng, sau đó tìm món đáng tiền nhất trên chợ theo ngân sách.
+
+## Và còn nữa
 
 | | |
 |---|---|
-| **Kiểm giá** (`Alt+E`) | Rê chuột vào món rồi bấm phím: nên mặc, bán, craft hay bán NPC; DPS và EHP của build đổi bao nhiêu; món tương tự trên chợ; cách craft kèm xác suất ước tính |
-| **Chợ** (`Alt+M`) | Tìm món, đổi currency trên chợ chính thức, theo dõi giá |
-| **Trade** (`Alt+T`) | Mỗi khách một thẻ, có nút mời party, trade, xong (cảm ơn, rồi rời party)… |
-| **Nhiệm vụ, Skill & Passive, Endgame, Atlas** (`Alt+1` đến `Alt+4`) | Vùng đang đứng, phần thưởng, điểm nên cộng tiếp, boss, trial, cách farm |
+| **Chợ** (`Alt+M`) | Tìm món, đổi currency trên chợ chính thức, theo dõi giá. Không cần đăng nhập |
+| **Bảng hướng dẫn** (`Alt+1` đến `Alt+4`) | Nhiệm vụ và phần thưởng ở vùng đang đứng, node nên cộng tiếp, endgame, boss, Trial, Atlas |
 | **Tìm nhanh** (`Alt+F`) | Tra boss, currency, gem, node, cơ chế; không cần mạng, gõ không dấu được |
-| **Item filter** | Filter của NeverSink, thêm phần giữ lại món đáng giá |
-| **Build** | Dán link poe.ninja hoặc mã PoB để nạp build bất kỳ; xem nên nâng ô nào trước; [soạn sẵn câu lệnh để nhờ Codex, Antigravity và AI khác chỉnh build](docs/ai-build.vi.md) |
+| **Item filter** | Filter của NeverSink, thêm phần giữ lại món đáng giá theo giá hôm nay |
+| **Cập nhật tất cả** | Có patch mới thì bấm một nút: pob2, dữ liệu game, giá, item filter |
 
-Mọi phím đổi được ở Cài đặt → Bảng & phím tắt. Giao diện có tiếng Việt và tiếng Anh; tên món và chỉ số giữ tiếng Anh như trong game.
+Mọi phím đổi được. Giao diện có tiếng Việt và tiếng Anh; tên món và chỉ số giữ tiếng Anh như trong game. **[Hướng dẫn từng tính năng, có hình](docs/guide.vi.md)**.
 
 ## Cài đặt
 
@@ -38,17 +77,6 @@ Mọi phím đổi được ở Cài đặt → Bảng & phím tắt. Giao diệ
 5. Game có patch mới thì bấm **Cập nhật tất cả** ở Cài đặt → Dữ liệu & sự cố: pob2, dữ liệu game, giá và item filter được cập nhật một lượt.
 
 Để nạp nhân vật của bạn: mở trang nhân vật trên poe.ninja, bấm **Copy PoB Code**, rồi dán ở Build → Chọn build → Tạo build mới.
-
-## Nhờ AI dựng build
-
-AI như Codex hay Antigravity (tài khoản miễn phí dùng được) có thể chạy pob2 trên máy bạn, thử từng thay đổi của build và đo DPS, EHP thật. VPoe2 soạn sẵn câu lệnh cho bạn, còn app không tự gọi AI nào.
-
-1. Trên [poe.ninja](https://poe.ninja/poe2/builds), tìm nhân vật gần với thứ bạn muốn chơi, bấm **Copy PoB Code**, lưu thành `build-in.txt` trong một thư mục trống.
-2. Trong VPoe2: **Build → Chọn build → Nhờ AI dựng build**. Chọn class, lối chơi, ngân sách rồi bấm **Chép câu lệnh**.
-3. Mở thư mục đó trong AI, dán câu lệnh, trả lời câu nó hỏi.
-4. Dán nội dung `build-out.txt` mà AI xuất ra vào **Tạo build mới**. VPoe2 đo lại cho bạn.
-
-**[Hướng dẫn đầy đủ](docs/ai-build.vi.md)**: cách cài Codex, Antigravity, Grok Build, Claude Code, Gemini CLI, nên cho quyền gì, và các lỗi hay gặp.
 
 ## Có vi phạm luật game không?
 

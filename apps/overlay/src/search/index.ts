@@ -1,4 +1,5 @@
 // Chỉ mục ô tìm nhanh (spec 28 §7). Phần dựng mục là hàm thuần; `loadSearch` nạp dữ liệu một lần khi mở.
+import { isEn } from "../i18n.ts";
 import type { CampaignData } from "../campaign";
 import type { AtlasPlan, Boss, Farm, Maps, ProgressGroup, TrialRatings, Trials } from "../data/endgame/types";
 import type { TreeJson } from "../tree/treeData";
@@ -213,7 +214,7 @@ export function loadSearch(): Promise<Entry<Hit>[]> {
     ]);
     const js = <T>(m: { default: unknown }) => m.default as T;
     return buildEntries({
-      facts: js(facts), wikiVi: js<{ items: SearchData["wikiVi"] }>(wikiVi).items, bosses: js(bosses), farms: js(farms), progress: js(progress), maps: js(maps),
+      facts: js(facts), wikiVi: isEn() ? {} : js<{ items: SearchData["wikiVi"] }>(wikiVi).items, bosses: js(bosses), farms: js(farms), progress: js(progress), maps: js(maps),
       trials: js(trials), ratings: js(ratings), plans: js(plans), campaign: js(campaign), gems: js<{ gems: SearchData["gems"] }>(gems).gems,
       wiki: wiki?.items ?? [], trialMods, tree, atlas,
     });

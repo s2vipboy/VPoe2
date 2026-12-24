@@ -6,7 +6,7 @@ export function shopMocks(bad: boolean, empty: boolean) {
   const catalog: ShopCatalog = {
     items: [
       ["armour", "Iron Greaves"], ["accessory", "Sapphire Ring"], ["weapon", "Crude Bow"], ["accessory", "Heavy Belt"],
-      ["accessory", "Heavy Belt", "Đai Giả"], ["armour", "Iron Greaves", "Bước Chân Giả"],
+      ["accessory", "Heavy Belt", "Sample Belt"], ["armour", "Iron Greaves", "Bước Chân Giả"],
     ],
     stats: [
       ["explicit.stat_3299347043", "# to maximum Life"], ["explicit.stat_2250533757", "#% increased Movement Speed"],
@@ -26,8 +26,8 @@ export function shopMocks(bad: boolean, empty: boolean) {
       limited();
       const listings = empty ? [] : Array.from({ length: 10 }, (_, i) => ({
         id: `id${i}`, amount: 2 + i, currency: "exalted", ilvl: 70 + i, indexed: ago(3 + i * 47), name: `Draught Track ${i} Iron Greaves`,
-        seller: `NhanVatGia_${i}`, online: (["online", "afk", "offline"] as const)[i % 3], instant: i % 3 === 0, fee: i % 3 === 0 ? 1200 : null,
-        whisper: i % 3 === 0 ? null : `@NhanVatGia_${i} Hi, I would like to buy your Iron Greaves`, language: i % 2 ? "ru_RU" : "en_US",
+        seller: `SampleTrader_${i}`, online: (["online", "afk", "offline"] as const)[i % 3], instant: i % 3 === 0, fee: i % 3 === 0 ? 1200 : null,
+        whisper: i % 3 === 0 ? null : `@SampleTrader_${i} Hi, I would like to buy your Iron Greaves`, language: i % 2 ? "ru_RU" : "en_US",
         corrupted: i === 4, rarity: "Rare", icon: "https://repoe-fork.github.io/poe2/Art/2DItems/Armours/Boots/Basetypes/BootsStr02.webp",
         lines: [
           { kind: "property", text: "Armour: 142", tier: null },
