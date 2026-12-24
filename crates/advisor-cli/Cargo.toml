@@ -1,0 +1,17 @@
+[package]
+name = "advisor-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "poe2adv"
+path = "src/main.rs"
+
+[dependencies]
+advisor-core = { path = "../advisor-core" }
+pob2-client = { path = "../pob2-client" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+clap = { workspace = true }
+anyhow = { workspace = true }

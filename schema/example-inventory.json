@@ -1,0 +1,14 @@
+{
+  "league": "Conquerors of Wraeclast",
+  "updatedAt": "2026-12-12T10:00:00Z",
+  "currency": [
+    { "name": "Exalted Orb", "count": 0, "source": "edited", "readAt": "2026-12-12T10:00:00Z" },
+    { "name": "Greater Orb of Transmutation", "count": 0, "source": "edited", "readAt": "2026-12-12T10:00:00Z" },
+    { "name": "Orb of Augmentation", "count": 0, "source": "edited", "readAt": "2026-12-12T10:00:00Z" },
+    { "name": "Essence of Abrasion", "count": 0, "source": "edited", "readAt": "2026-12-12T10:00:00Z" },
+    { "name": "Divine Orb", "count": 0, "source": "edited", "readAt": "2026-12-12T10:00:00Z" }
+  ],
+  "items": [
+    { "text": "<dán text món đồ copy từ game (Ctrl+Alt+C)>", "note": "base Dread Longsword ilvl 75 để craft", "source": "copied", "readAt": "2026-12-12T10:00:00Z" }
+  ]
+}

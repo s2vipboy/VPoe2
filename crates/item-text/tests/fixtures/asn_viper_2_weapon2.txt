@@ -1,0 +1,24 @@
+Item Class: Daggers
+Rarity: Rare
+Hate Skewer
+Cinquedea
+--------
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.88
+--------
+Requires: Level 61, 69 Dex, 49 Int
+--------
+Sockets: S
+--------
+Item Level: 65
+--------
+18% increased Physical Damage (rune)
+--------
+Extracts an additional Impale on Hit (implicit)
+--------
+72% increased Physical Damage
+Adds 2 to 78 Lightning Damage
+Adds 22 to 35 Physical Damage (crafted)
+7% increased Attack Speed
++1 to Level of all Melee Skills
+Leeches 7.79% of Physical Damage as Mana

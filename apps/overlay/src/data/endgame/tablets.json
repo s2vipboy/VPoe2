@@ -1,0 +1,273 @@
+{
+ "types": [
+  {
+   "name": "Breach",
+   "text": "Thêm Breach vào map.",
+   "src": [
+    "db",
+    "facts"
+   ],
+   "conf": "high"
+  },
+  {
+   "name": "Expedition",
+   "text": "Thêm Expedition vào map.",
+   "src": [
+    "db",
+    "facts"
+   ],
+   "conf": "high"
+  },
+  {
+   "name": "Delirium",
+   "text": "Thêm Delirium vào map.",
+   "src": [
+    "db",
+    "facts"
+   ],
+   "conf": "high"
+  },
+  {
+   "name": "Ritual",
+   "text": "Thêm Ritual vào map.",
+   "src": [
+    "db",
+    "facts"
+   ],
+   "conf": "high"
+  },
+  {
+   "name": "Irradiated",
+   "text": "Thêm 1 cơ chế ngẫu nhiên, không giảm rơi Tablet của cơ chế đó.",
+   "src": [
+    "db",
+    "mx-tablet"
+   ],
+   "conf": "medium"
+  },
+  {
+   "name": "Overseer",
+   "text": "Tablet liên quan Map Boss; rơi được từ Powerful Map Boss khi có node.",
+   "src": [
+    "db",
+    "facts"
+   ],
+   "conf": "medium"
+  },
+  {
+   "name": "Abyss",
+   "text": "Thêm Abyss vào map.",
+   "src": [
+    "db",
+    "facts"
+   ],
+   "conf": "high"
+  },
+  {
+   "name": "Temple",
+   "text": "Thêm Vaal Temple vào map.",
+   "src": [
+    "db",
+    "facts"
+   ],
+   "conf": "high"
+  }
+ ],
+ "sources": [
+  {
+   "text": "Clear Precursor Tower.",
+   "src": [
+    "db",
+    "facts"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Tablet cơ chế rơi từ chính cơ chế đó.",
+   "src": [
+    "mx-tablet"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Lính canh Ancient Beacon rơi Temple Tablet.",
+   "src": [
+    "facts",
+    "pn"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Overseer Tablet: cần node Eons of Domination, rơi từ Powerful Map Boss.",
+   "src": [
+    "effect"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Irradiated Tablet: cần node Eons of Contamination.",
+   "src": [
+    "effect"
+   ],
+   "conf": "medium"
+  }
+ ],
+ "uses": [
+  {
+   "text": "Tablet thường dùng được 10 lần.",
+   "src": [
+    "db"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Đặt thẳng vào Map Device cùng Waystone.",
+   "src": [
+    "facts"
+   ],
+   "conf": "high"
+  },
+  {
+   "text": "Tối đa 3 ô; ô thứ 4 cho City map: nguồn chưa thống nhất node nào mở.",
+   "src": [
+    "fx-end",
+    "mx-200",
+    "mx-temple"
+   ],
+   "conf": "low"
+  }
+ ],
+ "mods": [
+  {
+   "text": "Chung: Rarity of Items, Monster Rarity, Effectiveness.",
+   "src": [
+    "mx-tablet",
+    "mx-breachfarm"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Chung: additional random Modifier.",
+   "src": [
+    "mx-citadel"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Irradiated: 30-40% Increased Quantity of Waystones.",
+   "src": [
+    "mx-tablet"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Abyss: 30-40% chance Four additional Abysses.",
+   "src": [
+    "mx-abyss"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Abyss: Abyss Pits twice as likely to have rewards.",
+   "src": [
+    "mx-abyss"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Delirium: 20%+ Unique Bosses, Mirror Shards, Splinter stack.",
+   "src": [
+    "mx-diri"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Breach: Unstable Breaches spawn additional Rares when Stabilised.",
+   "src": [
+    "mx-breachfarm"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Ritual: reroll Favours thêm 1-3 lần.",
+   "src": [
+    "mx-tablet"
+   ],
+   "conf": "medium"
+  }
+ ],
+ "uniques": [
+  {
+   "name": "Wraeclast Besieged",
+   "uses": 10,
+   "src": [
+    "db"
+   ],
+   "conf": "medium"
+  },
+  {
+   "name": "Clear Skies",
+   "uses": 10,
+   "src": [
+    "db"
+   ],
+   "conf": "medium"
+  },
+  {
+   "name": "Freedom of Faith",
+   "uses": 10,
+   "src": [
+    "db"
+   ],
+   "conf": "medium"
+  },
+  {
+   "name": "Season of the Hunt",
+   "uses": 10,
+   "src": [
+    "db"
+   ],
+   "conf": "medium"
+  },
+  {
+   "name": "Cruel Hegemony",
+   "uses": 10,
+   "src": [
+    "db"
+   ],
+   "conf": "medium"
+  },
+  {
+   "name": "The Grand Project",
+   "uses": 1,
+   "src": [
+    "db"
+   ],
+   "conf": "medium"
+  },
+  {
+   "name": "Visions of Paradise",
+   "uses": 1,
+   "src": [
+    "db"
+   ],
+   "conf": "medium"
+  },
+  {
+   "name": "Mastered Domain",
+   "uses": 1,
+   "src": [
+    "db"
+   ],
+   "conf": "medium"
+  },
+  {
+   "name": "Unforeseen Consequences",
+   "uses": 1,
+   "src": [
+    "db"
+   ],
+   "conf": "medium"
+  }
+ ]
+}

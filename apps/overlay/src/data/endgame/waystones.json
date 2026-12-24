@@ -1,0 +1,218 @@
+{
+ "rolling": [
+  {
+   "tiers": "T1-T5",
+   "text": "Transmutation + Augmentation.",
+   "src": [
+    "og"
+   ],
+   "conf": "medium"
+  },
+  {
+   "tiers": "T6+",
+   "text": "Orb of Alchemy.",
+   "src": [
+    "og"
+   ],
+   "conf": "medium"
+  },
+  {
+   "tiers": "~T14+",
+   "text": "Thêm Exalted Orb.",
+   "src": [
+    "og"
+   ],
+   "conf": "medium"
+  },
+  {
+   "tiers": "T15 farm",
+   "text": "Đủ 6 mod rồi Vaal Orb (chỉ khi farm).",
+   "src": [
+    "mx-tablet",
+    "mx-abyss"
+   ],
+   "conf": "medium"
+  }
+ ],
+ "tiers": [
+  {
+   "tier": "T1-T5",
+   "areaLevel": "65-69",
+   "src": [
+    "og"
+   ],
+   "conf": "medium"
+  },
+  {
+   "tier": "T6-T10",
+   "areaLevel": "70-74",
+   "src": [
+    "og"
+   ],
+   "conf": "medium"
+  },
+  {
+   "tier": "T11-T14",
+   "areaLevel": "75-78",
+   "src": [
+    "og"
+   ],
+   "conf": "medium"
+  },
+  {
+   "tier": "T15",
+   "areaLevel": "79",
+   "src": [
+    "og"
+   ],
+   "conf": "medium"
+  },
+  {
+   "tier": "T16",
+   "areaLevel": "80",
+   "src": [
+    "og",
+    "mx-atlas"
+   ],
+   "conf": "medium"
+  }
+ ],
+ "revives": [
+  {
+   "mods": 0,
+   "revives": 5,
+   "src": [
+    "facts"
+   ],
+   "conf": "medium"
+  },
+  {
+   "mods": 2,
+   "revives": 4,
+   "src": [
+    "facts"
+   ],
+   "conf": "medium"
+  },
+  {
+   "mods": 4,
+   "revives": 2,
+   "src": [
+    "facts"
+   ],
+   "conf": "medium"
+  },
+  {
+   "mods": 6,
+   "revives": 0,
+   "src": [
+    "facts"
+   ],
+   "conf": "medium"
+  }
+ ],
+ "want": [
+  {
+   "text": "Pack Size, Item Rarity, Waystone Drop Chance.",
+   "src": [
+    "og"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Prefix thêm thưởng, suffix thêm nguy hiểm.",
+   "src": [
+    "fx-way"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Tối đa 6 mod.",
+   "src": [
+    "mx-atlas"
+   ],
+   "conf": "medium"
+  }
+ ],
+ "dangerous": [
+  {
+   "group": "Quái gây damage",
+   "mods": [
+    "Thêm damage",
+    "Crit",
+    "Thêm Elemental/Chaos",
+    "Thêm projectile"
+   ],
+   "src": [
+    "db"
+   ],
+   "conf": "medium"
+  },
+  {
+   "group": "Hồi phục và phòng thủ",
+   "mods": [
+    "Giảm Flask charge",
+    "Giảm recovery",
+    "Giảm maximum resistance"
+   ],
+   "src": [
+    "db"
+   ],
+   "conf": "medium"
+  },
+  {
+   "group": "Mặt đất",
+   "mods": [
+    "Ignited ground",
+    "Shocked ground",
+    "Chilled ground"
+   ],
+   "src": [
+    "db"
+   ],
+   "conf": "medium"
+  },
+  {
+   "group": "Desecrated",
+   "mods": [
+    "of Cycling: 3 giây mỗi 10 giây không gây damage",
+    "of Retribution: bị mark sau khi giết Rare/Unique"
+   ],
+   "src": [
+    "fx-way"
+   ],
+   "conf": "low"
+  }
+ ],
+ "tips": [
+  {
+   "text": "6 mod = 0 revive: chết một lần là hỏng map.",
+   "note": "Số 1, 3, 5 mod chưa có nguồn: xem trên vật phẩm",
+   "src": [
+    "facts"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Popup Waystone hiện area level của map.",
+   "src": [
+    "pn"
+   ],
+   "conf": "high"
+  },
+  {
+   "text": "Atlas boss khó hơn thì ít lượt hồi sinh ở boss hơn.",
+   "src": [
+    "facts"
+   ],
+   "conf": "low"
+  },
+  {
+   "text": "Powerful Map Boss rơi Waystone cao hơn 1 tier.",
+   "src": [
+    "facts"
+   ],
+   "conf": "medium"
+  }
+ ]
+}

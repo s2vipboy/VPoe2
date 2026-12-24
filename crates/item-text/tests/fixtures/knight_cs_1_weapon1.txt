@@ -1,0 +1,25 @@
+Item Class: Two Hand Swords
+Rarity: Rare
+Ghoul Thirst
+Dread Longsword
+--------
+Quality: +20% (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.48
+--------
+Requires: Level 61, 60 Str, 42 Dex
+--------
+Sockets: S S
+--------
+Item Level: 67
+--------
+36% increased Physical Damage (rune)
+--------
+Intimidate enemies in your Presence on kill (implicit)
+--------
+173% increased Physical Damage
++125 to Accuracy Rating
+Adds 15 to 28 Physical Damage
+23% increased Attack Speed
+20% reduced Attribute Requirements
+Causes 43% increased Stun Buildup

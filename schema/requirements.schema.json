@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "poe2-build-advisor/requirements",
+  "title": "Build requirements",
+  "description": "What the player wants from a build. Read by the /poe2-build skill and by `poe2adv score` to weight candidates.",
+  "type": "object",
+  "required": ["league", "playstyle", "priorities", "budget"],
+  "additionalProperties": false,
+  "properties": {
+    "league": {
+      "type": "object",
+      "required": ["mode"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "description": "Challenge league name, e.g. the 1.0 launch league" },
+        "mode": { "enum": ["softcore", "hardcore"] },
+        "ssf": { "type": "boolean", "default": false }
+      }
+    },
+    "classes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "prefer": { "type": "array", "items": { "type": "string" }, "description": "Classes or ascendancies to favour" },
+        "avoid": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "playstyle": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "enum": ["melee", "ranged_attack", "spell", "minion", "totem_trap", "dot", "any"] }
+    },
+    "priorities": {
+      "type": "object",
+      "description": "Relative weights 0-5 for scoring. Missing keys count as 0.",
+      "additionalProperties": false,
+      "properties": {
+        "clear_speed": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "boss_damage": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "survivability": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "league_start": { "type": "integer", "minimum": 0, "maximum": 5, "description": "Works on cheap gear during the campaign" },
+        "simplicity": { "type": "integer", "minimum": 0, "maximum": 5, "description": "Few buttons, few moving parts" }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": ["tier"],
+      "additionalProperties": false,
+      "properties": {
+        "tier": { "enum": ["starter", "mid", "high"] },
+        "divine": { "type": "number", "minimum": 0, "description": "Rough spend cap for the finished build, in Divine Orbs" }
+      }
+    },
+    "avoid_mechanics": { "type": "array", "items": { "type": "string" }, "description": "Free text, e.g. 'self-cast channelling', 'leech reliant'" },
+    "notes": { "type": "string" }
+  }
+}

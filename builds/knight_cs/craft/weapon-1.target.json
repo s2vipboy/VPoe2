@@ -1,0 +1,8 @@
+{
+  "slot": "Weapon 1",
+  "base": "Dread Longsword",
+  "ilvl": 75,
+  "want": ["T5 increased Physical Damage", "T5 Adds Physical Damage"],
+  "flex": [],
+  "note": "Lộ trình A trong weapon-1.md. Mod mục tiêu dùng cho pob2 craft next-v2."
+}

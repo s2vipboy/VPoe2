@@ -1,0 +1,26 @@
+Item Class: Daggers
+Rarity: Rare
+Gloom Sever
+Cinquedea
+--------
+Quality: +20% (augmented)
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.75
+--------
+Requires: Level 61, 69 Dex, 49 Int
+--------
+Sockets: S
+--------
+Item Level: 65
+--------
+Adds 13 to 16 Fire Damage (rune)
+--------
+Extracts an additional Impale on Hit (implicit)
+--------
+20% increased Physical Damage
++23 to Accuracy Rating
+Adds 48 to 74 Cold Damage
+Adds 19 to 33 Physical Damage (crafted)
++2 to Level of all Melee Skills
++24 to Intelligence
+Gain 8 Life per enemy killed

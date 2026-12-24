@@ -1,0 +1,255 @@
+[
+ {
+  "id": "core-new",
+  "name": "Core cho người mới",
+  "goal": "Tăng tier Waystone và loot cơ bản",
+  "steps": [
+   {
+    "nodes": [
+     "Precursor Influence",
+     "Spires of the Precursors"
+    ],
+    "why": "Ancient Modifier và Tower lộ rộng hơn."
+   },
+   {
+    "nodes": [
+     "Eons of Contamination",
+     "Eons of Escalation",
+     "Eons of Domination"
+    ],
+    "why": "Mở Tablet mới, thêm Waystone và Rarity."
+   },
+   {
+    "nodes": [
+     "Environment of the Exceptional"
+    ],
+    "why": "Tablet lên Rare, đồ Exceptional."
+   },
+   {
+    "nodes": [
+     "Scattered Relics",
+     "Seasonal Blessing"
+    ],
+    "why": "Nhiều Shrine và buff mạnh hơn."
+   },
+   {
+    "nodes": [
+     "The Journey Ahead"
+    ],
+    "why": "Đang lên tier: chọn Pack Size hoặc Rarity."
+   },
+   {
+    "nodes": [
+     "Adaptive Biology",
+     "Mutating Monsters"
+    ],
+    "why": "Chỉ lấy khi đã đánh Rare thoải mái."
+   }
+  ],
+  "src": [
+   "oa"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "farm-tablets",
+  "name": "Farm Tablet",
+  "goal": "Nhiều Tablet rơi",
+  "steps": [
+   {
+    "nodes": [
+     "Mountain Mastery"
+    ],
+    "why": "Chọn thêm Tablet rơi ở Mountain."
+   },
+   {
+    "nodes": [
+     "Nemesis Rising",
+     "The Journey Ahead"
+    ],
+    "why": "Rare và pack nhiều loot hơn."
+   },
+   {
+    "nodes": [
+     "Cultivate the Sea"
+    ],
+    "why": "Water/Ocean tính thêm biome."
+   }
+  ],
+  "src": [
+   "mx-tablet"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "farm-abyss-chests",
+  "name": "Abyss chest",
+  "goal": "Chest và Pit nhiều currency",
+  "steps": [
+   {
+    "nodes": [
+     "Water Mastery",
+     "Cultivate the Sea"
+    ],
+    "why": "Thưởng chest ở vùng nước."
+   },
+   {
+    "nodes": [
+     "Strange Aversions",
+     "Balance of Power"
+    ],
+    "why": "Định loại chest và phe Abyss."
+   },
+   {
+    "nodes": [
+     "Lord of the Pit"
+    ],
+    "why": "Điều chỉnh Abyss Pit."
+   }
+  ],
+  "src": [
+   "mx-abyss"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "farm-delirium-bosses",
+  "name": "Delirium boss rush",
+  "goal": "Gặp nhiều Unique Boss",
+  "steps": [
+   {
+    "nodes": [
+     "Nemesis Rising",
+     "Recurring Nightmares"
+    ],
+    "why": "Rare mạnh, sương Delirium lan."
+   },
+   {
+    "nodes": [
+     "You can't scare me anymore!",
+     "I know your childhood fears..."
+    ],
+    "why": "Thêm Liquid Emotion."
+   }
+  ],
+  "src": [
+   "mx-diri"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "farm-breach",
+  "name": "Breach rare",
+  "goal": "Nhiều Rare từ Breach",
+  "steps": [
+   {
+    "nodes": [
+     "Shape the Chains"
+    ],
+    "why": "Buff quái Breach."
+   },
+   {
+    "nodes": [
+     "History of the Ezomytes",
+     "History of the Vaal",
+     "History of the Faridun"
+    ],
+    "why": "City tính thêm biome."
+   },
+   {
+    "nodes": [
+     "Desert Adept"
+    ],
+    "why": "Thêm Essence ở Desert."
+   }
+  ],
+  "src": [
+   "mx-breachfarm"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "farm-abyss-delirium",
+  "name": "Abyss Omen + Delirium",
+  "goal": "Omen, cho build rất mạnh",
+  "steps": [
+   {
+    "nodes": [
+     "Vile Treasures",
+     "Balance of Power"
+    ],
+    "why": "Thêm đồ Abyssal, chọn phe."
+   },
+   {
+    "nodes": [
+     "History of the Precursors"
+    ],
+    "why": "Ô Tablet thứ 4, đổi lại mod yếu 25%."
+   },
+   {
+    "nodes": [
+     "History of the Ezomytes",
+     "History of the Vaal",
+     "History of the Faridun"
+    ],
+    "why": "City tính thêm biome."
+   }
+  ],
+  "src": [
+   "mx-200"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "farm-temple",
+  "name": "Vaal Temple / Atziri",
+  "goal": "Đi tới Atziri",
+  "steps": [
+   {
+    "nodes": [
+     "Forest Mastery"
+    ],
+    "why": "Thưởng thêm ở vùng Forest."
+   }
+  ],
+  "src": [
+   "mx-temple"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "farm-ritual",
+  "name": "Ritual",
+  "goal": "Omen và Audience with the King",
+  "steps": [
+   {
+    "nodes": [
+     "Reborn in Shadow",
+     "Bring Forth the Unseen",
+     "Royal Tithe"
+    ],
+    "why": "Thêm quái mạnh, boss phụ và tiến độ King."
+   },
+   {
+    "nodes": [
+     "Hour of the Nameless",
+     "Ongoing Chants",
+     "Umbral Gathering"
+    ],
+    "why": "Rite of the Nameless tốt hơn."
+   },
+   {
+    "nodes": [
+     "Tempting Offers",
+     "Traveller's Woe",
+     "Spreading Darkness"
+    ],
+    "why": "Thêm reroll, loại Ritual và Unique."
+   }
+  ],
+  "src": [
+   "mx-ritual"
+  ],
+  "conf": "medium"
+ }
+]

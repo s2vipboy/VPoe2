@@ -1,0 +1,27 @@
+{
+  "candidates": [
+    {
+      "id": "cand1", "name": "Titan Warrior test", "class": "Warrior", "ascendancy": "Titan",
+      "main_skill": "Boneshatter", "playstyle": ["melee"], "guide_url": null, "pob_source": "x",
+      "qualitative": { "buttons": 3, "league_start": 4, "clear": 3, "budget_divine": 4.0, "core_uniques": [], "unsimulated": ["Totem aura"], "notes": "" },
+      "metrics": { "dps": 8164197.4, "dps_key": "CombinedDPS", "dps_conservative": 6140053.5, "ehp": 14471.9, "ehp_conservative": 14471.9,
+        "phys_max_hit": 7387.0, "ele_max_hit": 14036.0, "chaos_max_hit": 28072.0, "fire_res": 53.0, "cold_res": 75.0, "lightning_res": 75.0,
+        "chaos_res": 75.0, "spirit_unreserved": -76.0, "level": 100, "tree_version": "0_5", "game_patch": "0.5", "pob2_version": "0.25.0",
+        "patch_mismatch": true, "red_text_core": 2, "red_text_required": true, "warnings": [], "collected_at": "2026-12-12T00:00:00Z" }
+    },
+    {
+      "id": "cand2", "name": "Shadow Spellcaster test", "class": "Shadow", "ascendancy": "Trickster",
+      "main_skill": "Spark", "playstyle": ["spell"], "pob_source": "y",
+      "qualitative": { "buttons": 2, "league_start": 5, "clear": 5, "budget_divine": 12.0, "core_uniques": ["Some Unique"], "unsimulated": [], "notes": "" },
+      "metrics": { "dps": 900000.0, "dps_key": "TotalDPS", "dps_conservative": null, "ehp": 9000.0, "ehp_conservative": null,
+        "phys_max_hit": 5000.0, "ele_max_hit": 8000.0, "chaos_max_hit": 9000.0, "fire_res": 75.0, "cold_res": 75.0, "lightning_res": 75.0,
+        "chaos_res": 10.0, "spirit_unreserved": 0.0, "level": 95, "tree_version": "0_5", "game_patch": "1.0", "pob2_version": "0.25.0",
+        "patch_mismatch": false, "red_text_core": 0, "red_text_required": false, "warnings": [], "collected_at": "2026-12-12T00:00:00Z" }
+    },
+    {
+      "id": "cand3", "name": "No metrics yet", "class": "Mercenary", "ascendancy": "Witchhunter",
+      "main_skill": "Fire", "playstyle": ["ranged_attack"], "pob_source": "z",
+      "qualitative": { "buttons": 2, "league_start": 3, "clear": 3 }
+    }
+  ]
+}

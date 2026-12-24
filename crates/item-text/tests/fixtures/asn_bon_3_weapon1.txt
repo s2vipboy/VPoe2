@@ -1,0 +1,21 @@
+Item Class: Daggers
+Rarity: Rare
+Victory Skewer
+Cinquedea
+--------
+Quality: +2% (augmented)
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.95
+--------
+Requires: Level 61, 69 Dex, 49 Int
+--------
+Item Level: 65
+--------
+Extracts an additional Impale on Hit (implicit)
+--------
+77% increased Physical Damage
+Adds 18 to 21 Fire Damage
+Adds 48 to 76 Cold Damage
+11% increased Attack Speed
+Grants 3 Life per Enemy Hit
+Leeches 5.61% of Physical Damage as Mana

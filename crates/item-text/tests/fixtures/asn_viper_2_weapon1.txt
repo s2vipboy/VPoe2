@@ -1,0 +1,22 @@
+Item Class: Daggers
+Rarity: Rare
+Entropy Impaler
+Cinquedea
+--------
+Quality: +5% (augmented)
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.75
+--------
+Requires: Level 61, 69 Dex, 49 Int
+--------
+Sockets: S
+--------
+Item Level: 73
+--------
+18% increased Physical Damage (rune)
+--------
+Extracts an additional Impale on Hit (implicit)
+--------
+139% increased Physical Damage
+Adds 18 to 31 Physical Damage (crafted)
+23% increased Magnitude of Damaging Ailments you inflict

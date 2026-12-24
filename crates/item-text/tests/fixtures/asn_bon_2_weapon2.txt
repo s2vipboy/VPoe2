@@ -1,0 +1,24 @@
+Item Class: Daggers
+Rarity: Rare
+Corruption Spiker
+Charged Dirk
+--------
+Quality: +20% (augmented)
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.70
+--------
+Requires: Level 58, 66 Dex, 47 Int
+--------
+Sockets: S
+--------
+Item Level: 60
+--------
+Adds 1 to 20 Lightning Damage (rune)
+--------
+Impales inflicted with this Weapon are Electrified (implicit)
+--------
+Adds 44 to 65 Fire Damage
+Adds 24 to 41 Cold Damage
++3 to Level of all Melee Skills
++27 to Intelligence
++1 to Shade Limit

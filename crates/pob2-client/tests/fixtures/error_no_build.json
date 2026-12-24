@@ -1,0 +1,1 @@
+{"ok":false,"game":"poe2","errorKind":"InvalidArgs","code":"POE2-NO-BUILD","error":"Build slot 'nosuchslot' has no build loaded. Run 'pob2 load <source> --target nosuchslot' first.","hint":"Load a PoE2 build into slot 'nosuchslot' first: pob2 load <source> --target nosuchslot","details":{"slot":"nosuchslot","hasLoadedBuild":false}}

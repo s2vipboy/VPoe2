@@ -1,0 +1,25 @@
+Item Class: Two Hand Swords
+Rarity: Rare
+Carrion Thirst
+Montante
+--------
+Quality: +20% (augmented)
+Critical Hit Chance: 6.50%
+Attacks per Second: 1.15
+--------
+Requires: Level 59, 64 Str, 46 Dex
+--------
+Sockets: S S
+--------
+Item Level: 75
+--------
+36% increased Physical Damage (rune)
+--------
+16% increased Area of Effect for Attacks (implicit)
+--------
+126% increased Physical Damage
+Adds 1 to 119 Lightning Damage
+Adds 23 to 52 Physical Damage
++3 to Level of all Melee Skills
+Grants 5 Life per Enemy Hit
+Causes 73% increased Stun Buildup

@@ -1,0 +1,1236 @@
+{
+ "version": 1,
+ "patch": "1.0.0",
+ "sources": [
+  "https://outputlag.com/guides/path-of-exile-2-1-0-campaign-acts-zones-bosses/ (cập nhật 12/12/2026, dữ liệu poe2db 1.0)",
+  "https://metabot.gg/en/path-of-exile-2/leveling (11/12/2026: level Act 2–4, waypoint)",
+  "https://poe2db.tw/us/Act_6",
+  "PathOfBuilding-PoE2 Data/QuestRewards.lua (MIT) — thưởng quest 1.0"
+ ],
+ "acts": [
+  {
+   "act": 1,
+   "title": "Ogham (lv 1–15)",
+   "complete": true,
+   "areas": [
+    {
+     "id": "G1_1",
+     "name": "The Riverbank",
+     "level": 1,
+     "boss": "The Bloated Miller",
+     "steps": [
+      "Giết The Bloated Miller rồi vào thị trấn"
+     ],
+     "rewards": [],
+     "waypoint": false
+    },
+    {
+     "id": "G1_TOWN",
+     "name": "Clearfell Encampment",
+     "level": null,
+     "boss": null,
+     "steps": [
+      "Thị trấn Act 1. 1.0: Finding the Forge bắt đầu từ Renly sau khi chữa Hooded One"
+     ],
+     "rewards": [],
+     "town": true,
+     "waypoint": true
+    },
+    {
+     "id": "G1_2",
+     "name": "Clearfell",
+     "level": 2,
+     "boss": "Beira of the Rotten Pack",
+     "steps": [
+      "Giết Beira of the Rotten Pack → +10% to Cold Resistance"
+     ],
+     "rewards": [
+      {
+       "kind": "resist",
+       "label": "+10% to Cold Resistance",
+       "vi": "+10% kháng lạnh",
+       "en": "+10% to Cold Resistance",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G1_3",
+     "name": "Mud Burrow",
+     "level": 3,
+     "boss": "The Devourer",
+     "steps": [
+      "Giết The Devourer"
+     ],
+     "rewards": [],
+     "waypoint": false
+    },
+    {
+     "id": "G1_4",
+     "name": "The Grelwood",
+     "level": 4,
+     "boss": "The Brambleghast",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G1_5",
+     "name": "The Red Vale",
+     "level": 5,
+     "boss": "The Rust King",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G1_6",
+     "name": "The Grim Tangle",
+     "level": 6,
+     "boss": "The Rotten Druid",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G1_7",
+     "name": "Cemetery of the Eternals",
+     "level": 7,
+     "boss": "Lachlann of Endless Lament",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G1_8",
+     "name": "Mausoleum of the Praetor",
+     "level": 8,
+     "boss": "Draven, the Eternal Praetor",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G1_9",
+     "name": "Tomb of the Consort",
+     "level": 8,
+     "boss": "Asinia, the Praetor's Consort",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G1_11",
+     "name": "Hunting Grounds",
+     "level": 10,
+     "boss": "The Crowbell",
+     "steps": [
+      "Giết The Crowbell → 2 điểm passive",
+      "Freythorn nằm phía trên Hunting Grounds — đừng bỏ qua"
+     ],
+     "rewards": [
+      {
+       "kind": "passive",
+       "label": "+2 Weapon Set Passive Skill Points",
+       "vi": "2 điểm passive",
+       "en": "+2 Weapon Set Passive Skill Points",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G1_12",
+     "name": "Freythorn",
+     "level": 11,
+     "boss": "The King in the Mists",
+     "steps": [
+      "(Tuỳ chọn, rất nên làm) Giết The King in the Mists → Gembloom Skull +30 Spirit"
+     ],
+     "rewards": [
+      {
+       "kind": "spirit",
+       "label": "+30 to Spirit",
+       "en": "+30 to Spirit",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G1_13_1",
+     "name": "Ogham Farmlands",
+     "level": 12,
+     "boss": null,
+     "steps": [
+      "Mang Una's Lute về cho Una → 2 điểm passive"
+     ],
+     "rewards": [
+      {
+       "kind": "passive",
+       "label": "+2 Weapon Set Passive Skill Points",
+       "vi": "2 điểm passive",
+       "en": "+2 Weapon Set Passive Skill Points",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G1_13_2",
+     "name": "Ogham Village",
+     "level": 13,
+     "boss": "The Executioner",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G1_14",
+     "name": "The Manor Ramparts",
+     "level": 14,
+     "boss": null,
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G1_15",
+     "name": "Ogham Manor",
+     "level": 15,
+     "boss": "Count Geonor",
+     "steps": [
+      "Giết Candlemass, the Living Rite → Candlemass' Essence (+20 to maximum Life)",
+      "Boss act: Count Geonor"
+     ],
+     "rewards": [
+      {
+       "kind": "other",
+       "label": "+20 to maximum Life",
+       "vi": "+Máu tối đa",
+       "en": "+20 to maximum Life",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    }
+   ]
+  },
+  {
+   "act": 2,
+   "title": "Sa mạc Vastiri (lv 16–31)",
+   "complete": true,
+   "areas": [
+    {
+     "id": "G2_TOWN",
+     "name": "The Ardura Caravan",
+     "level": null,
+     "boss": null,
+     "steps": [
+      "Thị trấn di động của Act 2"
+     ],
+     "rewards": [],
+     "town": true,
+     "waypoint": true
+    },
+    {
+     "id": "G2_1",
+     "name": "Vastiri Outskirts",
+     "level": 16,
+     "boss": "Rathbreaker",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G2_10_1",
+     "name": "Mawdun Quarry",
+     "level": 17,
+     "boss": null,
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G2_10_2",
+     "name": "Mawdun Mine",
+     "level": 18,
+     "boss": "Rudja, the Dread Engineer",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G2_2",
+     "name": "Traitor's Passage",
+     "level": 19,
+     "boss": "Balbala, the Traitor",
+     "steps": [
+      "Giết Balbala → Djinn Barya, mang tới Trial of the Sekhemas (ascendancy lần 1)"
+     ],
+     "rewards": [
+      {
+       "kind": "ascendancy",
+       "label": "Unlocks Trial of the Sekhemas",
+       "vi": "Mở Trial of the Sekhemas"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G2_3",
+     "name": "The Halani Gates",
+     "level": 20,
+     "boss": "Jamanra, the Risen King",
+     "steps": [
+      "Sau đó Desert Map chia 3 nhánh tìm Horn of the Vastiri"
+     ],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G2_13",
+     "name": "Trial of the Sekhemas",
+     "level": 22,
+     "boss": null,
+     "steps": [
+      "Thử thách ascendancy (dùng Djinn Barya). 1.0: hạ Rattlecage lần đầu rơi Uncut Spirit Gem; đánh vào Ward làm mất Honour"
+     ],
+     "rewards": [
+      {
+       "kind": "ascendancy",
+       "label": "2 Ascendancy Points",
+       "vi": "2 điểm ascendancy"
+      }
+     ]
+    },
+    {
+     "id": "G2_4_1",
+     "name": "Keth",
+     "level": 21,
+     "boss": "Kabala, Constrictor Queen",
+     "steps": [
+      "Giết Kabala → 2 điểm passive"
+     ],
+     "rewards": [
+      {
+       "kind": "passive",
+       "label": "+2 Weapon Set Passive Skill Points",
+       "vi": "2 điểm passive",
+       "en": "+2 Weapon Set Passive Skill Points",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G2_4_2",
+     "name": "The Lost City",
+     "level": 22,
+     "boss": null,
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G2_4_3",
+     "name": "Buried Shrines",
+     "level": 23,
+     "boss": "Azarian, the Forsaken Son",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G2_5_1",
+     "name": "Mastodon Badlands",
+     "level": 21,
+     "boss": null,
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G2_5_2",
+     "name": "The Bone Pits",
+     "level": 22,
+     "boss": "Ekbab, Ancient Steed",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G2_6",
+     "name": "Valley of the Titans",
+     "level": 21,
+     "boss": null,
+     "steps": [
+      "Mang Kabala và Sun Clan Relics tới bàn thờ → +1 ô Charm + bonus charm"
+     ],
+     "rewards": [
+      {
+       "kind": "other",
+       "label": "Choose 1: 30% increased Charm Charges Gained, +1 Charm Slot / 30% increased Charm Effect Duration, +1 Charm Slot",
+       "vi": "+1 ô Charm",
+       "en": "30% increased Charm Charges Gained, +1 Charm Slot / 30% increased Charm Effect Duration, +1 Charm Slot",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G2_7",
+     "name": "The Titan Grotto",
+     "level": 22,
+     "boss": "Zalmarath, the Colossus",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G2_8",
+     "name": "Deshar",
+     "level": 28,
+     "boss": null,
+     "steps": [
+      "Final Letter to Shambrin → 2 điểm passive"
+     ],
+     "rewards": [
+      {
+       "kind": "passive",
+       "label": "+2 Weapon Set Passive Skill Points",
+       "vi": "2 điểm passive",
+       "en": "+2 Weapon Set Passive Skill Points",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G2_9_1",
+     "name": "Path of Mourning",
+     "level": 29,
+     "boss": null,
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G2_9_2",
+     "name": "The Spires of Deshar",
+     "level": 30,
+     "boss": "Tor Gul, the Defiler",
+     "steps": [],
+     "rewards": [
+      {
+       "kind": "resist",
+       "label": "+10% to Lightning Resistance",
+       "vi": "+10% kháng sét",
+       "en": "+10% to Lightning Resistance",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G2_11",
+     "name": "The Dreadnought's Wake",
+     "level": 30,
+     "boss": null,
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G2_12",
+     "name": "The Dreadnought",
+     "level": 31,
+     "boss": "Jamanra, the Abomination",
+     "steps": [
+      "Boss act: Jamanra, the Abomination"
+     ],
+     "rewards": [],
+     "waypoint": true
+    }
+   ]
+  },
+  {
+   "act": 3,
+   "title": "Rừng Vaal (lv 33–45)",
+   "complete": true,
+   "areas": [
+    {
+     "id": "G3_TOWN",
+     "name": "Ziggurat Encampment",
+     "level": null,
+     "boss": null,
+     "steps": [
+      "Thị trấn Act 3"
+     ],
+     "rewards": [],
+     "town": true,
+     "waypoint": true
+    },
+    {
+     "id": "G3_1",
+     "name": "Sandswept Marsh",
+     "level": 33,
+     "boss": "Rootdredge",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G3_3",
+     "name": "Jungle Ruins",
+     "level": 34,
+     "boss": "Mighty Silverfist",
+     "steps": [
+      "Giết Mighty Silverfist → 2 điểm passive"
+     ],
+     "rewards": [
+      {
+       "kind": "passive",
+       "label": "+2 Weapon Set Passive Skill Points",
+       "vi": "2 điểm passive",
+       "en": "+2 Weapon Set Passive Skill Points",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G3_4",
+     "name": "The Venom Crypts",
+     "level": 35,
+     "boss": null,
+     "steps": [
+      "Corpse-snake Venom mang cho Servi → 1 Venom Draught vĩnh viễn (đổi được ở màn Passive)"
+     ],
+     "rewards": [
+      {
+       "kind": "other",
+       "label": "Venom Draught",
+       "en": "25% increased Stun Threshold / 30% increased Elemental Ailment Threshold / 25% increased Mana Regeneration Rate",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G3_2_1",
+     "name": "Infested Barrens",
+     "level": 35,
+     "boss": null,
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G3_5",
+     "name": "Chimeral Wetlands",
+     "level": 36,
+     "boss": "Xyclucian, the Chimera",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G3_6_1",
+     "name": "Jiquani's Machinarium",
+     "level": 37,
+     "boss": "Blackjaw, the Remnant",
+     "steps": [
+      "Giết Blackjaw → +10% to Fire Resistance"
+     ],
+     "rewards": [
+      {
+       "kind": "resist",
+       "label": "+10% to Fire Resistance",
+       "vi": "+10% kháng lửa",
+       "en": "+10% to Fire Resistance",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G3_6_2",
+     "name": "Jiquani's Sanctum",
+     "level": 38,
+     "boss": "Zicoatl, Warden of the Core",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G3_10_AIRLOCK",
+     "name": "The Temple of Chaos",
+     "level": 38,
+     "boss": null,
+     "steps": [
+      "Trial of Chaos: dùng Chimeral Inscribed Ultimatum (quest The Trials of Chaos) — ascendancy"
+     ],
+     "rewards": [
+      {
+       "kind": "ascendancy",
+       "label": "2 Ascendancy Points",
+       "vi": "2 điểm ascendancy"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G3_2_2",
+     "name": "The Matlan Waterways",
+     "level": 39,
+     "boss": null,
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G3_7",
+     "name": "The Azak Bog",
+     "level": 40,
+     "boss": "Ignagduk, the Bog Witch",
+     "steps": [
+      "Giết Ignagduk → Gemrot Skull +30 Spirit"
+     ],
+     "rewards": [
+      {
+       "kind": "spirit",
+       "label": "+30 to Spirit",
+       "en": "+30 to Spirit",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G3_8",
+     "name": "The Drowned City",
+     "level": 40,
+     "boss": null,
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G3_9",
+     "name": "The Molten Vault",
+     "level": 41,
+     "boss": "Mektul, the Forgemaster",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G3_11",
+     "name": "Apex of Filth",
+     "level": 41,
+     "boss": "The Queen of Filth",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G3_12",
+     "name": "Temple of Kopec",
+     "level": 42,
+     "boss": "Ketzuli, High Priest of the Sun",
+     "steps": [],
+     "rewards": [],
+     "waypoint": false
+    },
+    {
+     "id": "G3_14",
+     "name": "Utzaal",
+     "level": 43,
+     "boss": "Viper Napuatzi",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G3_16",
+     "name": "Aggorat",
+     "level": 44,
+     "boss": null,
+     "steps": [
+      "Đặt Sacrificial Heart lên bàn thờ → 2 điểm passive"
+     ],
+     "rewards": [
+      {
+       "kind": "passive",
+       "label": "+2 Weapon Set Passive Skill Points",
+       "vi": "2 điểm passive",
+       "en": "+2 Weapon Set Passive Skill Points",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G3_17",
+     "name": "The Black Chambers",
+     "level": 45,
+     "boss": "Doryani, Royal Thaumaturge",
+     "steps": [
+      "Boss act: Doryani, Royal Thaumaturge và Doryani's Triumph"
+     ],
+     "rewards": [],
+     "waypoint": true
+    }
+   ]
+  },
+  {
+   "act": 4,
+   "title": "Quần đảo (lv 46–53)",
+   "complete": true,
+   "areas": [
+    {
+     "id": "G4_TOWN",
+     "name": "Kingsmarch",
+     "level": null,
+     "boss": null,
+     "steps": [
+      "Thị trấn cảng. Các đảo lv 46–47 đi theo thứ tự tuỳ ý",
+      "Tawhoa's, Tasalio's, Ngamahu's Tests: mỗi bài cho một Tattoo +5 Attribute hoặc +5% Resistance"
+     ],
+     "rewards": [
+      {
+       "kind": "resist",
+       "label": "Up to 3× +5% Resistance / +5 Attribute",
+       "vi": "Tối đa 3× +5% kháng/thuộc tính"
+      },
+      {
+       "kind": "passive",
+       "label": "+2 Weapon Set Passive Skill Points",
+       "vi": "+2 điểm passive (weapon set)",
+       "en": "+2 Weapon Set Passive Skill Points",
+       "src": "pob2"
+      }
+     ],
+     "town": true,
+     "waypoint": true
+    },
+    {
+     "id": "G4_1_1",
+     "name": "Isle of Kin",
+     "level": 46,
+     "boss": "The Blind Beast",
+     "steps": [],
+     "rewards": [
+      {
+       "kind": "passive",
+       "label": "+2 Weapon Set Passive Skill Points",
+       "vi": "+2 điểm passive (weapon set)",
+       "en": "+2 Weapon Set Passive Skill Points",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G4_1_2",
+     "name": "Volcanic Warrens",
+     "level": 47,
+     "boss": "Krutog, Lord of Kin",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G4_2_1",
+     "name": "Kedge Bay",
+     "level": 46,
+     "boss": null,
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G4_2_2",
+     "name": "Journey's End",
+     "level": 47,
+     "boss": "Captain Hartlin",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G4_3_1",
+     "name": "Whakapanu Island",
+     "level": 46,
+     "boss": "Great White One",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G4_3_2",
+     "name": "Singing Caverns",
+     "level": 47,
+     "boss": "Diamora, the Song of Death",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G4_4_1",
+     "name": "Eye of Hinekora",
+     "level": 46,
+     "boss": null,
+     "steps": [],
+     "rewards": [
+      {
+       "kind": "other",
+       "label": "5% increased Maximum Mana",
+       "vi": "+5% Mana tối đa",
+       "en": "5% increased Maximum Mana",
+       "src": "pob2"
+      },
+      {
+       "kind": "other",
+       "label": "Choose 1: 30% increased Global Armour, Evasion and Energy Shield / +15% of Armour also applies to Elemental Damage, Gain Deflection Rating equal to 12% of Evasion Rating, 12% faster start of Energy Shield Recharge",
+       "vi": "Chọn 1: +30% Armour/Evasion/ES / +15% Armour áp dụng cho sát thương nguyên tố + Deflection = 12% Evasion + ES bắt đầu hồi nhanh hơn 12%",
+       "en": "30% increased Global Armour, Evasion and Energy Shield / +15% of Armour also applies to Elemental Damage, Gain Deflection Rating equal to 12% of Evasion Rating, 12% faster start of Energy Shield Recharge",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G4_4_2",
+     "name": "Halls of the Dead",
+     "level": 47,
+     "boss": "Yama The White",
+     "steps": [
+      "Quest Trial of the Ancestors → Tattoo of Hinekora + 2 điểm passive"
+     ],
+     "rewards": [
+      {
+       "kind": "passive",
+       "label": "2 Passive Skill Points",
+       "vi": "2 điểm passive"
+      },
+      {
+       "kind": "other",
+       "label": "Choose 1: +5 to Dexterity / +5% to Lightning Resistance",
+       "vi": "Chọn 1: +5 Dex / +5% kháng sét",
+       "en": "+5 to Dexterity / +5% to Lightning Resistance",
+       "src": "pob2"
+      },
+      {
+       "kind": "other",
+       "label": "Choose 1: +5 to Intelligence / +5% to Cold Resistance",
+       "vi": "Chọn 1: +5 Int / +5% kháng lạnh",
+       "en": "+5 to Intelligence / +5% to Cold Resistance",
+       "src": "pob2"
+      },
+      {
+       "kind": "other",
+       "label": "Choose 1: +5 to Strength / +5% to Fire Resistance",
+       "vi": "Chọn 1: +5 Str / +5% kháng lửa",
+       "en": "+5 to Strength / +5% to Fire Resistance",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G4_5_1",
+     "name": "Abandoned Prison",
+     "level": 46,
+     "boss": null,
+     "steps": [],
+     "rewards": [
+      {
+       "kind": "other",
+       "label": "Choose 1: 30% increased Life Recovery from Flasks / 30% increased Mana Recovery from Flasks",
+       "vi": "Chọn 1: +30% hồi Life từ bình / +30% hồi Mana từ bình",
+       "en": "30% increased Life Recovery from Flasks / 30% increased Mana Recovery from Flasks",
+       "src": "pob2"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G4_5_2",
+     "name": "Solitary Confinement",
+     "level": 47,
+     "boss": "The Prisoner",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G4_7",
+     "name": "Shrike Island",
+     "level": 46,
+     "boss": "Scourge of the Skies",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G4_8A",
+     "name": "Arastas",
+     "level": 52,
+     "boss": "Torvian, Hand of the Saviour",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G4_10",
+     "name": "The Excavation",
+     "level": 52,
+     "boss": "Benedictus, First Herald of Utopia",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G4_11_1A",
+     "name": "Ngakanu",
+     "level": 53,
+     "boss": null,
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G4_11_2",
+     "name": "Heart of the Tribe",
+     "level": 53,
+     "boss": "Tavakai, the Chieftain",
+     "steps": [
+      "Boss act: Tavakai, the Chieftain → sang Act 5"
+     ],
+     "rewards": [],
+     "waypoint": true
+    }
+   ]
+  },
+  {
+   "act": 5,
+   "title": "Oriath (lv 54–60, mới ở 1.0)",
+   "complete": true,
+   "areas": [
+    {
+     "id": "G5_TOWN",
+     "name": "The Hideaway",
+     "level": null,
+     "boss": null,
+     "steps": [
+      "Thị trấn Act 5. Các khu đi qua lại được, thứ tự dưới đây theo level vùng",
+      "Quest Restoring the Supply (Elwynian và cái giếng) → Mysterious Vial 5% increased maximum Life",
+      "Quest Dear Veronica (triệu hồi Cedrus) → Book of Specialisation, 2 điểm passive"
+     ],
+     "rewards": [
+      {
+       "kind": "other",
+       "label": "5% increased maximum Life",
+       "vi": "+5% máu tối đa"
+      },
+      {
+       "kind": "passive",
+       "label": "2 Passive Skill Points",
+       "vi": "2 điểm passive"
+      }
+     ],
+     "town": true
+    },
+    {
+     "id": "G5_1",
+     "name": "Oriath Harbour",
+     "level": 54,
+     "boss": "Odyg, the Watch Sergeant",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G5_2",
+     "name": "Slums of Theopolis",
+     "level": 54,
+     "boss": "Ursea, Matron of the Slumborn",
+     "steps": [],
+     "rewards": [],
+     "waypoint": false
+    },
+    {
+     "id": "G5_3_1",
+     "name": "The Cisterns",
+     "level": 55,
+     "boss": "The Vermin Lord",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G5_5",
+     "name": "Plaza of Patrons",
+     "level": 55,
+     "boss": "The Profane Colossus",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G5_6",
+     "name": "The Grand Arena",
+     "level": 56,
+     "boss": "Thrax, Cyclops of Trarthus",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G5_7",
+     "name": "Eternal Pantheon",
+     "level": 56,
+     "boss": "Phanos, Last Disciple of Auria",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G5_8_1",
+     "name": "The Hallowed Tombs",
+     "level": 56,
+     "boss": "Caelus, Blighted Knight",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G5_9",
+     "name": "Gardens of Cecilia",
+     "level": 57,
+     "boss": null,
+     "steps": [
+      "Gặp Anatolia, the Dawn Artist (rare)"
+     ],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G5_10",
+     "name": "Fallen Estates",
+     "level": 57,
+     "boss": null,
+     "steps": [
+      "Gặp The Gemling Commander (rare)"
+     ],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G5_8_2",
+     "name": "Blighted Crypt",
+     "level": 58,
+     "boss": "Heart of the Blight",
+     "steps": [
+      "(Tuỳ chọn, nên làm) Quest The Blighted → Gemcrust Skull +40 Spirit + Uncut Skill Gem lv 14"
+     ],
+     "rewards": [
+      {
+       "kind": "spirit",
+       "label": "+40 to Spirit"
+      },
+      {
+       "kind": "gem",
+       "label": "Uncut Skill Gem 14"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G5_11",
+     "name": "Estate of the High Templar",
+     "level": 58,
+     "boss": "Siro, the Tortured Beast",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G5_12",
+     "name": "The Undercroft",
+     "level": 58,
+     "boss": "Black Strider",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G5_4",
+     "name": "Den of Pleasure",
+     "level": 59,
+     "boss": "Armando, the Showman",
+     "steps": [
+      "(Tuỳ chọn) Quest Pleasure and Pain → Book of Specialisation, 2 điểm passive"
+     ],
+     "rewards": [
+      {
+       "kind": "passive",
+       "label": "2 Passive Skill Points",
+       "vi": "2 điểm passive"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G5_13",
+     "name": "Cradle of the Nine",
+     "level": 59,
+     "boss": "Paulius, Protector of the Nine",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G5_14",
+     "name": "The Procession Hall",
+     "level": 59,
+     "boss": "Nero, Pontifex of Utopia",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G5_15",
+     "name": "Noble Terraces",
+     "level": 60,
+     "boss": "Magnus, Gavel of the Saviour",
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G5_16",
+     "name": "Square of the Saviour",
+     "level": 60,
+     "boss": "Lumerius, the Saviour",
+     "steps": [
+      "Boss act: Lumerius, the Saviour"
+     ],
+     "rewards": [],
+     "waypoint": true
+    }
+   ]
+  },
+  {
+   "act": 6,
+   "title": "Những giấc mơ (lv 61–64, mới ở 1.0)",
+   "complete": true,
+   "areas": [
+    {
+     "id": "G6_TOWN",
+     "name": "All That Remains",
+     "level": 64,
+     "boss": null,
+     "steps": [
+      "Thị trấn Act 6"
+     ],
+     "rewards": [],
+     "town": true
+    },
+    {
+     "id": "G6_1",
+     "name": "Corrupted Expanse",
+     "level": 61,
+     "boss": null,
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G6_2",
+     "name": "Asala's Dream",
+     "level": 61,
+     "boss": "Asala, the Divine Sekhema",
+     "steps": [
+      "Quest Saving the Sekhema"
+     ],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G6_3",
+     "name": "Doryani's Dream",
+     "level": 61,
+     "boss": "Doryani, the Prodigium",
+     "steps": [
+      "Quest Saving the Thaumaturge"
+     ],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G6_4",
+     "name": "Tavakai's Dream",
+     "level": 61,
+     "boss": "Tavakai, the Ngakuramakoi",
+     "steps": [
+      "Quest Saving the Chieftain"
+     ],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G6_5",
+     "name": "Oriana's Dream",
+     "level": 63,
+     "boss": "Oriana, the Fractured",
+     "steps": [
+      "Giết Oriana → Book of Specialisation, 2 điểm passive"
+     ],
+     "rewards": [
+      {
+       "kind": "passive",
+       "label": "2 Passive Skill Points",
+       "vi": "2 điểm passive"
+      }
+     ],
+     "waypoint": true
+    },
+    {
+     "id": "G6_6_1",
+     "name": "Domain of the Beast",
+     "level": 64,
+     "boss": null,
+     "steps": [],
+     "rewards": [],
+     "waypoint": true
+    },
+    {
+     "id": "G6_6_2",
+     "name": "Nexus of Nightmare",
+     "level": 64,
+     "boss": "The Beast",
+     "steps": [
+      "Boss cuối: The Beast → Book of Specialisation, 2 điểm passive (kiểm túi đồ)",
+      "Xong Act 6 → endgame"
+     ],
+     "rewards": [
+      {
+       "kind": "passive",
+       "label": "2 Passive Skill Points",
+       "vi": "2 điểm passive"
+      }
+     ],
+     "waypoint": true
+    }
+   ]
+  }
+ ],
+ "xpFormula": {
+  "text": "Vùng an toàn = 3 + floor(level nhân vật / 16) level quanh level vùng (công thức PoE1; hướng dẫn bên thứ ba nói PoE2 dùng giống)",
+  "confirmed": false
+ }
+}

@@ -1,0 +1,940 @@
+[
+ {
+  "id": "arbiter-of-ash",
+  "group": "arbiter",
+  "name": "The Arbiter of Ash",
+  "area": "The Burning Monolith",
+  "level": 74,
+  "access": [
+   "Quest: fragment từ Geonor và Doryani ở Enigma Chamber.",
+   "Đánh lại: Ancient, Faded, Weathered Crisis Fragment từ 3 Citadel.",
+   "Số fragment khi đánh lại: nguồn chưa thống nhất."
+  ],
+  "attempts": "Không giới hạn (trận quest)",
+  "atlasPoints": 3,
+  "ready": [
+   "Fire res 75% tối thiểu, nên 80-85%.",
+   "Khoảng 3-4k EHP, 25% movement speed.",
+   "Yếu Cold, kháng Fire."
+  ],
+  "moves": [
+   {
+    "name": "Flame Seed ring",
+    "tell": "Vòng lửa",
+    "do": "Đứng trong vòng tới khi nó nổ.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Hallways flameblast",
+    "tell": "Cả hành lang cháy",
+    "do": "Chạy vào làn xanh mờ an toàn.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Pulsing Orb",
+    "tell": "Vòng projectile lan ra",
+    "do": "Giữ khoảng cách.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Diving Slam",
+    "tell": "Boss bay lên, kẻ vệt lửa",
+    "do": "Rời vệt ngay khi boss lấy đà.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Sword combo",
+    "tell": "Physical, một phần fire",
+    "do": "Vòng rộng quanh boss.",
+    "patch": "0.5"
+   }
+  ],
+  "drops": [
+   "Morior Invictus",
+   "Ab Aeterno",
+   "Sine Aequo",
+   "Solus Ipse",
+   "Prism of Belief",
+   "Sacred Flame",
+   "Arbiter Reliquary Key"
+  ],
+  "src": [
+   "rd",
+   "db-ash",
+   "pg",
+   "gg",
+   "hub-ash",
+   "mx-loot"
+  ],
+  "conf": "low"
+ },
+ {
+  "id": "count-geonor",
+  "group": "citadel",
+  "name": "Count Geonor",
+  "area": "Iron Citadel",
+  "level": null,
+  "access": [
+   "Waystone Tier 15+.",
+   "Citadel rơi Crisis Fragment."
+  ],
+  "attempts": "1",
+  "atlasPoints": null,
+  "ready": [],
+  "moves": [
+   {
+    "name": "Dạng sói",
+    "tell": "Khoảng nửa máu; sương và tia lạnh",
+    "do": "Đừng lăn lùi trước cú charge.",
+    "patch": null
+   }
+  ],
+  "drops": [
+   "Crisis Fragment"
+  ],
+  "src": [
+   "pg",
+   "mx-citadel",
+   "u4",
+   "tc"
+  ],
+  "conf": "low"
+ },
+ {
+  "id": "jamanra",
+  "group": "citadel",
+  "name": "Jamanra",
+  "area": "Copper Citadel",
+  "level": null,
+  "access": [
+   "Waystone Tier 15+.",
+   "Citadel rơi Crisis Fragment."
+  ],
+  "attempts": "1",
+  "atlasPoints": null,
+  "ready": [],
+  "moves": [
+   {
+    "name": "Cột sét",
+    "tell": "Cột sét và cú đập",
+    "do": "Chưa có nguồn mô tả cách né.",
+    "patch": null
+   },
+   {
+    "name": "Bão cát",
+    "tell": "Sandstorm",
+    "do": "Đứng trong khiên của đồng minh.",
+    "patch": null
+   }
+  ],
+  "drops": [
+   "Crisis Fragment"
+  ],
+  "src": [
+   "pg",
+   "mx-citadel",
+   "u4",
+   "tc"
+  ],
+  "conf": "low"
+ },
+ {
+  "id": "doryani",
+  "group": "citadel",
+  "name": "Doryani",
+  "area": "Stone Citadel",
+  "level": null,
+  "access": [
+   "Waystone Tier 15+.",
+   "Citadel rơi Crisis Fragment."
+  ],
+  "attempts": "1",
+  "atlasPoints": null,
+  "ready": [],
+  "moves": [
+   {
+    "name": "Laser giữa",
+    "tell": "Lựu đạn, lửa phun, laser trung tâm",
+    "do": "Chưa có nguồn mô tả cách né.",
+    "patch": null
+   },
+   {
+    "name": "Walker",
+    "tell": "Laser xoay",
+    "do": "Bám sau lưng walker.",
+    "patch": null
+   }
+  ],
+  "drops": [
+   "Crisis Fragment"
+  ],
+  "src": [
+   "pg",
+   "mx-citadel",
+   "u4",
+   "tc"
+  ],
+  "conf": "low"
+ },
+ {
+  "id": "phyx",
+  "group": "halls",
+  "name": "Phyx, Sentinel of the Spark",
+  "area": "The Patriarch Halls",
+  "level": null,
+  "access": [
+   "Waystone Tier 15."
+  ],
+  "attempts": "1",
+  "atlasPoints": null,
+  "ready": [],
+  "moves": [
+   {
+    "name": "Orb barrage",
+    "tell": "Orb bắn từ công trình trong arena",
+    "do": "Chưa có nguồn mô tả cách né.",
+    "patch": null
+   },
+   {
+    "name": "Projectile",
+    "tell": "Physical (có báo cáo cả chaos)",
+    "do": "Chưa có nguồn mô tả cách né.",
+    "patch": null
+   }
+  ],
+  "drops": [
+   "Origin Spark"
+  ],
+  "src": [
+   "gg",
+   "ns-phyx",
+   "pn"
+  ],
+  "conf": "low"
+ },
+ {
+  "id": "phya",
+  "group": "halls",
+  "name": "Phya, Sentinel of the Cradle",
+  "area": "The Matriarch Halls",
+  "level": null,
+  "access": [
+   "Waystone Tier 15."
+  ],
+  "attempts": "1",
+  "atlasPoints": null,
+  "ready": [],
+  "moves": [],
+  "drops": [
+   "Origin Cradle"
+  ],
+  "src": [
+   "gg",
+   "pn"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "arbiter-of-divinity",
+  "group": "arbiter",
+  "name": "Arbiter of Divinity",
+  "area": "Origin Tower",
+  "level": 79,
+  "access": [
+   "Origin Spark + Origin Cradle thành Origin Core ở Precursor Reactor.",
+   "Hạ Arbiter of Ash trước."
+  ],
+  "attempts": "Không giới hạn (trận quest)",
+  "atlasPoints": 3,
+  "ready": [
+   "Lightning res 75%; có nguồn khuyên 87%+.",
+   "Điểm yếu nguyên tố: nguồn chưa thống nhất."
+  ],
+  "moves": [
+   {
+    "name": "Spear thrust / dash",
+    "tell": "Thương kéo ra sau",
+    "do": "Lăn lúc đó; lăn xuyên cú dash.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Divine slam",
+    "tell": "Bay lên rồi đập",
+    "do": "Rời vùng.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Vòng điện + orb",
+    "tell": "Vòng điện dưới chân",
+    "do": "Ra ngoài rồi luồn qua orb.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Phase 2: bệ sáng",
+    "tell": "Bệ phát sáng ở rìa sân",
+    "do": "Dùng bệ đó; đứng bên hông boss.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Phase 2 phân thân",
+    "tell": "Khoảng 40% máu, hồi đầy",
+    "do": "Nhặt orb Divine Power vàng để diệt clone.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Rain of Divine Lightning",
+    "tell": "Mưa sét",
+    "do": "Đứng vào khe trống.",
+    "patch": "0.5"
+   }
+  ],
+  "drops": [
+   "Decree of Loyalty",
+   "Decree of Acuity",
+   "Decree of Flight",
+   "Opportunity",
+   "The Ordained",
+   "Immaculate Adherence",
+   "Her Declaration",
+   "Seraph's Heart"
+  ],
+  "src": [
+   "mr-div",
+   "fx-div",
+   "rd",
+   "mx-pinn",
+   "mx-loot",
+   "pg",
+   "og"
+  ],
+  "conf": "low"
+ },
+ {
+  "id": "xesht",
+  "group": "league",
+  "name": "Xesht, We That Are One",
+  "area": "Twisted Domain",
+  "level": 79,
+  "access": [
+   "1 Breachlord Sac (It That Was Tul / Esh ở Hive Colony, hoặc Currency Exchange).",
+   "Đặt cạnh the Dreamer ở Monastery of the Keepers."
+  ],
+  "attempts": "Không phải không giới hạn",
+  "atlasPoints": 3,
+  "ready": [
+   "Elemental res 75%, farm ổn T15.",
+   "Giết quái giữ timer không về 0 trước arena."
+  ],
+  "moves": [
+   {
+    "name": "Hand Smash",
+    "tell": "Bàn tay tím hồng chậm (đòn đau nhất)",
+    "do": "Né sang bên cạnh bàn tay.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Tul icicle hand",
+    "tell": "Tay băng, Freeze",
+    "do": "Lùi ra hoặc vòng; mang Thawing Charm.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Esh ring",
+    "tell": "Vòng sét lan rộng",
+    "do": "Lăn vào trong hoặc đứng ngoài.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Xoph Sun Orb",
+    "tell": "Cầu lửa",
+    "do": "Đi ra phía sau nó.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Burrow",
+    "tell": "Boss chui xuống",
+    "do": "Chạy vòng theo mép arena.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Arm Smash",
+    "tell": "Phase 2 từ 50%, đập theo hàng",
+    "do": "Bước ra khỏi hàng.",
+    "patch": "1.0"
+   }
+  ],
+  "drops": [
+   "Beyond Reach",
+   "Choir of the Storm",
+   "The Pandemonius",
+   "Xoph's Blood",
+   "Hand of Wisdom and Action",
+   "Skin of the Loyal",
+   "Controlled Metamorphosis",
+   "Xesht Reliquary Key"
+  ],
+  "src": [
+   "mx-xesht",
+   "db-xesht",
+   "rd",
+   "mx-loot",
+   "pn"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "vruun",
+  "group": "league",
+  "name": "Vruun, Marshal of Xesht",
+  "area": "Unstable Breach",
+  "level": null,
+  "access": [
+   "Không phải pinnacle; xuất hiện trong Unstable Breach.",
+   "Đem đầu cho Ailith để mở Grasping Orchid."
+  ],
+  "attempts": null,
+  "atlasPoints": null,
+  "ready": [],
+  "moves": [],
+  "drops": [
+   "Vruun's Head"
+  ],
+  "src": [
+   "mx-breach"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "olroth",
+  "group": "league",
+  "name": "Olroth, Origin of the Fall",
+  "area": "Expedition Logbook",
+  "level": null,
+  "access": [
+   "Quest ở Obscure Island.",
+   "Logbook có rumor \"Origin of the Fall\"; Olroth's Saga đảm bảo."
+  ],
+  "attempts": null,
+  "atlasPoints": null,
+  "ready": [],
+  "moves": [
+   {
+    "name": "Starfall Boomerang",
+    "tell": "Kiếm bay, nổ lạnh, chữ \"avoid\"",
+    "do": "Lăn qua hoặc né ngang.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Extermination Beam",
+    "tell": "Tia lạnh bám theo",
+    "do": "Chưa có nguồn mô tả cách né.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Starfire Beam",
+    "tell": "Lời thoại, tia giữa, đất chilled",
+    "do": "Chưa có nguồn mô tả cách né.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Chilling Slam",
+    "tell": "Để lại Frost Bomb",
+    "do": "Rời chỗ bom.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Impale charge",
+    "tell": "Lao tới",
+    "do": "Lăn giữa lúc nó lao.",
+    "patch": "1.0"
+   }
+  ],
+  "drops": [
+   "Shattered Triskelion",
+   "Keeper of the Arc",
+   "Olrovasara",
+   "Svalinn",
+   "Heroic Tragedy",
+   "Olroth's Resolve",
+   "Olroth Reliquary Key"
+  ],
+  "src": [
+   "mx-olroth",
+   "mx-loot"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "aberration",
+  "group": "league",
+  "name": "The Aberration",
+  "area": "Verisium Crater",
+  "level": null,
+  "access": [
+   "Rèn Shattered Triskelion thành The Triskelion Reforged ở Ruins of Kingsmarch.",
+   "Nói chuyện Makoru."
+  ],
+  "attempts": "Không giới hạn (trận quest)",
+  "atlasPoints": null,
+  "ready": [],
+  "moves": [
+   {
+    "name": "Ice Beam",
+    "tell": "Tia băng bám theo",
+    "do": "Chạy một chiều liên tục.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Cross Slash",
+    "tell": "Kiếm ma chém chéo",
+    "do": "Né ngang, muộn một chút.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Double slash + arc",
+    "tell": "Hai nhát rồi vòng projectile",
+    "do": "Né hai lần.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Leg Stab",
+    "tell": "Khi đứng sát chân",
+    "do": "Đừng ôm sát.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Web phase",
+    "tell": "Khoảng 30-40% máu",
+    "do": "Ra mép ngoài.",
+    "patch": "0.5"
+   }
+  ],
+  "drops": [
+   "Venerable Starlit Ore",
+   "Warding Starlit Ore",
+   "Veridical Starlit Ore",
+   "Revered Starlit Ore",
+   "Twisted Empyrean"
+  ],
+  "src": [
+   "mx-olroth",
+   "fx-ab",
+   "mx-loot",
+   "rd"
+  ],
+  "conf": "low"
+ },
+ {
+  "id": "king-in-the-mists",
+  "group": "ritual",
+  "name": "The King in the Mists",
+  "area": "Crux of Nothingness",
+  "level": null,
+  "access": [
+   "Đầy thanh Tribute trong một map Ritual để nhận An Audience with the King.",
+   "Không cộng dồn sang map khác."
+  ],
+  "attempts": null,
+  "atlasPoints": null,
+  "ready": [],
+  "moves": [
+   {
+    "name": "Ritual of Meditation",
+    "tell": "Ritual đứng yên",
+    "do": "Hạn chế di chuyển.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Ritual of Dance",
+    "tell": "Ritual nhảy múa",
+    "do": "Di chuyển liên tục.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Vine Slam",
+    "tell": "Không evade được",
+    "do": "Rời tầm cận chiến.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Purple orb",
+    "tell": "Orb tím đuổi theo",
+    "do": "Nhử rồi chạy xa.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Wildwood Maze",
+    "tell": "Còn 25% máu",
+    "do": "Chưa có nguồn mô tả cách né.",
+    "patch": "1.0"
+   }
+  ],
+  "drops": [
+   "Head of the King",
+   "Omen",
+   "Ingenuity",
+   "From Nothing",
+   "The Burden of Shadows",
+   "Pragmatism",
+   "Ritualistic Reliquary Key"
+  ],
+  "src": [
+   "mx-ritual",
+   "mx-king",
+   "mx-loot",
+   "rd"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "bodach",
+  "group": "ritual",
+  "name": "The Bodach",
+  "area": "Caer Tarth",
+  "level": 79,
+  "access": [
+   "Đặt Head of the King lên Effigy.",
+   "Chạy 5 map Rite of the Nameless lấy 5 Call of the Shadows."
+  ],
+  "attempts": "Không giới hạn (trận quest)",
+  "atlasPoints": 3,
+  "ready": [],
+  "moves": [
+   {
+    "name": "Head Slam",
+    "tell": "Đập đầu / Slam Meteor",
+    "do": "Ra khỏi vùng; roll và block không cứu.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Shadow Beam",
+    "tell": "Tia bóng tối",
+    "do": "Đi ngang.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Vacuum Vomit",
+    "tell": "Hút rồi nôn (physical)",
+    "do": "Đừng đi lại qua vũng.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Moth Ground",
+    "tell": "Đất bướm, chậm 50%",
+    "do": "Tránh đứng trong đó.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Fireball rain",
+    "tell": "Dấu trên đất",
+    "do": "Rời các dấu.",
+    "patch": "0.5"
+   }
+  ],
+  "drops": [
+   "Vestige of Darkness",
+   "Forgotten Warden",
+   "Sylvan's Effigy",
+   "Liminal Coil",
+   "Periphery"
+  ],
+  "src": [
+   "mx-ritual",
+   "hub-bodach",
+   "mx-loot",
+   "rd",
+   "pn"
+  ],
+  "conf": "low"
+ },
+ {
+  "id": "simulacrum",
+  "group": "league",
+  "name": "Simulacrum: Kosis và Omniphobia",
+  "area": "Simulacrum",
+  "level": null,
+  "access": [
+   "300 Simulacrum Splinter hoặc qua quest.",
+   "Dùng lên vùng delirious 100%+.",
+   "7 wave."
+  ],
+  "attempts": null,
+  "atlasPoints": null,
+  "ready": [],
+  "moves": [
+   {
+    "name": "Kosis: ice beam",
+    "tell": "Vận tia băng từ bụng",
+    "do": "Phá energy shield của nó.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Omniphobia: leap/slam",
+    "tell": "Nhảy đập cận chiến",
+    "do": "Đứng sau hoặc đứng xa.",
+    "patch": "1.0"
+   }
+  ],
+  "drops": [
+   "Raven's Reflection",
+   "Assailum",
+   "Perfidy",
+   "Melting Maelstrom",
+   "Collapsing Horizon",
+   "Strugglescream",
+   "Megalomaniac",
+   "Voices",
+   "Tangmazu's Reliquary Key"
+  ],
+  "src": [
+   "mx-deli",
+   "mx-loot"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "tangmazu",
+  "group": "league",
+  "name": "Tangmazu, the Raven Trickster",
+  "area": "Withered Willow",
+  "level": 79,
+  "access": [
+   "Đưa Raven's Reflection vào gương ở Withered Willow."
+  ],
+  "attempts": "Không giới hạn (trận quest)",
+  "atlasPoints": 3,
+  "ready": [],
+  "moves": [
+   {
+    "name": "Nổ giữa",
+    "tell": "Hồi đầy máu; mốc % nguồn chưa thống nhất",
+    "do": "Chạy ra mép.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Chain Lightning",
+    "tell": "Sét nhảy",
+    "do": "Di chuyển liên tục.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Burning Monoliths",
+    "tell": "Trụ cháy",
+    "do": "Rời muộn.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Charged Lightning",
+    "tell": "Vòng tích điện",
+    "do": "Lăn ngay trước khi nổ.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Arena beam",
+    "tell": "Tia quét arena",
+    "do": "Lăn xuyên qua.",
+    "patch": "0.5"
+   }
+  ],
+  "drops": [
+   "Veilpiercer",
+   "Sadist's Mercy",
+   "The Auspex",
+   "Horror's Flight",
+   "The Raven's Flock",
+   "Split Personality",
+   "Raven-Touched Shard"
+  ],
+  "src": [
+   "mx-deli",
+   "doe",
+   "fx-tang",
+   "rd",
+   "pn"
+  ],
+  "conf": "low"
+ },
+ {
+  "id": "kulemak",
+  "group": "league",
+  "name": "Vessel of Kulemak",
+  "area": "Black Cathedral",
+  "level": 79,
+  "access": [
+   "Kulemak's Invitation: luôn rơi từ Tasgul và Vandroth ở Abyssal Depths.",
+   "Dùng ở Well of Souls."
+  ],
+  "attempts": "Mất Invitation nếu thua",
+  "atlasPoints": 3,
+  "ready": [
+   "Elemental res 75%, farm ổn T15.",
+   "Boss ít máu nhưng damage rất cao; tránh tia dưới đất và mìn."
+  ],
+  "moves": [
+   {
+    "name": "Totem Laser / Mega Beam",
+    "tell": "Lightning, gây shock",
+    "do": "Chưa có nguồn mô tả cách né.",
+    "patch": null
+   },
+   {
+    "name": "Cleave",
+    "tell": "Cold",
+    "do": "Chưa có nguồn mô tả cách né.",
+    "patch": null
+   },
+   {
+    "name": "Proximity Mine / Volatile Ground",
+    "tell": "Physical",
+    "do": "Chưa có nguồn mô tả cách né.",
+    "patch": null
+   },
+   {
+    "name": "Teleport Slam",
+    "tell": "Dịch chuyển rồi đập",
+    "do": "Chưa có nguồn mô tả cách né.",
+    "patch": null
+   }
+  ],
+  "drops": [
+   "Grip of Kulemak",
+   "The Unborn Lich",
+   "Darkness Enthroned",
+   "Undying Hate"
+  ],
+  "src": [
+   "mx-abyssres",
+   "db-kulemak",
+   "rd",
+   "mx-loot",
+   "pn"
+  ],
+  "conf": "low"
+ },
+ {
+  "id": "atziri",
+  "group": "temple",
+  "name": "Atziri, the Red Queen",
+  "area": "Atziri's Temple",
+  "level": null,
+  "access": [
+   "Giết Royal Architect Xipocado (temple area 75+) lấy Royal Access Chamber.",
+   "Lượt sau đi đường tới phòng đó (Waystone T15)."
+  ],
+  "attempts": null,
+  "atlasPoints": null,
+  "ready": [
+   "Hai dạng, kháng mọi nguyên tố.",
+   "Đòn Fire, Lightning, Blood từ mọi phía: chạy liên tục."
+  ],
+  "moves": [
+   {
+    "name": "Flameblast",
+    "tell": "Rune kép",
+    "do": "Rời các dấu.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Blood Spear",
+    "tell": "Khoảng 50 projectile, Corrupted Blood",
+    "do": "Lăn khỏi marker.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Spinning Flame Wall",
+    "tell": "Vòng lửa xoay",
+    "do": "Bước ra ngoài.",
+    "patch": "0.5"
+   },
+   {
+    "name": "Lightning burst",
+    "tell": "Sét bùng",
+    "do": "Chưa có nguồn mô tả cách né.",
+    "patch": "0.5"
+   }
+  ],
+  "drops": [
+   "Atziri's Rule",
+   "Atziri's Splendour",
+   "Atziri's Step",
+   "Atziri's Contempt",
+   "Drillneck",
+   "Flesh Crucible",
+   "Atziri's Communion"
+  ],
+  "src": [
+   "mx-temple",
+   "ts",
+   "rd"
+  ],
+  "conf": "low"
+ },
+ {
+  "id": "sevira",
+  "group": "conquerors",
+  "name": "Sevira, Sovereign of Silas",
+  "area": "The Sanguar Sanctuary",
+  "level": 80,
+  "access": [
+   "Sevira's First, Second, Third Signet từ quest Conquerors.",
+   "Đánh lại cần bộ Signet mới."
+  ],
+  "attempts": "Không giới hạn (từ 1.0.1)",
+  "atlasPoints": null,
+  "ready": [
+   "Armour/Evasion và life quan trọng hơn res.",
+   "1.0.1: life của boss tăng 50%; đòn đánh thường nhẹ hơn, các đòn khác đau hơn.",
+   "Nhiều đòn gây Corrupted Blood: nên có cách gỡ bleed và Corrupted Blood.",
+   "Không Pause được giữa trận."
+  ],
+  "moves": [
+   {
+    "name": "Vũng đỏ",
+    "tell": "Physical + bleed",
+    "do": "Bước ra.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Bầy dơi",
+    "tell": "Dơi ùa tới",
+    "do": "Dodge Roll tránh được.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Cắn",
+    "tell": "Lao tới cắn",
+    "do": "Không block, parry, evade hay Dodge Roll được: giữ khoảng cách.",
+    "patch": null
+   },
+   {
+    "name": "Blood beam",
+    "tell": "Tia máu 3 nhịp",
+    "do": "Chưa có nguồn mô tả cách né.",
+    "patch": "1.0"
+   },
+   {
+    "name": "Phase 2 dash",
+    "tell": "Hàng dơi và chuỗi lao",
+    "do": "Để dành Dodge Roll.",
+    "patch": "1.0"
+   }
+  ],
+  "drops": [
+   "Pale Sovereign's Demand",
+   "Belmund's Bane",
+   "Sable Edge",
+   "Reins of the Lord",
+   "Belmund's Bandolier",
+   "Penance",
+   "Cradle of Blood",
+   "Tier 5 Waystone"
+  ],
+  "src": [
+   "pn101",
+   "db-sevira",
+   "gg-sevira",
+   "oc"
+  ],
+  "conf": "medium"
+ }
+]

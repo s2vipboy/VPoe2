@@ -1,0 +1,811 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! T3: giá trị kho. Giá currency lấy từ chợ đổi (exchange) của GGG, tính bằng Exalted; chỉ gọi khi người dùng bấm
+//! "Cập nhật giá" (đúng 1 request mỗi lần). Spec: docs/specs/10-t3-stash-value.md.
+
+use crate::config::now_rfc3339;
+use crate::market::encode_segment;
+use crate::ninja::{fetch_overview_blocking, parse_overview, type_for, NinjaErr};
+use crate::shop::LIMITER;
+use crate::trade::{agent, finish, now_secs, resolve_league, wait_turn, Limiter, API, MAX_WAIT};
+use advisor_core::Inventory;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, HashMap};
+use std::path::Path;
+use std::sync::{Mutex, OnceLock};
+
+/// Số truy vấn tối đa mỗi lần bấm. GGG từ chối nhiều `want` trong 1 truy vấn ("Too many `want` items", đo 13/12: 20 bị từ chối)
+/// và mỗi truy vấn chỉ trả ≤100 tin xếp theo giá tăng dần → gộp nhiều currency thì currency đắt (Divine) chỉ còn tin mồi.
+/// Nên mỗi currency 1 truy vấn riêng; giới hạn exchange đo được 5/15 s, 10/90 s, 30/300 s → tối đa 4 truy vấn/lần bấm.
+const MAX_WANTS: usize = 4;
+
+// ---------- danh mục tĩnh ----------
+
+struct Catalog {
+    image_base: String,
+    entries: Vec<(String, String, String)>, // (id, text, image)
+    by_name: HashMap<String, usize>,
+    by_id: HashMap<String, usize>,
+}
+
+static CATALOG: OnceLock<Catalog> = OnceLock::new();
+
+fn catalog() -> &'static Catalog {
+    CATALOG.get_or_init(|| {
+        let v: Value = serde_json::from_str(include_str!("../data/trade-static.json")).unwrap_or(Value::Null);
+        let image_base = v.get("imageBase").and_then(Value::as_str).unwrap_or("").to_owned();
+        let mut entries = Vec::new();
+        let mut by_name = HashMap::new();
+        let mut by_id = HashMap::new();
+        if let Some(a) = v.get("entries").and_then(Value::as_array) {
+            for e in a {
+                let s = |k: &str| e.get(k).and_then(Value::as_str).unwrap_or("").to_owned();
+                let (id, text, image) = (s("id"), s("text"), s("image"));
+                if id.is_empty() || text.is_empty() {
+                    continue;
+                }
+                let i = entries.len();
+                by_name.entry(text.to_lowercase()).or_insert(i);
+                by_id.entry(id.clone()).or_insert(i);
+                entries.push((id, text, image));
+            }
+        }
+        Catalog { image_base, entries, by_name, by_id }
+    })
+}
+
+pub fn id_for_name(name: &str) -> Option<&'static str> {
+    let c = catalog();
+    c.by_name.get(&name.trim().to_lowercase()).map(|&i| c.entries[i].0.as_str())
+}
+
+pub fn image_for_id(id: &str) -> Option<String> {
+    let c = catalog();
+    let &i = c.by_id.get(id)?;
+    let img = &c.entries[i].2;
+    (!img.is_empty()).then(|| format!("{}{}", c.image_base, img))
+}
+
+// ---------- ước lượng ----------
+
+fn median_sorted(v: &[f64]) -> f64 {
+    let n = v.len();
+    if n % 2 == 1 {
+        v[n / 2]
+    } else {
+        (v[n / 2 - 1] + v[n / 2]) / 2.0
+    }
+}
+
+/// Trung vị → bỏ tin mồi (< 0,5·m) → trung vị của ≤5 giá thấp nhất còn lại.
+pub fn estimate(ratios: &[f64]) -> Option<f64> {
+    let mut all: Vec<f64> = ratios.iter().copied().filter(|r| r.is_finite() && *r > 0.0).collect();
+    if all.is_empty() {
+        return None;
+    }
+    all.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    let m = median_sorted(&all);
+    let kept: Vec<f64> = all.into_iter().filter(|r| *r >= 0.5 * m).take(5).collect();
+    if kept.is_empty() {
+        return None;
+    }
+    Some(median_sorted(&kept))
+}
+
+/// currency id → các tỉ lệ (Exalted / 1 đơn vị) từ phản hồi exchange.
+pub fn parse_exchange(v: &Value) -> HashMap<String, Vec<f64>> {
+    let mut out: HashMap<String, Vec<f64>> = HashMap::new();
+    let Some(res) = v.get("result").and_then(Value::as_object) else {
+        return out;
+    };
+    for row in res.values() {
+        let Some(offers) = row.pointer("/listing/offers").and_then(Value::as_array) else {
+            continue;
+        };
+        for o in offers {
+            let ex = o.get("exchange");
+            let it = o.get("item");
+            let (Some(ex), Some(it)) = (ex, it) else { continue };
+            if ex.get("currency").and_then(Value::as_str) != Some("exalted") {
+                continue;
+            }
+            let (Some(ea), Some(ia)) = (
+                ex.get("amount").and_then(Value::as_f64),
+                it.get("amount").and_then(Value::as_f64),
+            ) else {
+                continue;
+            };
+            let Some(id) = it.get("currency").and_then(Value::as_str) else { continue };
+            if ea > 0.0 && ia > 0.0 {
+                out.entry(id.to_owned()).or_default().push(ea / ia);
+            }
+        }
+    }
+    out
+}
+
+/// Quy một giá về Exalted theo cache; loại tiền chưa có giá → None.
+pub fn to_exalted(cache: &PriceCache, amount: f64, currency: &str) -> Option<f64> {
+    if currency == "exalted" {
+        return Some(amount);
+    }
+    cache.rates.get(currency).map(|r| r.exalted * amount)
+}
+
+// ---------- cache ----------
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Rate {
+    pub exalted: f64,
+    pub samples: u32,
+    pub at: String,
+    /// "ninja" | "trade"
+    #[serde(default = "trade_source")]
+    pub source: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub change7: Option<f64>,
+}
+
+fn trade_source() -> String {
+    "trade".to_owned()
+}
+
+impl Rate {
+    pub fn trade(exalted: f64, samples: u32, at: String) -> Rate {
+        Rate { exalted, samples, at, source: trade_source(), change7: None }
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PriceCache {
+    #[serde(default)]
+    pub league: String,
+    #[serde(default)]
+    pub rates: BTreeMap<String, Rate>,
+    /// type poe.ninja → rfc3339 lần lấy gần nhất.
+    #[serde(default)]
+    pub ninja_at: BTreeMap<String, String>,
+}
+
+/// Một lượt load-sửa-lưu cache giá tại một thời điểm.
+static CACHE_WRITE: Mutex<()> = Mutex::new(());
+
+pub fn load_cache(path: &Path) -> PriceCache {
+    std::fs::read_to_string(path)
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default()
+}
+
+pub fn save_cache(path: &Path, cache: &PriceCache) -> Result<(), String> {
+    let json = serde_json::to_string_pretty(cache).map_err(|e| e.to_string())?;
+    crate::config::write_atomic(path, json)
+}
+
+// ---------- view ----------
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ViewItem {
+    pub name: String,
+    pub id: Option<String>,
+    pub image: Option<String>,
+    pub count: u32,
+    pub unit_exalted: Option<f64>,
+    pub total_exalted: Option<f64>,
+    pub source: Option<String>,
+    pub change7: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PriceView {
+    pub league: String,
+    pub updated_at: Option<String>,
+    pub rates: BTreeMap<String, Rate>,
+    pub items: Vec<ViewItem>,
+    pub total_exalted: f64,
+    pub divine_exalted: Option<f64>,
+    pub unpriced: Vec<String>,
+    pub unknown: Vec<String>,
+    /// Ghi chú sau lần cập nhật (dừng giữa chừng / còn loại chưa cập nhật).
+    pub note: Option<String>,
+    /// Số truy vấn đã gửi trong lần cập nhật (0 khi chỉ đọc cache).
+    pub queried: usize,
+    /// Mốc lấy poe.ninja mới nhất.
+    pub ninja_at: Option<String>,
+    /// Type poe.ninja đã gọi thành công lần này.
+    pub ninja_types: Vec<String>,
+    pub ninja_lines: usize,
+    pub ninja_calls: usize,
+}
+
+pub fn view(inv: &Inventory, cache: &PriceCache) -> PriceView {
+    let mut items = Vec::new();
+    let mut total = 0.0;
+    let (mut unpriced, mut unknown) = (Vec::new(), Vec::new());
+    for c in &inv.currency {
+        let id = id_for_name(&c.name);
+        let unit = id.and_then(|i| if i == "exalted" { Some(1.0) } else { cache.rates.get(i).map(|r| r.exalted) });
+        let rate = id.and_then(|i| cache.rates.get(i));
+        let sum = unit.map(|u| u * c.count as f64);
+        if let Some(s) = sum {
+            total += s;
+        }
+        if id.is_none() {
+            unknown.push(c.name.clone());
+        }
+        if unit.is_none() {
+            unpriced.push(c.name.clone());
+        }
+        items.push(ViewItem {
+            name: c.name.clone(),
+            id: id.map(str::to_owned),
+            image: id.and_then(image_for_id),
+            count: c.count,
+            unit_exalted: unit,
+            total_exalted: sum,
+            source: rate.filter(|_| id != Some("exalted")).map(|r| r.source.clone()),
+            change7: rate.filter(|_| id != Some("exalted")).and_then(|r| r.change7),
+        });
+    }
+    PriceView {
+        league: cache.league.clone(),
+        updated_at: cache.rates.values().map(|r| r.at.clone()).max(),
+        rates: cache.rates.clone(),
+        items,
+        total_exalted: total,
+        divine_exalted: cache.rates.get("divine").map(|r| r.exalted),
+        unpriced,
+        unknown,
+        note: None,
+        queried: 0,
+        ninja_at: cache.ninja_at.values().max().cloned(),
+        ninja_types: Vec::new(),
+        ninja_lines: 0,
+        ninja_calls: 0,
+    }
+}
+
+/// Cache theo league: khác league → rỗng.
+fn cache_for(path: &Path, league: &str) -> PriceCache {
+    let c = load_cache(path);
+    if c.league == league {
+        c
+    } else {
+        PriceCache { league: league.to_owned(), ..Default::default() }
+    }
+}
+
+/// Chỉ đọc cache (không mạng). Cache của league khác vẫn hiện nếu người dùng chưa cấu hình league: dùng league trong file.
+pub fn cached_view(inv: &Inventory, path: &Path) -> PriceView {
+    view(inv, &load_cache(path))
+}
+
+/// 1 POST exchange (have exalted, want `id`) qua bộ giới hạn.
+fn query_one(agent: &ureq::Agent, league: &str, id: &str) -> Result<Value, String> {
+    wait_turn(&LIMITER, MAX_WAIT)?;
+    let body = json!({
+        "query": { "status": { "option": "online" }, "have": ["exalted"], "want": [id] },
+        "sort": { "have": "asc" },
+        "engine": "new",
+    });
+    let res = agent
+        .post(&format!("{API}/exchange/poe2/{}", encode_segment(league)))
+        .set("Accept", "application/json")
+        .send_json(body);
+    finish(res, &LIMITER)
+}
+
+/// Ghi kết quả exchange vào cache.
+fn apply_quote(cache: &mut PriceCache, id: &str, v: &Value, now: &str) {
+    let now = now.to_owned();
+    let ratios = parse_exchange(v).remove(id).unwrap_or_default();
+    match estimate(&ratios) {
+        Some(p) => {
+            cache.rates.insert(id.to_owned(), Rate::trade(p, ratios.len() as u32, now));
+        }
+        // không có tin: vẫn ghi `at` để lần sau ưu tiên currency khác (giá cũ, nếu có, giữ nguyên)
+        None => {
+            if let Some(r) = cache.rates.get_mut(id) {
+                r.at = now;
+            }
+        }
+    }
+}
+
+// ---------- T4d: giá đổi 1 currency ----------
+
+const QUOTE_FRESH_SECS: u64 = 30 * 60;
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CurrencyQuote {
+    pub id: String,
+    pub name: String,
+    pub image: Option<String>,
+    pub unit_exalted: Option<f64>,
+    pub samples: u32,
+    pub at: Option<String>,
+    pub divine_exalted: Option<f64>,
+    pub from_cache: bool,
+    pub source: Option<String>,
+}
+
+fn is_fresh(at: &str, now: u64) -> bool {
+    is_fresh_for(at, now, QUOTE_FRESH_SECS)
+}
+
+fn quote_from(id: &str, name: &str, cache: &PriceCache, from_cache: bool) -> CurrencyQuote {
+    let rate = cache.rates.get(id);
+    CurrencyQuote {
+        id: id.to_owned(),
+        name: name.trim().to_owned(),
+        image: image_for_id(id),
+        unit_exalted: if id == "exalted" { Some(1.0) } else { rate.map(|r| r.exalted) },
+        samples: rate.map_or(0, |r| r.samples),
+        at: rate.map(|r| r.at.clone()),
+        divine_exalted: cache.rates.get("divine").map(|r| r.exalted),
+        from_cache,
+        source: if id == "exalted" { None } else { rate.map(|r| r.source.clone()) },
+    }
+}
+
+/// Giá cache < 30 phút (và không `force`) → 0 request; ngược lại đúng 1 POST exchange.
+pub fn currency_quote_blocking(
+    name: &str,
+    force: bool,
+    configured_league: &str,
+    cache_path: &Path,
+    limiter: &Mutex<Limiter>,
+) -> Result<CurrencyQuote, String> {
+    let id = id_for_name(name).ok_or_else(|| "Không có trên chợ đổi".to_owned())?;
+    let _write = CACHE_WRITE.lock().unwrap_or_else(|p| p.into_inner());
+    let cached = load_cache(cache_path);
+    if id == "exalted" {
+        return Ok(quote_from(id, name, &cached, true));
+    }
+    let league_ok = configured_league.trim().is_empty() || cached.league == configured_league.trim();
+    if !force && league_ok && cached.rates.get(id).is_some_and(|r| is_fresh(&r.at, now_secs())) {
+        return Ok(quote_from(id, name, &cached, true));
+    }
+    let agent = agent()?;
+    let league = resolve_league(&agent, configured_league, limiter)?;
+    let mut cache = cache_for(cache_path, &league);
+    let v = query_one(&agent, &league, id)?;
+    apply_quote(&mut cache, id, &v, &now_rfc3339());
+    cache.rates.insert("exalted".to_owned(), Rate::trade(1.0, 0, now_rfc3339()));
+    save_cache(cache_path, &cache)?;
+    Ok(quote_from(id, name, &cache, false))
+}
+
+/// Mỗi lần bấm: tối đa MAX_WANTS truy vấn, mỗi truy vấn 1 currency (have exalted, want X), lần lượt; dừng khi bộ giới hạn báo chờ.
+pub fn refresh_blocking(
+    inv: &Inventory,
+    configured_league: &str,
+    cache_path: &Path,
+    limiter: &Mutex<Limiter>,
+) -> Result<PriceView, String> {
+    let _write = CACHE_WRITE.lock().unwrap_or_else(|p| p.into_inner());
+    let agent = agent()?;
+    let league = resolve_league(&agent, configured_league, limiter)?;
+    let mut cache = cache_for(cache_path, &league);
+    let f = RealFetch { agent: &agent };
+    let out = refresh_with(inv, &league, &mut cache, &f, now_secs());
+    if let Some(e) = out.error {
+        return Err(e);
+    }
+    save_cache(cache_path, &cache)?;
+    let mut v = view(inv, &cache);
+    v.note = out.note;
+    v.queried = out.queried;
+    v.ninja_types = out.ninja_types;
+    v.ninja_lines = out.ninja_lines;
+    v.ninja_calls = out.ninja_calls;
+    Ok(v)
+}
+
+/// Nguồn mạng (thật hoặc giả trong test).
+pub trait Fetch {
+    fn ninja(&self, league: &str, ty: &str) -> Result<Value, NinjaErr>;
+    fn exchange(&self, league: &str, id: &str) -> Result<Value, String>;
+}
+
+struct RealFetch<'a> {
+    agent: &'a ureq::Agent,
+}
+
+impl Fetch for RealFetch<'_> {
+    fn ninja(&self, league: &str, ty: &str) -> Result<Value, NinjaErr> {
+        fetch_overview_blocking(self.agent, league, ty)
+    }
+    fn exchange(&self, league: &str, id: &str) -> Result<Value, String> {
+        query_one(self.agent, league, id)
+    }
+}
+
+#[derive(Debug, Default)]
+pub struct RefreshOutcome {
+    pub note: Option<String>,
+    /// Số truy vấn GGG.
+    pub queried: usize,
+    pub ninja_types: Vec<String>,
+    pub ninja_lines: usize,
+    pub ninja_calls: usize,
+    /// Lỗi chí mạng: không lấy được gì (truy vấn GGG đầu tiên lỗi và poe.ninja cũng không có gì).
+    pub error: Option<String>,
+}
+
+/// Ghi một nhóm giá poe.ninja vào cache; trả số dòng.
+fn apply_overview(cache: &mut PriceCache, ty: &str, v: &Value, now_s: &str) -> usize {
+    let ov = parse_overview(v);
+    let rate = |exalted, change7| Rate { exalted, samples: 0, at: now_s.to_owned(), source: "ninja".to_owned(), change7 };
+    for p in &ov.prices {
+        cache.rates.insert(p.id.clone(), rate(p.exalted, p.change7));
+    }
+    if let Some(d) = ov.divine_exalted {
+        let change7 = cache.rates.get("divine").and_then(|r| r.change7);
+        cache.rates.insert("divine".to_owned(), rate(d, change7));
+    }
+    cache.ninja_at.insert(ty.to_owned(), now_s.to_owned());
+    ov.prices.len()
+}
+
+// ---------- tỉ giá tự cập nhật ----------
+
+/// Lần thử gần nhất (giây Unix): lỗi mạng thì ít nhất 5 phút sau mới thử lại.
+static RATES_TRIED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+const RATES_RETRY_SECS: u64 = 300;
+
+/// Tuổi tỉ giá (giây); None = chưa có, hoặc của league khác.
+pub fn rates_age(cache: &PriceCache, league: &str, now: u64) -> Option<u64> {
+    let league = league.trim();
+    if !league.is_empty() && cache.league != league {
+        return None;
+    }
+    crate::config::parse_rfc3339(cache.ninja_at.get("Currency")?).map(|t| now.saturating_sub(t))
+}
+
+/// Tỉ giá cũ hơn 1 giờ thì lấy lại ở nền (đúng 1 lượt poe.ninja), xong phát `rates-changed`. Gọi bao nhiêu lần cũng được.
+pub fn ensure_rates(app: &tauri::AppHandle) {
+    use std::sync::atomic::Ordering;
+    use tauri::{Emitter, Manager};
+    let st = app.state::<crate::AppState>();
+    let (accepted, league) = {
+        let c = st.config.lock().unwrap();
+        (c.disclosure_accepted_at.is_some(), c.market_league.clone().unwrap_or_default())
+    };
+    let Ok(path) = crate::prices_path(app) else { return };
+    let now = now_secs();
+    let fresh = rates_age(&load_cache(&path), &league, now).is_some_and(|a| a < NINJA_FRESH_SECS);
+    let tried = RATES_TRIED.load(Ordering::Relaxed);
+    if !accepted || fresh || now.saturating_sub(tried) < RATES_RETRY_SECS {
+        return;
+    }
+    if RATES_TRIED.compare_exchange(tried, now, Ordering::Relaxed, Ordering::Relaxed).is_err() {
+        return; // luồng khác vừa nhận việc
+    }
+    let (app, limiter) = (app.clone(), st.trade_limiter.clone());
+    tauri::async_runtime::spawn_blocking(move || match refresh_rates(&path, &league, &limiter) {
+        Ok(()) => {
+            let _ = app.emit("rates-changed", ());
+        }
+        Err(e) => crate::log_line(&app, &format!("tự cập nhật tỉ giá lỗi: {e}")),
+    });
+}
+
+/// Tỉ giá không cũ quá 1 giờ, chờ lấy lại nếu cần: dùng khi con số quy đổi sẽ được lưu.
+pub fn fresh_rates(path: &Path, league: &str, limiter: &Mutex<Limiter>) -> Result<BTreeMap<String, f64>, String> {
+    if rates_age(&load_cache(path), league, now_secs()).is_none_or(|a| a >= NINJA_FRESH_SECS) {
+        refresh_rates(path, league, limiter)?;
+    }
+    Ok(load_cache(path).rates.into_iter().map(|(k, r)| (k, r.exalted)).collect())
+}
+
+fn refresh_rates(path: &Path, league: &str, limiter: &Mutex<Limiter>) -> Result<(), String> {
+    let agent = agent()?;
+    let league = resolve_league(&agent, league, limiter)?;
+    let v = fetch_overview_blocking(&agent, &league, "Currency").map_err(|e| e.to_string())?;
+    let _write = CACHE_WRITE.lock().unwrap_or_else(|p| p.into_inner());
+    let mut cache = cache_for(path, &league);
+    if apply_overview(&mut cache, "Currency", &v, &now_rfc3339()) == 0 {
+        return Err("poe.ninja chưa có giá cho league này".into());
+    }
+    save_cache(path, &cache)
+}
+
+const NINJA_FRESH_SECS: u64 = 60 * 60;
+const MAX_NINJA_TYPES: usize = 4;
+
+/// Lõi của mỗi lần bấm: poe.ninja trước, rồi dự phòng chợ GGG cho món còn thiếu.
+pub fn refresh_with(inv: &Inventory, league: &str, cache: &mut PriceCache, f: &impl Fetch, now: u64) -> RefreshOutcome {
+    let mut out = RefreshOutcome::default();
+    let now_s = crate::config::format_rfc3339(now);
+    let ids: Vec<String> = inv.currency.iter().filter_map(|c| id_for_name(&c.name)).map(str::to_owned).collect();
+
+    // (a) type cần gọi
+    let mut types: Vec<&'static str> = vec!["Currency"];
+    for id in &ids {
+        let t = type_for(id);
+        if !types.contains(&t) {
+            types.push(t);
+        }
+    }
+    types.retain(|t| {
+        !cache.ninja_at.get(*t).is_some_and(|a| is_fresh_for(a, now, NINJA_FRESH_SECS))
+    });
+    types.truncate(MAX_NINJA_TYPES);
+
+    // (b) poe.ninja
+    let mut ninja_note: Option<String> = None;
+    let mut ok_types: Vec<&str> = Vec::new();
+    for ty in &types {
+        out.ninja_calls += 1;
+        match f.ninja(league, ty) {
+            Ok(v) => {
+                out.ninja_lines += apply_overview(cache, ty, &v, &now_s);
+                ok_types.push(ty);
+                out.ninja_types.push((*ty).to_owned());
+            }
+            Err(NinjaErr::Busy(secs)) => {
+                ninja_note = Some(format!("poe.ninja bận, thử lại sau {} phút", secs.div_ceil(60).max(1)));
+                break;
+            }
+            Err(NinjaErr::Other(e)) => {
+                ninja_note = Some(format!("poe.ninja lỗi: {e}"));
+                break;
+            }
+        }
+    }
+
+    // (c) dự phòng GGG
+    let mut missing: Vec<String> = Vec::new();
+    for id in &ids {
+        if id == "exalted" || missing.contains(id) {
+            continue;
+        }
+        let need = match cache.rates.get(id) {
+            None => true,
+            Some(r) => {
+                r.source == "trade"
+                    && !ok_types.contains(&type_for(id))
+                    && !is_fresh_for(&r.at, now, NINJA_FRESH_SECS)
+            }
+        };
+        if need {
+            missing.push(id.clone());
+        }
+    }
+    // thiếu giá trước (khoá ""), rồi at cũ nhất; ổn định theo thứ tự kho
+    missing.sort_by(|a, b| {
+        let ka = cache.rates.get(a).map(|r| r.at.as_str()).unwrap_or("");
+        let kb = cache.rates.get(b).map(|r| r.at.as_str()).unwrap_or("");
+        ka.cmp(kb)
+    });
+    let total_missing = missing.len();
+    let need_divine = !cache.rates.contains_key("divine") && !missing.iter().any(|w| w == "divine");
+    missing.truncate(MAX_WANTS);
+    if need_divine {
+        if missing.len() >= MAX_WANTS {
+            missing.pop();
+        }
+        missing.insert(0, "divine".to_owned());
+    }
+    let mut done = 0usize;
+    let mut stop: Option<String> = None;
+    for id in &missing {
+        match f.exchange(league, id) {
+            Ok(v) => {
+                done += 1;
+                apply_quote(cache, id, &v, &now_s);
+            }
+            Err(e) if done == 0 && ok_types.is_empty() => {
+                out.error = Some(e);
+                return out;
+            }
+            Err(e) => {
+                stop = Some(format!("Dừng giữa chừng: {e}"));
+                break;
+            }
+        }
+    }
+    out.queried = done;
+
+    // (d)
+    cache.rates.insert("exalted".to_owned(), Rate::trade(1.0, 0, now_s.clone()));
+    let left = total_missing.saturating_sub(done);
+    let ggg_note = match (stop, left) {
+        (Some(s), _) => Some(s),
+        (None, 0) => None,
+        (None, n) => Some(format!("Còn {n} loại chưa cập nhật lần này — bấm lại sau ~15 giây")),
+    };
+    out.note = match (ninja_note, ggg_note) {
+        (Some(a), Some(b)) => Some(format!("{a}; {b}")),
+        (a, b) => a.or(b),
+    };
+    out
+}
+
+fn is_fresh_for(at: &str, now: u64, secs: u64) -> bool {
+    crate::config::parse_rfc3339(at).is_some_and(|t| now.saturating_sub(t) < secs)
+}
+
+/// Số currency trong `wants` đã có giá sau lần lấy (để ghi log).
+pub fn count_priced(view: &PriceView) -> usize {
+    view.items.iter().filter(|i| i.unit_exalted.is_some()).count()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn estimate_divine_example() {
+        let r = [1.0, 60.0, 65.0, 70.0, 75.0, 75.0, 90.0, 95.0, 100.0, 100.0, 175.0, 200.0];
+        assert_eq!(estimate(&r), Some(70.0));
+        assert_eq!(estimate(&[]), None);
+        assert_eq!(estimate(&[42.0]), Some(42.0));
+    }
+
+    #[test]
+    fn parse_exchange_collects() {
+        let v = json!({"result": {
+            "a": {"listing": {"offers": [
+                {"exchange": {"currency": "exalted", "amount": 99}, "item": {"currency": "regal", "amount": 100, "stock": 5}},
+                {"exchange": {"currency": "chaos", "amount": 5}, "item": {"currency": "regal", "amount": 1}},
+                {"exchange": {"currency": "exalted", "amount": 0}, "item": {"currency": "regal", "amount": 1}}
+            ]}},
+            "b": {"listing": {"offers": [
+                {"exchange": {"currency": "exalted", "amount": 70}, "item": {"currency": "divine", "amount": 1}}
+            ]}}
+        }});
+        let m = parse_exchange(&v);
+        assert_eq!(m.len(), 2);
+        assert_eq!(m["regal"], vec![0.99]);
+        assert_eq!(m["divine"], vec![70.0]);
+    }
+
+    #[test]
+    fn rfc3339_and_freshness() {
+        let t = crate::config::parse_rfc3339("2026-12-13T10:00:00Z").unwrap();
+        assert_eq!(crate::config::format_rfc3339(t), "2026-12-13T10:00:00Z");
+        assert!(is_fresh("2026-12-13T10:00:00Z", t + 1799));
+        assert!(!is_fresh("2026-12-13T10:00:00Z", t + 1800));
+        assert!(!is_fresh("bad", t));
+    }
+
+    #[test]
+    fn rates_age_needs_same_league() {
+        let mut c = PriceCache { league: "A".into(), ..Default::default() };
+        assert_eq!(rates_age(&c, "", 100), None);
+        c.ninja_at.insert("Currency".into(), crate::config::format_rfc3339(1_800_000_000));
+        assert_eq!(rates_age(&c, "", 1_800_000_090), Some(90));
+        assert_eq!(rates_age(&c, "A", 1_800_000_090), Some(90));
+        assert_eq!(rates_age(&c, "B", 1_800_000_090), None);
+    }
+
+    #[test]
+    fn quote_from_cache_view() {
+        let mut cache = PriceCache::default();
+        cache.rates.insert("divine".into(), Rate::trade(70.0, 5, "2026-12-13T10:00:00Z".into()));
+        let q = quote_from("divine", " Divine Orb ", &cache, true);
+        assert_eq!((q.unit_exalted, q.divine_exalted, q.samples), (Some(70.0), Some(70.0), 5));
+        assert_eq!(q.name, "Divine Orb");
+        let none = quote_from("chaos", "Chaos Orb", &cache, false);
+        assert_eq!(none.unit_exalted, None);
+        let err = currency_quote_blocking("nope nope", false, "", std::path::Path::new("x.json"), &Mutex::new(Limiter::default()));
+        assert_eq!(err.unwrap_err(), "Không có trên chợ đổi");
+    }
+
+    // ---------- refresh_with ----------
+
+    use std::cell::{Cell, RefCell};
+
+    struct Fake {
+        ninja: Result<Value, NinjaErr>,
+        ninja_calls: Cell<usize>,
+        asked: RefCell<Vec<String>>,
+    }
+
+    impl Fake {
+        fn new(ninja: Result<Value, NinjaErr>) -> Fake {
+            Fake { ninja, ninja_calls: Cell::new(0), asked: RefCell::new(Vec::new()) }
+        }
+    }
+
+    impl Fetch for Fake {
+        fn ninja(&self, _: &str, _: &str) -> Result<Value, NinjaErr> {
+            self.ninja_calls.set(self.ninja_calls.get() + 1);
+            self.ninja.clone()
+        }
+        fn exchange(&self, _: &str, id: &str) -> Result<Value, String> {
+            self.asked.borrow_mut().push(id.to_owned());
+            Ok(json!({"result": {"a": {"listing": {"offers": [
+                {"exchange": {"currency": "exalted", "amount": 50}, "item": {"currency": id, "amount": 100, "stock": 5}}
+            ]}}}}))
+        }
+    }
+
+    fn sample() -> Value {
+        serde_json::from_str(include_str!("../data/ninja-sample.json")).unwrap()
+    }
+
+    fn inv(names: &[&str]) -> Inventory {
+        let mut i = Inventory::default();
+        for n in names {
+            i.currency.push(advisor_core::CurrencyEntry { name: (*n).to_owned(), count: 3, ..Default::default() });
+        }
+        i
+    }
+
+    const NOW: u64 = 1_800_000_000;
+
+    #[test]
+    fn ninja_covers_all() {
+        let f = Fake::new(Ok(sample()));
+        let mut cache = PriceCache::default();
+        let out = refresh_with(&inv(&["Chaos Orb", "Orb of Alchemy", "Divine Orb"]), "L", &mut cache, &f, NOW);
+        assert!(f.asked.borrow().is_empty());
+        assert_eq!((out.queried, out.ninja_calls, out.error.is_none()), (0, 1, true));
+        assert_eq!(out.ninja_types, vec!["Currency"]);
+        assert!(out.ninja_lines >= 6);
+        let d = &cache.rates["divine"];
+        assert_eq!((d.source.as_str(), (d.exalted - 145.3).abs() < 1e-9), ("ninja", true));
+        assert_eq!(cache.rates["exalted"].exalted, 1.0);
+        assert!(cache.ninja_at.contains_key("Currency"));
+        let v = view(&inv(&["Chaos Orb"]), &cache);
+        assert_eq!(v.items[0].source.as_deref(), Some("ninja"));
+        assert!(v.ninja_at.is_some());
+    }
+
+    #[test]
+    fn ninja_missing_two_falls_back() {
+        let f = Fake::new(Ok(sample()));
+        let mut cache = PriceCache::default();
+        let out = refresh_with(&inv(&["Chaos Orb", "Orb of Augmentation", "Orb of Transmutation"]), "L", &mut cache, &f, NOW);
+        assert_eq!(f.asked.borrow().len(), 2);
+        assert_eq!(out.queried, 2);
+        assert_eq!(cache.rates["aug"].source, "trade");
+    }
+
+    #[test]
+    fn ninja_busy_falls_back() {
+        let f = Fake::new(Err(NinjaErr::Busy(300)));
+        let mut cache = PriceCache::default();
+        let out = refresh_with(&inv(&["Chaos Orb"]), "L", &mut cache, &f, NOW);
+        assert!(out.note.unwrap().contains("poe.ninja bận, thử lại sau 5 phút"));
+        assert_eq!(f.ninja_calls.get(), 1);
+        let asked = f.asked.borrow();
+        assert!(asked.contains(&"chaos".to_owned()) && asked.contains(&"divine".to_owned()));
+    }
+
+    #[test]
+    fn fresh_type_not_refetched() {
+        let f = Fake::new(Ok(sample()));
+        let mut cache = PriceCache::default();
+        let items = inv(&["Chaos Orb"]);
+        refresh_with(&items, "L", &mut cache, &f, NOW);
+        let out = refresh_with(&items, "L", &mut cache, &f, NOW + 600);
+        assert_eq!((f.ninja_calls.get(), out.ninja_calls, out.queried), (1, 0, 0));
+        refresh_with(&items, "L", &mut cache, &f, NOW + 3700);
+        assert_eq!(f.ninja_calls.get(), 2);
+    }
+
+    #[test]
+    fn old_cache_without_source() {
+        let c: PriceCache = serde_json::from_str(
+            r#"{"league":"L","rates":{"divine":{"exalted":70.0,"samples":5,"at":"2026-12-13T10:00:00Z"}}}"#,
+        )
+        .unwrap();
+        assert_eq!(c.rates["divine"].source, "trade");
+        assert!(c.ninja_at.is_empty());
+        assert_eq!(quote_from("divine", "Divine Orb", &c, true).source.as_deref(), Some("trade"));
+    }
+
+    #[test]
+    fn catalog_lookup() {
+        assert_eq!(id_for_name("exalted orb"), Some("exalted"));
+        assert_eq!(id_for_name("Divine Orb"), Some("divine"));
+        assert_eq!(id_for_name("nope nope"), None);
+    }
+}

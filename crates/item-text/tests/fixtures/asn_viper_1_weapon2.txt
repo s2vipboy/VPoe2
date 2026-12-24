@@ -1,0 +1,25 @@
+Item Class: Daggers
+Rarity: Rare
+Plague Bite
+Phantom Kris
+--------
+Quality: +20% (augmented)
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.75
+--------
+Requires: Level 49, 57 Dex, 40 Int
+--------
+Sockets: S
+--------
+Item Level: 50
+--------
+16% increased Physical Damage (rune)
+--------
++5 to Maximum Darkness (implicit)
+--------
+129% increased Physical Damage
+Adds 12 to 21 Physical Damage
+65% increased Elemental Damage with Attacks
++9 to Intelligence
+Gain 4 Life per enemy killed
+Gain 4 Mana per enemy killed

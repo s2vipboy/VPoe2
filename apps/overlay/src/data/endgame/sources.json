@@ -1,0 +1,436 @@
+{
+ "pn": {
+  "title": "Patch notes chính thức 1.0.0",
+  "url": "https://pathofexile2.com/community/post/683",
+  "date": null,
+  "patch": "1.0.0",
+  "kind": "official"
+ },
+ "pn101": {
+  "title": "Patch notes chính thức 1.0.1",
+  "url": "https://pathofexile2.com/community/post/24252",
+  "date": "2026-12-23",
+  "patch": "1.0.1",
+  "kind": "official"
+ },
+ "db-sevira": {
+  "title": "PoE2DB: Sevira",
+  "url": "https://poe2db.tw/us/Sevira%2C_Sovereign_of_Silas",
+  "date": "2026-12-24",
+  "patch": null,
+  "kind": "data"
+ },
+ "facts": {
+  "title": "poe2brain mechanics_facts (tập dữ kiện trên máy, ghi kiểm với 1.0.0)",
+  "url": null,
+  "date": null,
+  "patch": "1.0.0",
+  "kind": "data"
+ },
+ "effect": {
+  "title": "Suy từ mô tả hiệu ứng trong game (dữ liệu poe2db)",
+  "url": null,
+  "date": "2026-12-22",
+  "patch": null,
+  "kind": "data"
+ },
+ "db": {
+  "title": "poe2db (Tablet, Waystones, EndGame)",
+  "url": "https://poe2db.tw/us/",
+  "date": null,
+  "patch": null,
+  "kind": "data"
+ },
+ "db-sek": {
+  "title": "poe2db: Trial of the Sekhemas",
+  "url": "https://poe2db.tw/us/Trial_of_the_Sekhemas",
+  "date": null,
+  "patch": null,
+  "kind": "data"
+ },
+ "db-chaos": {
+  "title": "poe2db: The Trial of Chaos",
+  "url": "https://poe2db.tw/us/The_Trial_of_Chaos",
+  "date": null,
+  "patch": null,
+  "kind": "data"
+ },
+ "db-ash": {
+  "title": "poe2db: The Arbiter of Ash",
+  "url": "https://poe2db.tw/us/The_Arbiter_of_Ash",
+  "date": null,
+  "patch": null,
+  "kind": "data"
+ },
+ "db-xesht": {
+  "title": "poe2db: Xesht",
+  "url": "https://poe2db.tw/us/Xesht%2C_We_That_Are_One",
+  "date": null,
+  "patch": null,
+  "kind": "data"
+ },
+ "db-kulemak": {
+  "title": "poe2db: Vessel of Kulemak",
+  "url": "https://poe2db.tw/us/Vessel_of_Kulemak",
+  "date": null,
+  "patch": null,
+  "kind": "data"
+ },
+ "og": {
+  "title": "outputlag: Endgame atlas & waystones",
+  "url": "https://outputlag.com/guides/path-of-exile-2-1-0-endgame-atlas-guide-waystones/",
+  "date": "2026-12-16",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "oa": {
+  "title": "outputlag: Atlas passive points",
+  "url": "https://outputlag.com/guides/path-of-exile-2-atlas-passive-points/",
+  "date": "2026-12-16",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "oc": {
+  "title": "outputlag: Conquerors league",
+  "url": "https://outputlag.com/guides/path-of-exile-2-conquerors-of-wraeclast-league-guide-factions-castles/",
+  "date": "2026-12-16",
+  "patch": "1.0.0c",
+  "kind": "guide"
+ },
+ "metaroad": {
+  "title": "metaroad: Conquerors league",
+  "url": "https://metaroad.gg/poe2/walkthroughs/poe2-conquerors-of-wraeclast-league-guide",
+  "date": "2026-12-16",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "g-atlas": {
+  "title": "pathofexile2guides: Atlas progression",
+  "url": "https://pathofexile2guides.wiki/endgame/atlas-progression/",
+  "date": "2026-12-13",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "fx-way": {
+  "title": "Fextralife: Waystones",
+  "url": "https://pathofexile2.wiki.fextralife.com/Waystones",
+  "date": "2026-12-16",
+  "patch": null,
+  "kind": "guide"
+ },
+ "fx-end": {
+  "title": "Fextralife: Endgame Guide",
+  "url": "https://pathofexile2.wiki.fextralife.com/Endgame_Guide",
+  "date": null,
+  "patch": null,
+  "kind": "guide"
+ },
+ "vhpg": {
+  "title": "vhpg: Maps tier list",
+  "url": "https://www.vhpg.com/poe-2-maps-tier-list/",
+  "date": "2026-12-20",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-atlas": {
+  "title": "Maxroll: Atlas of Worlds & mapping",
+  "url": "https://maxroll.gg/poe2/resources/atlas-of-worlds-and-mapping",
+  "date": "2026-12-10",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-citadel": {
+  "title": "Maxroll: Citadel farming",
+  "url": "https://maxroll.gg/poe2/resources/citadel-farming",
+  "date": "2026-12-16",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-tablet": {
+  "title": "Maxroll: Tablet farming",
+  "url": "https://maxroll.gg/poe2/currency/tablet-farming-strategy",
+  "date": "2026-12-20",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-abyss": {
+  "title": "Maxroll: Abyssal chest farming",
+  "url": "https://maxroll.gg/poe2/currency/abyssal-chest-farming",
+  "date": "2026-12-11",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-diri": {
+  "title": "Maxroll: Delirium boss rush",
+  "url": "https://maxroll.gg/poe2/currency/delirium-boss-rush",
+  "date": "2026-12-15",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-breachfarm": {
+  "title": "Maxroll: Breach rare farming",
+  "url": "https://maxroll.gg/poe2/currency/breach-rare-monster-farming-strategy",
+  "date": "2026-12-11",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-200": {
+  "title": "Maxroll: 200% Delirium Abyss farming",
+  "url": "https://maxroll.gg/poe2/currency/200-delirium-abyss-farming-strategy",
+  "date": "2026-12-19",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-temple": {
+  "title": "Maxroll: Vaal Temple / Atziri farming",
+  "url": "https://maxroll.gg/poe2/currency/vaal-temple-atziri-farming",
+  "date": "2026-12-10",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-ritual": {
+  "title": "Maxroll: Ritual",
+  "url": "https://maxroll.gg/poe2/resources/ritual",
+  "date": "2026-12-11",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-loot": {
+  "title": "Maxroll: Boss loot table",
+  "url": "https://maxroll.gg/poe2/resources/boss-loot-table-cheat-sheet",
+  "date": "2026-12-11",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-pinn": {
+  "title": "Maxroll: Pinnacle bosses",
+  "url": "https://maxroll.gg/poe2/resources/pinnacle-bosses",
+  "date": null,
+  "patch": null,
+  "kind": "guide"
+ },
+ "mx-xesht": {
+  "title": "Maxroll: Xesht",
+  "url": "https://maxroll.gg/poe2/bosses/xesht",
+  "date": "2026-12-11",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-breach": {
+  "title": "Maxroll: Breach",
+  "url": "https://maxroll.gg/poe2/resources/breach",
+  "date": "2026-12-11",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-olroth": {
+  "title": "Maxroll: Olroth",
+  "url": "https://maxroll.gg/poe2/bosses/olroth-origin-of-the-fall-boss-guide",
+  "date": "2026-12-09",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-deli": {
+  "title": "Maxroll: Delirium",
+  "url": "https://maxroll.gg/poe2/resources/delirium",
+  "date": "2026-12-11",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-abyssres": {
+  "title": "Maxroll: Abyss",
+  "url": "https://maxroll.gg/poe2/resources/abyss",
+  "date": "2026-12-11",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-king": {
+  "title": "Maxroll: King in the Mists (cũ)",
+  "url": "https://maxroll.gg/poe2/bosses/king-in-the-mists-boss-guide",
+  "date": null,
+  "patch": "0.2",
+  "kind": "guide"
+ },
+ "mx-asc": {
+  "title": "Maxroll: Trials of Ascendancy",
+  "url": "https://maxroll.gg/poe2/getting-started/trials-of-ascendancy",
+  "date": "2026-12-15",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-sek": {
+  "title": "Maxroll: Trial of the Sekhemas",
+  "url": "https://maxroll.gg/poe2/resources/trial-of-the-sekhemas",
+  "date": "2026-12-10",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-chaos": {
+  "title": "Maxroll: Trial of Chaos",
+  "url": "https://maxroll.gg/poe2/resources/trial-of-chaos",
+  "date": "2026-12-10",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "mx-trialmaster": {
+  "title": "Maxroll: The Trialmaster (cũ)",
+  "url": "https://maxroll.gg/poe2/bosses/the-trialmaster-boss-guide",
+  "date": "2025-04",
+  "patch": "0.2",
+  "kind": "guide"
+ },
+ "mx-zarokh": {
+  "title": "Maxroll: Zarokh (cũ)",
+  "url": "https://maxroll.gg/poe2/bosses/zarohk-the-temporal-boss-guide",
+  "date": null,
+  "patch": "0.2",
+  "kind": "guide"
+ },
+ "ns-sek": {
+  "title": "ninthskygames: Sekhemas",
+  "url": "https://ninthskygames.com/en/poe2/guides/poe2-trial-of-the-sekhemas",
+  "date": "2026-12-17",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "ns-chaos": {
+  "title": "ninthskygames: Trial of Chaos",
+  "url": "https://ninthskygames.com/en/poe2/guides/poe2-trial-of-chaos",
+  "date": "2026-12-17",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "ns-phyx": {
+  "title": "ninthskygames: Phyx",
+  "url": "https://ninthskygames.com/en/poe2/bosses/phyx-sentinel-of-the-spark",
+  "date": "2026-12-19",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "pv-zarokh": {
+  "title": "poe-vault: Zarokh",
+  "url": "https://poe-vault.com/poe2/guides/zarokh-the-temporal-boss-guide",
+  "date": null,
+  "patch": null,
+  "kind": "guide"
+ },
+ "pv-chaos": {
+  "title": "poe-vault: Trial of Chaos (cũ)",
+  "url": "https://poe-vault.com/poe2/guides/the-trial-of-chaos-guide",
+  "date": null,
+  "patch": "0.2",
+  "kind": "guide"
+ },
+ "lt": {
+  "title": "loottier: Trials",
+  "url": "https://poe2.loottier.com/trials",
+  "date": null,
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "pg": {
+  "title": "pathofexile2guide: Pinnacle bosses",
+  "url": "https://pathofexile2guide.com/pinnacle-bosses/",
+  "date": "2026-12-13",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "rd": {
+  "title": "raiddex: Pinnacle bosses",
+  "url": "https://raiddex.com/en/path-of-exile-2/guides/pinnacle-bosses",
+  "date": "2026-12-17",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "gg": {
+  "title": "games.gg: Endgame guide",
+  "url": "https://games.gg/path-of-exile-2/guides/path-of-exile-2-endgame-guide/",
+  "date": "2026-12-18",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "gg-sevira": {
+  "title": "games.gg: Sevira",
+  "url": "https://games.gg/path-of-exile-2/guides/path-of-exile-2-sevira-signets-fight-drops/",
+  "date": "2026-12-19",
+  "patch": "1.0",
+  "kind": "guide"
+ },
+ "doe": {
+  "title": "dadsofexile: Tangmazu",
+  "url": "https://dadsofexile.com/tangmazu",
+  "date": "2026-12-11",
+  "patch": null,
+  "kind": "guide"
+ },
+ "hub-ash": {
+  "title": "poe2hub: Arbiter of Ash (0.5.4)",
+  "url": "https://poe2hub.net/bosses/arbiter-of-ash/",
+  "date": "2026-08-08",
+  "patch": "0.5",
+  "kind": "guide"
+ },
+ "hub-bodach": {
+  "title": "poe2hub: The Bodach (0.5.4b)",
+  "url": "https://poe2hub.net/bosses/the-bodach/",
+  "date": "2026-08-05",
+  "patch": "0.5",
+  "kind": "guide"
+ },
+ "mr-div": {
+  "title": "metaroad: Arbiter of Divinity",
+  "url": "https://metaroad.gg/poe2/bosses/poe2-arbiter-of-divinity",
+  "date": "2026-11-15",
+  "patch": "0.5",
+  "kind": "guide"
+ },
+ "fx-div": {
+  "title": "Fextralife: Arbiter of Divinity",
+  "url": "https://pathofexile2.wiki.fextralife.com/Arbiter_of_Divinity",
+  "date": "2026-09-22",
+  "patch": "0.5",
+  "kind": "guide"
+ },
+ "fx-ab": {
+  "title": "Fextralife: The Aberration",
+  "url": "https://pathofexile2.wiki.fextralife.com/The_Aberration",
+  "date": "2026-09-22",
+  "patch": "0.5",
+  "kind": "guide"
+ },
+ "fx-tang": {
+  "title": "Fextralife: The Raven Trickster",
+  "url": "https://pathofexile2.wiki.fextralife.com/The_Raven_Trickster",
+  "date": "2026-09-22",
+  "patch": "0.5",
+  "kind": "guide"
+ },
+ "ts": {
+  "title": "timesaver: Atziri",
+  "url": "https://timesaver.gg/blog/poe2-atziri-the-red-queen-guide",
+  "date": "2026-09-14",
+  "patch": "0.5",
+  "kind": "guide"
+ },
+ "u4": {
+  "title": "u4gm: Citadel bosses (chỉ đoạn trích)",
+  "url": "https://www.u4gm.com/path-of-exile-2/blog-poe-2-citadel-bosses-guide",
+  "date": null,
+  "patch": null,
+  "kind": "guide"
+ },
+ "tc": {
+  "title": "theclick: Citadel bosses (chỉ đoạn trích)",
+  "url": "https://www.theclick.gg/path-of-exile-2-citadel-bosses/",
+  "date": null,
+  "patch": null,
+  "kind": "guide"
+ },
+ "ts-chaos": {
+  "title": "timesaver: Trial of Chaos",
+  "url": "https://timesaver.gg/guides/poe-2/trial-of-chaos",
+  "date": "2026-12-18",
+  "patch": "1.0",
+  "kind": "guide"
+ }
+}

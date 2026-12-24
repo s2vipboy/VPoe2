@@ -1,0 +1,1566 @@
+{
+ "checkedAt": "2026-12-22",
+ "items": {
+  "Chaos Orb": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod ngẫu nhiên mới.",
+   "w": "Khi đồ Rare có mod không cần và bạn chấp nhận đổi ngẫu nhiên."
+  },
+  "Exalted Orb": {
+   "v": "Thêm một mod ngẫu nhiên mới vào đồ Rare.",
+   "w": "Khi đồ Rare còn chỗ cho thêm mod."
+  },
+  "Regal Orb": {
+   "v": "Nâng đồ Magic lên Rare và thêm 1 mod.",
+   "w": "Khi đồ Magic đã có mod tốt và bạn muốn đi tiếp lên Rare."
+  },
+  "Greater Chaos Orb": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod ngẫu nhiên mới. Mod mới có level tối thiểu 35.",
+   "w": "Khi đồ Rare có mod không cần và bạn chấp nhận đổi ngẫu nhiên."
+  },
+  "Greater Exalted Orb": {
+   "v": "Thêm một mod ngẫu nhiên mới vào đồ Rare. Mod mới có level tối thiểu 35.",
+   "w": "Khi đồ Rare còn chỗ cho thêm mod."
+  },
+  "Greater Regal Orb": {
+   "v": "Nâng đồ Magic lên Rare và thêm 1 mod. Mod mới có level tối thiểu 35.",
+   "w": "Khi đồ Magic đã có mod tốt và bạn muốn đi tiếp lên Rare."
+  },
+  "Perfect Chaos Orb": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod ngẫu nhiên mới. Mod mới có level tối thiểu 50.",
+   "w": "Khi đồ Rare có mod không cần và bạn chấp nhận đổi ngẫu nhiên."
+  },
+  "Perfect Exalted Orb": {
+   "v": "Thêm một mod ngẫu nhiên mới vào đồ Rare. Mod mới có level tối thiểu 50.",
+   "w": "Khi đồ Rare còn chỗ cho thêm mod."
+  },
+  "Perfect Regal Orb": {
+   "v": "Nâng đồ Magic lên Rare và thêm 1 mod. Mod mới có level tối thiểu 50.",
+   "w": "Khi đồ Magic đã có mod tốt và bạn muốn đi tiếp lên Rare."
+  },
+  "Orb of Augmentation": {
+   "v": "Thêm một mod ngẫu nhiên mới vào đồ Magic.",
+   "w": "Khi đồ Magic còn chỗ cho thêm mod."
+  },
+  "Orb of Transmutation": {
+   "v": "Nâng đồ Normal lên Magic với 1 mod.",
+   "w": "Khi bắt đầu craft từ base Normal."
+  },
+  "Greater Orb of Augmentation": {
+   "v": "Thêm một mod ngẫu nhiên mới vào đồ Magic. Mod mới có level tối thiểu 55.",
+   "w": "Khi đồ Magic còn chỗ cho thêm mod."
+  },
+  "Greater Orb of Transmutation": {
+   "v": "Nâng đồ Normal lên Magic với 1 mod. Mod mới có level tối thiểu 55.",
+   "w": "Khi bắt đầu craft từ base Normal."
+  },
+  "Perfect Orb of Augmentation": {
+   "v": "Thêm một mod ngẫu nhiên mới vào đồ Magic. Mod mới có level tối thiểu 70.",
+   "w": "Khi đồ Magic còn chỗ cho thêm mod."
+  },
+  "Perfect Orb of Transmutation": {
+   "v": "Nâng đồ Normal lên Magic với 1 mod. Mod mới có level tối thiểu 70.",
+   "w": "Khi bắt đầu craft từ base Normal."
+  },
+  "Orb of Alchemy": {
+   "v": "Nâng đồ Normal hoặc Magic lên Rare với 4 mod ngẫu nhiên.",
+   "w": "Khi muốn biến nhanh đồ Normal hoặc Magic thành Rare."
+  },
+  "Orb of Annulment": {
+   "v": "Gỡ một mod ngẫu nhiên khỏi đồ.",
+   "w": "Khi cần bỏ bớt mod, chấp nhận rủi ro mất mod tốt."
+  },
+  "Fracturing Orb": {
+   "v": "Fracture một mod ngẫu nhiên trên đồ Rare có ít nhất 4 mod Fracture được, khóa mod đó lại vĩnh viễn.",
+   "w": "Khi muốn khóa giữ một mod trước khi craft tiếp."
+  },
+  "Divine Orb": {
+   "v": "Đổi ngẫu nhiên lại các trị số của mod trên đồ.",
+   "w": "Khi đồ đã đúng mod nhưng trị số còn thấp."
+  },
+  "Vaal Orb": {
+   "v": "Biến đổi đồ theo cách khó đoán và làm nó thành Corrupted.",
+   "w": "Khi đồ đã xong và bạn chấp nhận rủi ro."
+  },
+  "Architect's Orb": {
+   "v": "Biến đổi Equipment hoặc Jewel đã Corrupted theo cách khó đoán, hoặc phá huỷ nó."
+  },
+  "Mirror of Kalandra": {
+   "v": "Tạo một bản sao Mirrored của món đồ."
+  },
+  "Orb of Chance": {
+   "v": "Đồ Normal hoặc lên Unique, hoặc bị phá huỷ, không đoán trước được."
+  },
+  "Vaal Cultivation Orb": {
+   "v": "Thay tối đa 2 mod trên một Unique Vaal đã Corrupted. Với Unique khác, đổi thành một Unique Corrupted cùng Item Class."
+  },
+  "Arcanist's Etcher": {
+   "v": "Tăng quality cho wand, staff hoặc sceptre."
+  },
+  "Armourer's Scrap": {
+   "v": "Tăng quality cho giáp (armour)."
+  },
+  "Blacksmith's Whetstone": {
+   "v": "Tăng quality cho martial weapon."
+  },
+  "Gemcutter's Prism": {
+   "v": "Tăng quality cho Skill Gem."
+  },
+  "Glassblower's Bauble": {
+   "v": "Tăng quality cho flask."
+  },
+  "Lesser Jeweller's Orb": {
+   "v": "Đặt Skill Gem thành 3 socket cho Support Gem.",
+   "w": "Khi Skill Gem cần thêm chỗ cắm Support Gem."
+  },
+  "Greater Jeweller's Orb": {
+   "v": "Đặt Skill Gem thành 4 socket cho Support Gem.",
+   "w": "Khi Skill Gem cần thêm chỗ cắm Support Gem."
+  },
+  "Perfect Jeweller's Orb": {
+   "v": "Đặt Skill Gem thành 5 socket cho Support Gem.",
+   "w": "Khi Skill Gem cần thêm chỗ cắm Support Gem."
+  },
+  "Artificer's Orb": {
+   "v": "Thêm một Augment Socket cho Martial Weapon, wand, staff hoặc giáp.",
+   "w": "Khi muốn cắm Rune hay Augment vào đồ."
+  },
+  "Blazing Flux": {
+   "v": "Đổi ngẫu nhiên một mod kháng Cold hoặc Lightning trên đồ thành mod kháng Fire tương đương.",
+   "w": "Khi đồ dư kháng Cold hoặc Lightning và bạn cần kháng Fire."
+  },
+  "Chilling Flux": {
+   "v": "Đổi ngẫu nhiên một mod kháng Fire hoặc Lightning trên đồ thành mod kháng Cold tương đương.",
+   "w": "Khi đồ dư kháng Fire hoặc Lightning và bạn cần kháng Cold."
+  },
+  "Crackling Flux": {
+   "v": "Đổi ngẫu nhiên một mod kháng Fire hoặc Cold trên đồ thành mod kháng Lightning tương đương.",
+   "w": "Khi đồ dư kháng Fire hoặc Cold và bạn cần kháng Lightning."
+  },
+  "Void Flux": {
+   "v": "Đổi ngẫu nhiên một mod kháng Fire, Cold hoặc Lightning trên đồ thành mod kháng Chaos tương đương.",
+   "w": "Khi đồ dư kháng Fire, Cold hoặc Lightning và bạn cần kháng Chaos."
+  },
+  "Albino Rhoa Feather": {
+   "v": "Lông chim bị bỏ lại, chưa rõ công dụng."
+  },
+  "Black Scythe Artifact": {
+   "v": "Vật phẩm này không còn dùng được."
+  },
+  "Broken Circle Artifact": {
+   "v": "Vật phẩm này không còn dùng được."
+  },
+  "Exotic Coinage": {
+   "v": "Vật phẩm này không còn dùng được."
+  },
+  "Order Artifact": {
+   "v": "Vật phẩm này không còn dùng được."
+  },
+  "Sun Artifact": {
+   "v": "Vật phẩm này không còn dùng được."
+  },
+  "Core Destabiliser": {
+   "v": "Biến đổi một Soul Core theo cách khó đoán, có khả năng phá huỷ nó."
+  },
+  "Crystallised Corruption": {
+   "v": "Biến đổi một Skill Gem đã Corrupted theo cách khó đoán, hoặc phá huỷ nó."
+  },
+  "Exceptional Verisium": {
+   "v": "Dùng tại Verisium Anvil để biến đổi Equipment."
+  },
+  "Verisium": {
+   "v": "Dùng tại Verisium Anvil để biến đổi Equipment."
+  },
+  "Medved's Crest of the Circle": {
+   "v": "Dùng tại Verisium Anvil để biến đổi đồ Unique."
+  },
+  "Olroth's Crest of the Sun": {
+   "v": "Dùng tại Verisium Anvil để biến đổi đồ Unique."
+  },
+  "Uhtred's Crest of the Chalice": {
+   "v": "Dùng tại Verisium Anvil để biến đổi đồ Unique."
+  },
+  "Vorana's Crest of the Scythe": {
+   "v": "Dùng tại Verisium Anvil để biến đổi đồ Unique."
+  },
+  "Revered Starlit Ore": {
+   "v": "Dùng tại Verisium Anvil để rèn ra một đồ Unique mới."
+  },
+  "Venerable Starlit Ore": {
+   "v": "Dùng tại Verisium Anvil để rèn ra một đồ Unique mới."
+  },
+  "Veridical Starlit Ore": {
+   "v": "Dùng tại Verisium Anvil để rèn ra một đồ Unique mới."
+  },
+  "Warding Starlit Ore": {
+   "v": "Dùng tại Verisium Anvil để rèn ra một đồ Unique mới."
+  },
+  "Mark of Silas": {
+   "v": "Đặt một Bloodmoon lên Castle, làm quân đồn trú hao dần theo thời gian."
+  },
+  "Perfect Flux": {
+   "v": "Nâng các Skill trên một món đồ lên level 20."
+  },
+  "Rogue's Marker": {
+   "v": "Mở portal tới Rogue Harbour từ Town hoặc Hideout; cũng là tiền trả cho dịch vụ ở Rogue Harbour."
+  },
+  "Scroll of Wisdom": {
+   "v": "Giám định (identify) một món đồ."
+  },
+  "Shattered Triskelion": {
+   "v": "Có thể sửa lại tại Verisium Anvil."
+  },
+  "Thaumaturgic Flux (Level 1)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 1."
+  },
+  "Thaumaturgic Flux (Level 2)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 2."
+  },
+  "Thaumaturgic Flux (Level 3)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 3."
+  },
+  "Thaumaturgic Flux (Level 4)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 4."
+  },
+  "Thaumaturgic Flux (Level 5)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 5."
+  },
+  "Thaumaturgic Flux (Level 6)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 6."
+  },
+  "Thaumaturgic Flux (Level 7)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 7."
+  },
+  "Thaumaturgic Flux (Level 8)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 8."
+  },
+  "Thaumaturgic Flux (Level 9)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 9."
+  },
+  "Thaumaturgic Flux (Level 10)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 10."
+  },
+  "Thaumaturgic Flux (Level 11)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 11."
+  },
+  "Thaumaturgic Flux (Level 12)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 12."
+  },
+  "Thaumaturgic Flux (Level 13)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 13."
+  },
+  "Thaumaturgic Flux (Level 14)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 14."
+  },
+  "Thaumaturgic Flux (Level 15)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 15."
+  },
+  "Thaumaturgic Flux (Level 16)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 16."
+  },
+  "Thaumaturgic Flux (Level 17)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 17."
+  },
+  "Thaumaturgic Flux (Level 18)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 18."
+  },
+  "Thaumaturgic Flux (Level 19)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 19."
+  },
+  "Thaumaturgic Flux (Level 20)": {
+   "v": "Nâng một Kalguuran Skill Gem lên level 20."
+  },
+  "Hinekora's Lock": {
+   "v": "Cho món đồ thấy trước kết quả của Currency kế tiếp dùng lên nó. Đồ bị thay đổi theo bất kỳ cách nào thì mất khả năng này."
+  },
+  "Adaptive Alloy": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod mới chắc chắn (mod đảm bảo theo loại Alloy).",
+   "w": "Khi cần đúng mod của Alloy này và chấp nhận mất một mod ngẫu nhiên."
+  },
+  "Celestial Alloy": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod mới chắc chắn (mod đảm bảo theo loại Alloy).",
+   "w": "Khi cần đúng mod của Alloy này và chấp nhận mất một mod ngẫu nhiên."
+  },
+  "Cyclonic Alloy": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod mới chắc chắn (mod đảm bảo theo loại Alloy).",
+   "w": "Khi cần đúng mod của Alloy này và chấp nhận mất một mod ngẫu nhiên."
+  },
+  "Expansive Alloy": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod mới chắc chắn (mod đảm bảo theo loại Alloy).",
+   "w": "Khi cần đúng mod của Alloy này và chấp nhận mất một mod ngẫu nhiên."
+  },
+  "Mystic Alloy": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod mới chắc chắn (mod đảm bảo theo loại Alloy).",
+   "w": "Khi cần đúng mod của Alloy này và chấp nhận mất một mod ngẫu nhiên."
+  },
+  "Prismatic Alloy": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod mới chắc chắn (mod đảm bảo theo loại Alloy).",
+   "w": "Khi cần đúng mod của Alloy này và chấp nhận mất một mod ngẫu nhiên."
+  },
+  "Protective Alloy": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod mới chắc chắn (mod đảm bảo theo loại Alloy).",
+   "w": "Khi cần đúng mod của Alloy này và chấp nhận mất một mod ngẫu nhiên."
+  },
+  "Runic Alloy": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod mới chắc chắn (mod đảm bảo theo loại Alloy).",
+   "w": "Khi cần đúng mod của Alloy này và chấp nhận mất một mod ngẫu nhiên."
+  },
+  "Sovereign Alloy": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod mới chắc chắn (mod đảm bảo theo loại Alloy).",
+   "w": "Khi cần đúng mod của Alloy này và chấp nhận mất một mod ngẫu nhiên."
+  },
+  "Swift Alloy": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod mới chắc chắn (mod đảm bảo theo loại Alloy).",
+   "w": "Khi cần đúng mod của Alloy này và chấp nhận mất một mod ngẫu nhiên."
+  },
+  "The Runebinder's Alloy": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod mới chắc chắn (mod đảm bảo theo loại Alloy).",
+   "w": "Khi cần đúng mod của Alloy này và chấp nhận mất một mod ngẫu nhiên."
+  },
+  "The Runefather's Alloy": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod mới chắc chắn (mod đảm bảo theo loại Alloy).",
+   "w": "Khi cần đúng mod của Alloy này và chấp nhận mất một mod ngẫu nhiên."
+  },
+  "Transcendent Alloy": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod mới chắc chắn (mod đảm bảo theo loại Alloy).",
+   "w": "Khi cần đúng mod của Alloy này và chấp nhận mất một mod ngẫu nhiên."
+  },
+  "Gnawed Collarbone": {
+   "v": "Desecrate một Amulet, Ring hoặc Belt Rare."
+  },
+  "Preserved Collarbone": {
+   "v": "Desecrate một Amulet, Ring hoặc Belt Rare."
+  },
+  "Ancient Collarbone": {
+   "v": "Desecrate một Amulet, Ring hoặc Belt Rare. Mod có level tối thiểu 40."
+  },
+  "Gnawed Jawbone": {
+   "v": "Desecrate một Weapon hoặc Quiver Rare."
+  },
+  "Preserved Jawbone": {
+   "v": "Desecrate một Weapon hoặc Quiver Rare."
+  },
+  "Ancient Jawbone": {
+   "v": "Desecrate một Weapon hoặc Quiver Rare. Mod có level tối thiểu 40."
+  },
+  "Gnawed Rib": {
+   "v": "Desecrate một giáp (armour) Rare."
+  },
+  "Preserved Rib": {
+   "v": "Desecrate một giáp (armour) Rare."
+  },
+  "Ancient Rib": {
+   "v": "Desecrate một giáp (armour) Rare. Mod có level tối thiểu 40."
+  },
+  "Altered Collarbone": {
+   "v": "Desecrate một Amulet, Ring hoặc Belt Rare, có cơ hội ra mod từ thế giới khác."
+  },
+  "Preserved Cranium": {
+   "v": "Desecrate một Jewel Rare."
+  },
+  "Preserved Vertebrae": {
+   "v": "Desecrate một Waystone Rare."
+  },
+  "Adaptive Catalyst": {
+   "v": "Thêm quality tăng cường các mod Attribute trên Ring hoặc Amulet. Thay thế loại quality đang có.",
+   "w": "Khi Ring hoặc Amulet có mod Attribute muốn đẩy mạnh."
+  },
+  "Refined Adaptive Catalyst": {
+   "v": "Thêm quality tăng cường các mod Attribute trên Jewel. Thay thế loại quality đang có.",
+   "w": "Khi Jewel có mod Attribute muốn đẩy mạnh."
+  },
+  "Carapace Catalyst": {
+   "v": "Thêm quality tăng cường các mod Armour, Evasion và Energy Shield trên Ring hoặc Amulet. Thay thế loại quality đang có.",
+   "w": "Khi Ring hoặc Amulet có mod Armour, Evasion và Energy Shield muốn đẩy mạnh."
+  },
+  "Refined Carapace Catalyst": {
+   "v": "Thêm quality tăng cường các mod Armour, Evasion và Energy Shield trên Jewel. Thay thế loại quality đang có.",
+   "w": "Khi Jewel có mod Armour, Evasion và Energy Shield muốn đẩy mạnh."
+  },
+  "Chayula's Catalyst": {
+   "v": "Thêm quality tăng cường các mod Chaos trên Ring hoặc Amulet. Thay thế loại quality đang có.",
+   "w": "Khi Ring hoặc Amulet có mod Chaos muốn đẩy mạnh."
+  },
+  "Refined Chayula's Catalyst": {
+   "v": "Thêm quality tăng cường các mod Chaos trên Jewel. Thay thế loại quality đang có.",
+   "w": "Khi Jewel có mod Chaos muốn đẩy mạnh."
+  },
+  "Esh's Catalyst": {
+   "v": "Thêm quality tăng cường các mod Lightning trên Ring hoặc Amulet. Thay thế loại quality đang có.",
+   "w": "Khi Ring hoặc Amulet có mod Lightning muốn đẩy mạnh."
+  },
+  "Refined Esh's Catalyst": {
+   "v": "Thêm quality tăng cường các mod Lightning trên Jewel. Thay thế loại quality đang có.",
+   "w": "Khi Jewel có mod Lightning muốn đẩy mạnh."
+  },
+  "Flesh Catalyst": {
+   "v": "Thêm quality tăng cường các mod Life trên Ring hoặc Amulet. Thay thế loại quality đang có.",
+   "w": "Khi Ring hoặc Amulet có mod Life muốn đẩy mạnh."
+  },
+  "Refined Flesh Catalyst": {
+   "v": "Thêm quality tăng cường các mod Life trên Jewel. Thay thế loại quality đang có.",
+   "w": "Khi Jewel có mod Life muốn đẩy mạnh."
+  },
+  "Necrotic Catalyst": {
+   "v": "Thêm quality tăng cường các mod Minion trên Ring hoặc Amulet. Thay thế loại quality đang có.",
+   "w": "Khi Ring hoặc Amulet có mod Minion muốn đẩy mạnh."
+  },
+  "Refined Necrotic Catalyst": {
+   "v": "Thêm quality tăng cường các mod Minion trên Jewel. Thay thế loại quality đang có.",
+   "w": "Khi Jewel có mod Minion muốn đẩy mạnh."
+  },
+  "Neural Catalyst": {
+   "v": "Thêm quality tăng cường các mod Mana trên Ring hoặc Amulet. Thay thế loại quality đang có.",
+   "w": "Khi Ring hoặc Amulet có mod Mana muốn đẩy mạnh."
+  },
+  "Refined Neural Catalyst": {
+   "v": "Thêm quality tăng cường các mod Mana trên Jewel. Thay thế loại quality đang có.",
+   "w": "Khi Jewel có mod Mana muốn đẩy mạnh."
+  },
+  "Reaver Catalyst": {
+   "v": "Thêm quality tăng cường các mod Attack trên Ring hoặc Amulet. Thay thế loại quality đang có.",
+   "w": "Khi Ring hoặc Amulet có mod Attack muốn đẩy mạnh."
+  },
+  "Refined Reaver Catalyst": {
+   "v": "Thêm quality tăng cường các mod Attack trên Jewel. Thay thế loại quality đang có.",
+   "w": "Khi Jewel có mod Attack muốn đẩy mạnh."
+  },
+  "Sibilant Catalyst": {
+   "v": "Thêm quality tăng cường các mod Caster trên Ring hoặc Amulet. Thay thế loại quality đang có.",
+   "w": "Khi Ring hoặc Amulet có mod Caster muốn đẩy mạnh."
+  },
+  "Refined Sibilant Catalyst": {
+   "v": "Thêm quality tăng cường các mod Caster trên Jewel. Thay thế loại quality đang có.",
+   "w": "Khi Jewel có mod Caster muốn đẩy mạnh."
+  },
+  "Skittering Catalyst": {
+   "v": "Thêm quality tăng cường các mod Speed trên Ring hoặc Amulet. Thay thế loại quality đang có.",
+   "w": "Khi Ring hoặc Amulet có mod Speed muốn đẩy mạnh."
+  },
+  "Refined Skittering Catalyst": {
+   "v": "Thêm quality tăng cường các mod Speed trên Jewel. Thay thế loại quality đang có.",
+   "w": "Khi Jewel có mod Speed muốn đẩy mạnh."
+  },
+  "Tul's Catalyst": {
+   "v": "Thêm quality tăng cường các mod Cold trên Ring hoặc Amulet. Thay thế loại quality đang có.",
+   "w": "Khi Ring hoặc Amulet có mod Cold muốn đẩy mạnh."
+  },
+  "Refined Tul's Catalyst": {
+   "v": "Thêm quality tăng cường các mod Cold trên Jewel. Thay thế loại quality đang có.",
+   "w": "Khi Jewel có mod Cold muốn đẩy mạnh."
+  },
+  "Uul-Netol's Catalyst": {
+   "v": "Thêm quality tăng cường các mod Physical trên Ring hoặc Amulet. Thay thế loại quality đang có.",
+   "w": "Khi Ring hoặc Amulet có mod Physical muốn đẩy mạnh."
+  },
+  "Refined Uul-Netol's Catalyst": {
+   "v": "Thêm quality tăng cường các mod Physical trên Jewel. Thay thế loại quality đang có.",
+   "w": "Khi Jewel có mod Physical muốn đẩy mạnh."
+  },
+  "Xoph's Catalyst": {
+   "v": "Thêm quality tăng cường các mod Fire trên Ring hoặc Amulet. Thay thế loại quality đang có.",
+   "w": "Khi Ring hoặc Amulet có mod Fire muốn đẩy mạnh."
+  },
+  "Refined Xoph's Catalyst": {
+   "v": "Thêm quality tăng cường các mod Fire trên Jewel. Thay thế loại quality đang có.",
+   "w": "Khi Jewel có mod Fire muốn đẩy mạnh."
+  },
+  "Ancient Concentrated Liquid Fear": {
+   "v": "Gỡ một mod ngẫu nhiên trên Time-Lost Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Ancient Concentrated Liquid Isolation": {
+   "v": "Gỡ một mod ngẫu nhiên trên Time-Lost Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Ancient Concentrated Liquid Suffering": {
+   "v": "Gỡ một mod ngẫu nhiên trên Time-Lost Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Ancient Diluted Liquid Greed": {
+   "v": "Gỡ một mod ngẫu nhiên trên Time-Lost Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Ancient Diluted Liquid Guilt": {
+   "v": "Gỡ một mod ngẫu nhiên trên Time-Lost Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Ancient Diluted Liquid Ire": {
+   "v": "Gỡ một mod ngẫu nhiên trên Time-Lost Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Ancient Liquid Despair": {
+   "v": "Gỡ một mod ngẫu nhiên trên Time-Lost Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Ancient Liquid Disgust": {
+   "v": "Gỡ một mod ngẫu nhiên trên Time-Lost Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Ancient Liquid Envy": {
+   "v": "Gỡ một mod ngẫu nhiên trên Time-Lost Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Ancient Liquid Paranoia": {
+   "v": "Gỡ một mod ngẫu nhiên trên Time-Lost Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Ancient Potent Liquid Contempt": {
+   "v": "Gỡ một mod ngẫu nhiên trên Time-Lost Jewel Rare rồi thêm một mod Crafted và Fractured chắc chắn."
+  },
+  "Ancient Potent Liquid Ferocity": {
+   "v": "Gỡ một mod ngẫu nhiên trên Time-Lost Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Ancient Potent Liquid Melancholy": {
+   "v": "Gỡ một mod ngẫu nhiên trên Time-Lost Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Concentrated Liquid Fear": {
+   "v": "Gỡ một mod ngẫu nhiên trên Basic Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Concentrated Liquid Isolation": {
+   "v": "Gỡ một mod ngẫu nhiên trên Basic Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Concentrated Liquid Suffering": {
+   "v": "Gỡ một mod ngẫu nhiên trên Basic Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Diluted Liquid Greed": {
+   "v": "Gỡ một mod ngẫu nhiên trên Basic Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Diluted Liquid Guilt": {
+   "v": "Gỡ một mod ngẫu nhiên trên Basic Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Diluted Liquid Ire": {
+   "v": "Gỡ một mod ngẫu nhiên trên Basic Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Liquid Despair": {
+   "v": "Gỡ một mod ngẫu nhiên trên Basic Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Liquid Disgust": {
+   "v": "Gỡ một mod ngẫu nhiên trên Basic Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Liquid Envy": {
+   "v": "Gỡ một mod ngẫu nhiên trên Basic Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Liquid Paranoia": {
+   "v": "Gỡ một mod ngẫu nhiên trên Basic Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Liquid Verisium": {
+   "v": "Bắt đầu ngay một Runic Remnant Encounter với một Runic Inscription ngẫu nhiên."
+  },
+  "Potent Liquid Contempt": {
+   "v": "Gỡ một mod ngẫu nhiên trên Basic Jewel Rare rồi thêm một mod Crafted và Fractured chắc chắn."
+  },
+  "Potent Liquid Ferocity": {
+   "v": "Gỡ một mod ngẫu nhiên trên Basic Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Potent Liquid Melancholy": {
+   "v": "Gỡ một mod ngẫu nhiên trên Basic Jewel Rare rồi thêm một mod Crafted chắc chắn."
+  },
+  "Ancient Infuser": {
+   "v": "Biến đổi một Tablet theo cách khó đoán và làm nó thành Corrupted."
+  },
+  "Kamasa's Orb of Sacrifice": {
+   "v": "Nâng Corruption Enchantment trên Amulet, Ring hoặc Belt Rare và gỡ một mod ngẫu nhiên."
+  },
+  "Kopec's Orb of Sacrifice": {
+   "v": "Nâng Corruption Enchantment trên giáp (armour) Rare và gỡ một mod ngẫu nhiên."
+  },
+  "Yaomac's Orb of Sacrifice": {
+   "v": "Nâng Corruption Enchantment trên Weapon hoặc Quiver Rare và gỡ một mod ngẫu nhiên."
+  },
+  "Yugul's Orb of Sacrifice": {
+   "v": "Nâng Corruption Enchantment trên Jewel Rare và gỡ một mod ngẫu nhiên."
+  },
+  "Vaal Arcanist's Infuser": {
+   "v": "Tăng quality cho wand, staff hoặc sceptre, vượt quality tối đa thêm đến 10%, có khả năng làm đồ thành Corrupted."
+  },
+  "Vaal Armourer's Infuser": {
+   "v": "Tăng quality cho giáp (armour), vượt quality tối đa thêm đến 10%, có khả năng làm đồ thành Corrupted."
+  },
+  "Vaal Blacksmith's Infuser": {
+   "v": "Tăng quality cho Martial Weapon, vượt quality tối đa thêm đến 10%, có khả năng làm đồ thành Corrupted."
+  },
+  "Vaal Catalysing Infuser": {
+   "v": "Tăng quality cho Ring hoặc Amulet, vượt quality tối đa thêm đến 10%, có khả năng làm đồ thành Corrupted."
+  },
+  "Crimson Iron": {
+   "v": "Đặt một Forgemark thay cho một mod bạn chọn trên Weapon hoặc Quiver."
+  },
+  "Scarlet Hide": {
+   "v": "Đặt một Forgemark thay cho một mod bạn chọn trên giáp hoặc Belt."
+  },
+  "Vermilion Gold": {
+   "v": "Đặt một Forgemark thay cho một mod bạn chọn trên Amulet hoặc Ring."
+  },
+  "Raw Bloodstone": {
+   "v": "Đặt một Forgemark thay cho một mod bạn chọn trên Jewel."
+  },
+  "Sanguine Iron": {
+   "v": "Đặt một Greater Forgemark thay cho một mod bạn chọn trên Weapon hoặc Quiver."
+  },
+  "Incurable Hide": {
+   "v": "Đặt một Greater Forgemark thay cho một mod bạn chọn trên giáp hoặc Belt."
+  },
+  "Auric Gold": {
+   "v": "Đặt một Greater Forgemark thay cho một mod bạn chọn trên Amulet hoặc Ring."
+  },
+  "Sovereign Iron": {
+   "v": "Đặt một Perfect Forgemark thay cho một mod bạn chọn trên Weapon hoặc Quiver."
+  },
+  "Undying Hide": {
+   "v": "Đặt một Perfect Forgemark thay cho một mod bạn chọn trên giáp hoặc Belt."
+  },
+  "Eternal Gold": {
+   "v": "Đặt một Perfect Forgemark thay cho một mod bạn chọn trên Amulet hoặc Ring."
+  },
+  "Sanguar Resin": {
+   "v": "Đặt Upgrading Forgemark lên một mod bạn chọn trên Weapon hoặc Quiver, cho phép nâng tier mod đó tại Reforging Bench."
+  },
+  "Sanguar Thread": {
+   "v": "Đặt Upgrading Forgemark lên một mod bạn chọn trên giáp hoặc Belt, cho phép nâng tier mod đó tại Reforging Bench."
+  },
+  "Sanguar Oil": {
+   "v": "Đặt Upgrading Forgemark lên một mod bạn chọn trên Amulet hoặc Ring, cho phép nâng tier mod đó tại Reforging Bench."
+  },
+  "Bloodvial of Eldra": {
+   "v": "Đặt một Bloodmark thay cho một suffix bạn chọn trên giáp."
+  },
+  "Bloodvial of Komaki": {
+   "v": "Đặt một Bloodmark thay cho một suffix bạn chọn trên Weapon."
+  },
+  "Bloodvial of Rithva": {
+   "v": "Đặt một Bloodmark thay cho một suffix bạn chọn trên Amulet hoặc Ring."
+  },
+  "Bloodvial of Sevira": {
+   "v": "Đặt một Bloodmark thay cho một suffix bạn chọn trên Amulet hoặc Belt."
+  },
+  "Essence of Abrasion": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Alacrity": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Battle": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Command": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Electricity": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Enhancement": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Flames": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Grounding": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Haste": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Ice": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Insulation": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Opulence": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Ruin": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Seeking": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Sorcery": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Thawing": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of the Body": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of the Infinite": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of the Mind": {
+   "v": "Bản Lesser, thường và Greater: nâng đồ Magic lên Rare, thêm một mod chắc chắn. Bản Perfect: gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Delirium": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Horror": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Hysteria": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of Insanity": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of the Abyss": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod chắc chắn."
+  },
+  "Essence of the Breach": {
+   "v": "Gỡ một mod ngẫu nhiên trên đồ Rare rồi thêm một mod Fractured Crafted chắc chắn."
+  },
+  "Omen of Abyssal Echoes": {
+   "v": "Khi còn đang bật trong inventory, lần kế bạn lật (reveal) mod Desecrated, được reroll các lựa chọn một lần."
+  },
+  "Omen of Amelioration": {
+   "v": "Khi còn đang bật trong inventory, khi chết bạn tránh được 75% lượng Experience bị mất."
+  },
+  "Omen of Answered Prayers": {
+   "v": "Khi còn đang bật trong inventory, Shrine kế tiếp bạn bấm sẽ cho thêm một hiệu ứng."
+  },
+  "Omen of Bartering": {
+   "v": "Khi còn đang bật trong inventory, món bạn bán kế tiếp sẽ bị Vendor định sai giá trị Gold."
+  },
+  "Omen of Catalysing Exaltation": {
+   "v": "Khi còn đang bật trong inventory, Exalted Orb kế tiếp tiêu hết Catalyst Quality để tăng cơ hội ra loại mod tương ứng."
+  },
+  "Omen of Chance": {
+   "v": "Khi còn đang bật trong inventory, Orb of Chance kế tiếp sẽ không phá huỷ đồ."
+  },
+  "Omen of Corruption": {
+   "v": "Khi còn đang bật trong inventory, Vaal Orb kế tiếp luôn tạo ra thay đổi."
+  },
+  "Omen of Dextral Alchemy": {
+   "v": "Khi còn đang bật trong inventory, Orb of Alchemy kế tiếp cho số suffix tối đa."
+  },
+  "Omen of Sinistral Alchemy": {
+   "v": "Khi còn đang bật trong inventory, Orb of Alchemy kế tiếp cho số prefix tối đa."
+  },
+  "Omen of Dextral Annulment": {
+   "v": "Khi còn đang bật trong inventory, Orb of Annulment kế tiếp chỉ gỡ suffix."
+  },
+  "Omen of Sinistral Annulment": {
+   "v": "Khi còn đang bật trong inventory, Orb of Annulment kế tiếp chỉ gỡ prefix."
+  },
+  "Omen of Dextral Coronation": {
+   "v": "Khi còn đang bật trong inventory, Regal Orb kế tiếp chỉ thêm suffix."
+  },
+  "Omen of Sinistral Coronation": {
+   "v": "Khi còn đang bật trong inventory, Regal Orb kế tiếp chỉ thêm prefix."
+  },
+  "Omen of Dextral Crystallisation": {
+   "v": "Khi còn đang bật trong inventory, Alloy, Perfect Essence hoặc Corrupted Essence kế tiếp chỉ gỡ suffix."
+  },
+  "Omen of Sinistral Crystallisation": {
+   "v": "Khi còn đang bật trong inventory, Alloy, Perfect Essence hoặc Corrupted Essence kế tiếp chỉ gỡ prefix."
+  },
+  "Omen of Dextral Erasure": {
+   "v": "Khi còn đang bật trong inventory, Chaos Orb kế tiếp chỉ gỡ suffix."
+  },
+  "Omen of Sinistral Erasure": {
+   "v": "Khi còn đang bật trong inventory, Chaos Orb kế tiếp chỉ gỡ prefix."
+  },
+  "Omen of Dextral Exaltation": {
+   "v": "Khi còn đang bật trong inventory, Exalted Orb kế tiếp chỉ thêm suffix."
+  },
+  "Omen of Sinistral Exaltation": {
+   "v": "Khi còn đang bật trong inventory, Exalted Orb kế tiếp chỉ thêm prefix."
+  },
+  "Omen of Dextral Necromancy": {
+   "v": "Khi còn đang bật trong inventory, lần Desecrate kế tiếp chỉ thêm suffix."
+  },
+  "Omen of Sinistral Necromancy": {
+   "v": "Khi còn đang bật trong inventory, lần Desecrate kế tiếp chỉ thêm prefix."
+  },
+  "Omen of Gambling": {
+   "v": "Khi còn đang bật trong inventory, lần Gamble kế tiếp có 50% khả năng không tốn Gold và không tiêu Omen này."
+  },
+  "Omen of Greater Annulment": {
+   "v": "Khi còn đang bật trong inventory, Orb of Annulment kế tiếp gỡ hai mod."
+  },
+  "Omen of Greater Exaltation": {
+   "v": "Khi còn đang bật trong inventory, Exalted Orb kế tiếp thêm hai mod ngẫu nhiên."
+  },
+  "Omen of Homogenising Coronation": {
+   "v": "Khi còn đang bật trong inventory, Regal Orb kế tiếp thêm mod cùng loại với một mod đang có trên đồ."
+  },
+  "Omen of Homogenising Exaltation": {
+   "v": "Khi còn đang bật trong inventory, Exalted Orb kế tiếp thêm mod cùng loại với một mod đang có trên đồ."
+  },
+  "Omen of Light": {
+   "v": "Khi còn đang bật trong inventory, Orb of Annulment kế tiếp chỉ gỡ mod Desecrated."
+  },
+  "Omen of Putrefaction": {
+   "v": "Khi còn đang bật trong inventory, lần Desecrate kế tiếp thay toàn bộ mod, tạo đồ có tối đa 6 mod Unrevealed và làm đồ thành Corrupted."
+  },
+  "Omen of Refreshment": {
+   "v": "Khi còn đang bật trong inventory, bạn được hồi đầy charge của flask và charm khi rơi xuống Low Life."
+  },
+  "Omen of Reinforcements": {
+   "v": "Khi còn đang bật trong inventory, Rogue Exile kế tiếp bạn gặp sẽ gọi thêm một đồng minh."
+  },
+  "Omen of Resurgence": {
+   "v": "Khi còn đang bật trong inventory, bạn được hồi đầy Life, Mana và Energy Shield khi rơi xuống Low Life."
+  },
+  "Omen of Sanctification": {
+   "v": "Khi còn đang bật trong inventory, Divine Orb kế tiếp dùng lên đồ Rare sẽ Sanctify nó."
+  },
+  "Omen of Secret Compartments": {
+   "v": "Khi còn đang bật trong inventory, Strongbox kế tiếp bạn bấm sẽ mở lại được."
+  },
+  "Omen of the Ancients": {
+   "v": "Khi còn đang bật trong inventory, Orb of Chance kế tiếp nâng đồ thành một Unique ngẫu nhiên cùng Item Class."
+  },
+  "Omen of the Blackblooded": {
+   "v": "Khi còn đang bật trong inventory, lần Desecrate Weapon hoặc trang sức kế tiếp chắc chắn ra một mod Kurgal ngẫu nhiên."
+  },
+  "Omen of the Liege": {
+   "v": "Khi còn đang bật trong inventory, lần Desecrate Weapon hoặc trang sức kế tiếp chắc chắn ra một mod Amanamu ngẫu nhiên."
+  },
+  "Omen of the Sovereign": {
+   "v": "Khi còn đang bật trong inventory, lần Desecrate Weapon hoặc trang sức kế tiếp chắc chắn ra một mod Ulaman ngẫu nhiên."
+  },
+  "Omen of the Blessed": {
+   "v": "Khi còn đang bật trong inventory, Divine Orb kế tiếp chỉ reroll Implicit Modifier."
+  },
+  "Omen of the Hunt": {
+   "v": "Khi còn đang bật trong inventory, quái Possessed kế tiếp bạn giết sẽ thả và hiện ra toàn bộ Azmeri Spirit."
+  },
+  "Omen of Whittling": {
+   "v": "Khi còn đang bật trong inventory, Chaos Orb kế tiếp gỡ mod có level thấp nhất."
+  },
+  "Aldur's Saga": {
+   "v": "Khi còn đang bật trong inventory, Logbook kế tiếp thêm mod đặc biệt cho các khu Grand Expedition được mở ra."
+  },
+  "Medved's Saga": {
+   "v": "Khi còn đang bật trong inventory, Logbook kế tiếp chắc chắn có Medved trong Biome được mở ra."
+  },
+  "Olroth's Saga": {
+   "v": "Khi còn đang bật trong inventory, Logbook kế tiếp chắc chắn có Olroth trong Biome được mở ra."
+  },
+  "Uhtred's Saga": {
+   "v": "Khi còn đang bật trong inventory, Logbook kế tiếp chắc chắn có Uhtred trong Biome được mở ra."
+  },
+  "Vorana's Saga": {
+   "v": "Khi còn đang bật trong inventory, Logbook kế tiếp chắc chắn có Vorana trong Biome được mở ra."
+  },
+  "Omen of Chaotic Effectiveness": {
+   "v": "Khi còn đang bật trong inventory, Chaos Orb kế tiếp thay toàn bộ mod trên Waystone bằng các mod không cho Monster Effectiveness."
+  },
+  "Omen of Chaotic Monsters": {
+   "v": "Khi còn đang bật trong inventory, Chaos Orb kế tiếp thay toàn bộ mod trên Waystone bằng các mod không cho Monster Rarity."
+  },
+  "Omen of Chaotic Quantity": {
+   "v": "Khi còn đang bật trong inventory, Chaos Orb kế tiếp thay toàn bộ mod trên Waystone bằng các mod không cho Pack Size."
+  },
+  "Omen of Chaotic Rarity": {
+   "v": "Khi còn đang bật trong inventory, Chaos Orb kế tiếp thay toàn bộ mod trên Waystone bằng các mod không cho Item Rarity."
+  },
+  "Abyss": {
+   "v": "Hố sâu có nhiều khe nứt toả ra. Quái sinh gần đó bị yếu đi, giết chúng để đóng khe; hố mở ra nhiều quái Abyss, hạ hết thì hố đóng và có cơ hội ra Abyssal Trove chứa Preserved Bone."
+  },
+  "Abyssal Modifiers": {
+   "v": "Quái Abyss cướp mod của những quái bị giết gần hố; các mod cướp được có thể nâng thành Abyssal Modifier, hiếm khi thành Lichborn Modifier mạnh hơn."
+  },
+  "Accuracy": {
+   "v": "Dùng để đánh trúng bằng Attack, so với Evasion của mục tiêu. Attack của người chơi bị giảm Accuracy theo khoảng cách: không phạt trong 2 mét, mất tới 90% khi xa hơn 9 mét."
+  },
+  "Ailments": {
+   "v": "Nhóm debuff phổ biến gắn với loại damage: Bleeding, Ignite, Chill, Freeze, Shock, Electrocute và Poison."
+  },
+  "Allies": {
+   "v": "Đồng minh gồm người chơi khác, Minion và mọi thực thể chiến đấu cùng bạn có chỉ số riêng. Bạn không tính là đồng minh của chính mình."
+  },
+  "Area of Effect Skills": {
+   "v": "Skill tác động lên mọi mục tiêu trong vùng thay vì chọn mục tiêu cụ thể."
+  },
+  "Armour": {
+   "v": "Giảm damage nhận từ Hit, mặc định chỉ với Physical. Hit càng nhỏ Armour giảm càng hiệu quả."
+  },
+  "Armour Break": {
+   "v": "Một số Skill, đồ, Support Gem phá Armour mục tiêu. Armour về 0 là Fully Broken trong 15 giây (người chơi 4 giây)."
+  },
+  "Armour Break below 0": {
+   "v": "Armour bị phá xuống dưới 0 thành âm, mục tiêu nhận nhiều Physical damage từ Hit hơn. Mức âm tối đa bằng Armour gốc của mục tiêu."
+  },
+  "Ascendancy Points": {
+   "v": "Điểm cộng vào cây Ascendancy sau khi đã chọn Ascendancy. Mở Ascendancy bằng cách hoàn thành một Ascension Trial bất kỳ."
+  },
+  "Attacks": {
+   "v": "Skill gây damage trực tiếp, thường dùng Martial Weapon đang cầm; damage gốc, tốc độ và Crit lấy từ vũ khí. Spell không phải Attack."
+  },
+  "Attributes": {
+   "v": "Strength, Dexterity, Intelligence là 3 chỉ số chính, chủ yếu để đủ yêu cầu dùng đồ và Gem. Mỗi chỉ số cho một bonus sẵn khác nhau."
+  },
+  "Augment": {
+   "v": "Vật cắm vào Augment socket, thường trên Equipment. Cắm rồi có thể thay bằng Augment khác nhưng không tháo ra được theo cách thường."
+  },
+  "Auras": {
+   "v": "Aura tạo Buff cho đồng minh, hoặc Debuff cho địch, trong bán kính quanh nguồn phát."
+  },
+  "Axes": {
+   "v": "Vũ khí cận chiến một tay hoặc hai tay, cần Strength và Dexterity. Attack của Axe thường ném rìu hoặc gây Bleeding."
+  },
+  "Banner Skills": {
+   "v": "Banner tích Glory khi bạn đánh quái trong lúc nó được kích hoạt; đầy Glory thì đặt Banner tạo vùng Buff mạnh."
+  },
+  "Base Type": {
+   "v": "Loại base cụ thể của món đồ, quyết định chỉ số sẵn có như damage, phòng thủ, lượng hồi, và thường cả yêu cầu Level, Attribute."
+  },
+  "Bear Form": {
+   "v": "Hóa gấu dùng Slam và Attack lửa bằng Rage; được thêm Armour theo level, một phần Armour áp cho damage nguyên tố, và Endurance Charge khi tiêu Rage."
+  },
+  "Bifurcated Critical Hits": {
+   "v": "Đánh bằng vũ khí này roll Crit hai lần; chỉ cần một lần thành công là Crit."
+  },
+  "Bleeding": {
+   "v": "Ailment gây Physical damage theo thời gian dựa trên Physical damage của Hit; 5 giây trên người chơi, 8 giây trên quái. Bleeding đi xuyên Energy Shield."
+  },
+  "Blind": {
+   "v": "Bị Blind thì có 20% less Accuracy và Evasion, mặc định kéo dài 4 giây."
+  },
+  "Block": {
+   "v": "Chặn hoàn toàn damage của một Hit nhưng vẫn có thể bị Stun. Không Block được khi đang Stun hay Frozen; một số đòn boss (viền đỏ) không Block được."
+  },
+  "Blocking": {
+   "v": "Skill giơ khiên hoặc vũ khí vào thế thủ để Block các Hit, không phụ thuộc Chance to Block thường."
+  },
+  "Blood Loss": {
+   "v": "Mọi Physical damage theo thời gian (kể cả Bleeding) mục tiêu nhận được cộng dồn thành Blood Loss, không vượt quá lượng Life đang thiếu."
+  },
+  "Bonded Modifiers": {
+   "v": "Một số mod trên Rune và Idol chỉ dùng được khi đã lấy notable Wisdom of the Maji của Shaman."
+  },
+  "Boons": {
+   "v": "Hiệu ứng có lợi trong Trial of the Sekhemas, giúp chạy Trial dễ hơn; nhận từ Maraketh Shrine hoặc mua ở Trial Merchant bằng Sacred Water."
+  },
+  "Afflictions": {
+   "v": "Hiệu ứng có hại trong Trial of the Sekhemas, làm Trial khó hơn; bị khi vào một số phòng hoặc gặp một số Maraketh Shrine."
+  },
+  "Bows": {
+   "v": "Vũ khí tầm xa hai tay, cần Dexterity; cầm Bow được đeo thêm Quiver. Cơ động cao nhưng thường damage thấp hơn vũ khí hai tay khác."
+  },
+  "Breach": {
+   "v": "Khe nứt cho kẻ xâm lăng từ thế giới khác tràn sang. Giết quái Breach để khe mở lâu hơn; giết đủ thì Breach ổn định và gọi quái mạnh hơn."
+  },
+  "Breaks Armour": {
+   "v": "Quái phá Armour bằng 1000% Physical damage nó gây ra."
+  },
+  "Bucklers": {
+   "v": "Loại khiên chỉ cho Evasion và có thể Parry đòn địch."
+  },
+  "Buffs": {
+   "v": "Hiệu ứng có lợi theo thời gian hoặc điều kiện. Trừ khi ghi khác, Buff cùng loại không cộng dồn, chỉ bản mạnh nhất có tác dụng."
+  },
+  "Chain": {
+   "v": "Đòn Chain nảy sang mục tiêu khác sau khi chạm địch. Split, Pierce, Fork của projectile được ưu tiên trước Chain."
+  },
+  "Chance to Block": {
+   "v": "Chỉ tính các mod cộng tỉ lệ. Block chắc chắn như giơ khiên không ảnh hưởng Chance to Block."
+  },
+  "Channelling": {
+   "v": "Skill giữ nút để tích sức hoặc tiếp tục dùng lâu hơn."
+  },
+  "Chaos Damage": {
+   "v": "Một trong 5 loại damage, bị giảm bởi Chaos Resistance. Trừ Energy Shield gấp đôi lượng damage."
+  },
+  "Chaos Inoculation": {
+   "v": "Maximum Life bằng 1, miễn nhiễm Chaos damage và Bleeding."
+  },
+  "Charges": {
+   "v": "Tài nguyên nhận từ skill, passive..., tự nó không cho bonus nhưng được tiêu để dùng nhiều skill. Mặc định kéo dài 15 giây, làm mới khi nhận thêm cùng loại."
+  },
+  "Charms": {
+   "v": "Bùa hộ tự kích hoạt hiệu ứng phòng thủ khi gặp điều kiện, tốn charge. Giết quái hoặc tới Checkpoint để hồi charge."
+  },
+  "Checkpoints": {
+   "v": "Điểm lưu, hay có trước trận boss. Tới nơi được hồi đầy Life, Mana, Flask và Charm; chết có thể hồi sinh tại đó hoặc về Town."
+  },
+  "Chill": {
+   "v": "Ailment làm chậm mục tiêu, 2 giây trên người chơi, 8 giây trên quái. Độ chậm theo Cold damage so với Ailment Threshold, tối thiểu 30%, mặc định tối đa 50%."
+  },
+  "Chilled Ground": {
+   "v": "Mặt đất làm Chill ai đứng trên đó, mặc định 6 giây."
+  },
+  "Cold Damage": {
+   "v": "Một trong 5 loại damage, bị giảm bởi Cold Resistance. Cold Hit gây Chill và tích Freeze, không tích Heavy Stun."
+  },
+  "Combo": {
+   "v": "Bộ đếm trên một số Skill, tăng khi Strike trúng địch, mất hết nếu 6 giây không tăng thêm."
+  },
+  "Companions": {
+   "v": "Loại Reviving Minion phức tạp và mạnh hơn minion thường. Mặc định chỉ triệu hồi được một Companion cùng lúc."
+  },
+  "Consecrated Ground": {
+   "v": "Bạn và đồng minh đứng trên đó hồi 5% Maximum Life mỗi giây, Curse lên họ giảm 50% hiệu lực."
+  },
+  "Cooldown Recovery Rate": {
+   "v": "Tốc độ hồi cooldown của Skill; 100% increased thì cooldown còn một nửa. Chỉ ảnh hưởng cooldown của Skill."
+  },
+  "Corpses": {
+   "v": "Xác quái chết, nhiều Skill dùng hoặc tiêu thụ được; xác quái Unique không phá hay tiêu thụ được."
+  },
+  "Corrupted Blood": {
+   "v": "Debuff làm mất thêm Life khi nhận damage, mặc định tích tối đa bằng nửa Maximum Life."
+  },
+  "Corrupted Items": {
+   "v": "Đồ Corrupted (vd. do Vaal Orb) đã bị đổi thuộc tính khó đoán; hầu hết cách craft không dùng được nữa. Dùng đồ Corrupted không bị phạt."
+  },
+  "Corrupting": {
+   "v": "Hit Corrupting gây Corrupted Blood bằng 100% damage đã gây."
+  },
+  "Corruption": {
+   "v": "Khu vực có Corruption, có thể thêm một mod cho khu; giết quái làm Corruption tụ lại thành quái mạnh."
+  },
+  "Critical Damage Bonus": {
+   "v": "Nhân damage của Critical Hit, mặc định +100% (gấp đôi)."
+  },
+  "Critical Hits": {
+   "v": "Mặc định gây thêm 100% damage. Attack thường lấy Crit chance gốc của vũ khí, Spell dùng số ghi trên skill."
+  },
+  "Critical Weakness": {
+   "v": "Hit vào mục tiêu bị dính được +1% Total Critical Hit Chance mỗi stack, tối đa 10 stack, mỗi stack mặc định 8 giây."
+  },
+  "Crossbows": {
+   "v": "Vũ khí tầm xa hai tay, cần Strength và Dexterity; đòn bắn thường đổi được bằng Ammunition Skill."
+  },
+  "Crushed": {
+   "v": "Giảm 15% Physical Damage Reduction, có thể xuống âm (nhận nhiều damage hơn). Mặc định 4 giây."
+  },
+  "Culling Strike": {
+   "v": "Giết luôn quái khi Life còn dưới ngưỡng: Normal 35%, Magic 20%, Rare 10%, Unique 5%. Ngưỡng được xét trước khi tính damage của Hit."
+  },
+  "Curses": {
+   "v": "Debuff mạnh, mặc định mỗi mục tiêu chỉ chịu một Curse. Hiệu lực giảm trên quái Magic (15% less), Rare (30% less), Unique (50% less)."
+  },
+  "Damage Conversion": {
+   "v": "Đổi damage từ loại này sang loại khác; sau đó chỉ ăn mod của loại mới, không còn ăn mod loại cũ."
+  },
+  "Damage Gained as extra X": {
+   "v": "Damage gained chỉ ăn mod của loại mới, không ăn mod của loại nguồn (trừ khi cùng loại)."
+  },
+  "Damaging Ailments": {
+   "v": "Các Ailment gây damage là Bleeding, Ignite và Poison."
+  },
+  "Daze": {
+   "v": "Kéo dài 8 giây, địch bị Daze nhận thêm 50% Stun Buildup."
+  },
+  "Debuffs": {
+   "v": "Hiệu ứng có hại theo thời gian hoặc điều kiện. Trừ khi ghi khác, Debuff cùng loại không cộng dồn, chỉ bản mạnh nhất có tác dụng."
+  },
+  "Deflect": {
+   "v": "Deflection Rating cho cơ hội Deflect Hit, ngăn 40% damage của Hit đó. Tỉ lệ còn phụ thuộc Accuracy của kẻ đánh."
+  },
+  "Delirium": {
+   "v": "Đi xuyên Delirium Mirror trong map để thả vòng sương Delirium; phải ở trong vùng sương khi nó lan, nếu không Delirium sẽ tan."
+  },
+  "Desecrated Ground": {
+   "v": "Đứng trên đó thì chịu Chaos damage theo thời gian."
+  },
+  "Desecrated Modifiers": {
+   "v": "Desecrate thêm một mod Unrevealed (đủ mod thì gỡ ngẫu nhiên một mod trước), lật tại Well of Souls. Không Fracture được mod này."
+  },
+  "Dexterity": {
+   "v": "Chỉ số cần cho đa số đồ cho Evasion và nhiều vũ khí, skill tầm xa. Mỗi 1 Dexterity cho +6 Accuracy Rating, không tự tăng damage."
+  },
+  "Dual Wielding": {
+   "v": "Cầm hai Martial Weapon. Bản thân không cho bonus, nhưng nhiều Attack đổi cách đánh; không ghi gì thì luân phiên hai tay."
+  },
+  "Electrocution": {
+   "v": "Ailment ngắt hành động và không cho mục tiêu làm gì, mặc định 5 giây. Chỉ Lightning damage từ skill hoặc hiệu ứng nhất định mới tích được."
+  },
+  "Elemental Ailments": {
+   "v": "Ignite, Chill, Freeze, Shock và Electrocute."
+  },
+  "Elemental Ailment Threshold": {
+   "v": "Càng cao càng khó dính Ailment nguyên tố khi bị Hit, và tích Freeze, Electrocute càng ít."
+  },
+  "Elemental Weakness": {
+   "v": "Curse giảm Elemental Resistance, mặc định 30% trong 20 giây."
+  },
+  "Empowered": {
+   "v": "Quái có 25% increased damage và 50% increased Life."
+  },
+  "Endurance": {
+   "v": "Có 50% more Life."
+  },
+  "Energy": {
+   "v": "Nhiều Meta Skill tạo và dùng Energy, mỗi skill đếm riêng; thường dùng để Trigger hiệu ứng hoặc skill khác."
+  },
+  "Energy Shield": {
+   "v": "Lá chắn nhận damage thay Life, tự hồi nhanh nếu một lúc không bị mất. Chaos trừ gấp đôi; Bleeding và Poison đi xuyên thẳng vào Life."
+  },
+  "Energy Shield Leech": {
+   "v": "Hút Energy Shield theo % damage của Hit trong 1 giây. Hit trên 40.000 damage chỉ tính là 40.000."
+  },
+  "Energy Shield Recharge": {
+   "v": "Energy Shield đã mất bắt đầu hồi 12,5% mỗi giây sau 4 giây; mất thêm thì đếm lại."
+  },
+  "Enfeeble": {
+   "v": "Curse giảm damage địch gây ra, mặc định 10% với Unique và 20% với mục tiêu khác."
+  },
+  "Essence": {
+   "v": "Quái Essence bị nhốt trong tinh thể; phá ra và giết để nhận Essence dùng cho craft đồ."
+  },
+  "Evasion": {
+   "v": "Evasion Rating cho cơ hội né Hit hoàn toàn; tỉ lệ còn phụ thuộc Accuracy của kẻ đánh."
+  },
+  "Exceptional Item": {
+   "v": "Đồ có quality vượt mức tối đa hoặc có thêm một Augment Socket."
+  },
+  "Expedition": {
+   "v": "Khu chôn cất Kalguuran cổ: đặt chuỗi thuốc nổ để đào kho báu, coi chừng nguy hiểm; Verisium Remnant gán mod cho quái và rương."
+  },
+  "Exposure": {
+   "v": "Debuff giảm Elemental Resistance của địch, mặc định -30% trong 4 giây."
+  },
+  "Fire Damage": {
+   "v": "Một trong 5 loại damage, bị giảm bởi Fire Resistance. Fire Hit gây Flammability theo lượng damage, tạo cơ hội Ignite."
+  },
+  "Flammability": {
+   "v": "Debuff tạo cơ hội để Hit gây Ignite. Fire damage càng lớn thì Flammability càng mạnh."
+  },
+  "Flasks": {
+   "v": "Hồi Life hoặc Mana, không mất đi nhưng tốn charge; giết quái để hồi charge."
+  },
+  "Foci": {
+   "v": "Đồ đeo tay phụ cần Intelligence, có thể cho nhiều Energy Shield và bonus cho Spell."
+  },
+  "Fork": {
+   "v": "Projectile Fork tách làm hai ở lần đầu chạm địch, sau đó không Split hay Pierce tiếp."
+  },
+  "Fractured Modifiers": {
+   "v": "Mod bị khóa vĩnh viễn trên đồ, không gỡ hay đổi được. Mod Desecrated không Fracture được."
+  },
+  "Freeze": {
+   "v": "Ailment khiến mục tiêu không di chuyển hay hành động được, mặc định 4 giây trên quái, 2 giây trên người chơi. Cold damage tích Freeze."
+  },
+  "Frozen": {
+   "v": "Không di chuyển hay hành động được. Xảy ra khi Freeze buildup đạt 100%."
+  },
+  "Glory": {
+   "v": "Tài nguyên để dùng một số skill mạnh; mỗi skill tích Glory riêng theo Power của quái."
+  },
+  "Guard": {
+   "v": "Buff đỡ damage từ Hit trước Life và Energy Shield tới khi hết giờ hoặc cạn. Chỉ có một Guard cùng lúc."
+  },
+  "Hasted": {
+   "v": "Quái có 30% increased tốc độ đánh, cast và di chuyển."
+  },
+  "Hazards": {
+   "v": "Vật đặt trong map (thường do skill) gây damage hoặc cản địch lại gần, kích hoạt xong thì biến mất."
+  },
+  "Heavy Stun": {
+   "v": "Xảy ra khi thanh Stun đầy: ngắt hành động và khiến mục tiêu đứng im vài giây. Người chơi và Minion thường không bị, có ngoại lệ."
+  },
+  "Herald Skills": {
+   "v": "Loại Persistent Buff cho hiệu ứng mạnh khi giết địch."
+  },
+  "Hexproof": {
+   "v": "Không bị ảnh hưởng bởi Curse."
+  },
+  "Honour": {
+   "v": "Tài nguyên riêng trong Trial of the Sekhemas: một phần damage nhận vào trừ Honour; hết Honour là thua Trial."
+  },
+  "Honour Resistance": {
+   "v": "Giảm lượng Honour bị mất. Trần mặc định 75%, không bao giờ quá 90%."
+  },
+  "Ignite": {
+   "v": "Ailment gây Fire damage theo thời gian, mặc định 5 giây. Cơ hội gây Ignite tính theo tổng Flammability trên mục tiêu."
+  },
+  "Immobilised": {
+   "v": "Mục tiêu không di chuyển được, vd. đang Frozen, Pinned, Heavy Stun hoặc Electrocute."
+  },
+  "Impale": {
+   "v": "Debuff lưu 30% Physical damage (trước giảm trừ) của Hit; Attack Hit sau đó rút Impale ra và cộng damage đã lưu."
+  },
+  "Incision": {
+   "v": "Mỗi stack cho thêm 10% cơ hội bị Bleeding khi trúng Hit; bị Bleeding thì mất hết stack."
+  },
+  "Intelligence": {
+   "v": "Chỉ số cần cho đa số đồ cho Energy Shield và nhiều vũ khí, skill phép. Mỗi 1 Intelligence cho +2 Maximum Mana."
+  },
+  "Intimidate": {
+   "v": "Debuff: nhận thêm 10% damage và gây ít hơn 10% damage, mặc định 4 giây."
+  },
+  "Invocation": {
+   "v": "Persistent Skill tích Energy theo điều kiện, đủ thì Invoke để Trigger các skill cắm trong nó."
+  },
+  "Item Rarity": {
+   "v": "Đồ có Normal (xám), Magic (xanh), Rare (vàng), Unique (nâu). Magic tối đa 1 prefix + 1 suffix, Rare tối đa 6 mod."
+  },
+  "Jewels": {
+   "v": "Đồ cắm vào Jewel Socket trên cây passive để nhận bonus; một số loại còn đổi passive trong bán kính."
+  },
+  "Knockback": {
+   "v": "Đẩy địch ra xa khi trúng Hit."
+  },
+  "Leech": {
+   "v": "Hồi Life, Mana, Energy Shield hoặc Rage trong 1 giây, dựa theo damage của Hit. Mỗi tài nguyên chỉ một lượt Leech hồi cùng lúc."
+  },
+  "Life Leech": {
+   "v": "Hồi Life theo % damage của Hit trong 1 giây. Hit trên 40.000 damage chỉ tính là 40.000."
+  },
+  "Life Loss": {
+   "v": "Mất Life trực tiếp không phải là damage: không giảm trừ được, Energy Shield không đỡ, và vẫn có thể giết bạn."
+  },
+  "Life Recharge": {
+   "v": "Life đã mất hồi 12,5% mỗi giây sau 4 giây; mất thêm thì đếm lại. Mod cho Energy Shield Recharge cũng áp dụng."
+  },
+  "Light Stun": {
+   "v": "Hit nào cũng có thể gây Light Stun, ngắt hành động trong tích tắc; cơ hội tính theo damage so với Maximum Life."
+  },
+  "Lightning Damage": {
+   "v": "Một trong 5 loại damage, bị giảm bởi Lightning Resistance. Lightning Hit có cơ hội Shock theo lượng damage."
+  },
+  "Low Life": {
+   "v": "Life còn từ 35% Maximum Life trở xuống."
+  },
+  "Low Mana": {
+   "v": "Mana còn từ 35% Maximum Mana trở xuống."
+  },
+  "Lucky": {
+   "v": "Roll hai lần và lấy kết quả tốt hơn."
+  },
+  "Maim": {
+   "v": "Địch di chuyển chậm hơn 30% và giảm 15% Evasion, mặc định 4 giây."
+  },
+  "Mana Leech": {
+   "v": "Hồi Mana theo % damage của Hit trong 1 giây. Hit trên 40.000 damage chỉ tính là 40.000."
+  },
+  "Mark": {
+   "v": "Nhóm Debuff mạnh đặt lên một địch. Có thể Mark nhiều địch nhưng mỗi địch chỉ chịu một Mark."
+  },
+  "Martial Weapons": {
+   "v": "Vũ khí dùng để Attack: Axe, Bow, Claw, Crossbow, Dagger, Flail, Mace, Quarterstaff, Spear, Sword, Talisman, Trap."
+  },
+  "Maximum Resistances": {
+   "v": "Trần kháng nguyên tố và Chaos mặc định 75%, không nâng quá 90% được."
+  },
+  "Maximum Quality": {
+   "v": "Quality tối đa mặc định là 20%."
+  },
+  "Melee": {
+   "v": "Attack đánh trực tiếp bằng Strike hoặc Slam. Projectile do chúng tạo ra không tính là Melee damage."
+  },
+  "Meta Gems": {
+   "v": "Skill Gem chứa được Skill Gem khác để dùng hoặc Trigger chúng; cắm được cả Support Gem."
+  },
+  "Mind over Matter": {
+   "v": "Mọi damage trừ vào Mana trước Life; đổi lại Mana Recovery Rate 50% less."
+  },
+  "Minimum Modifier Level": {
+   "v": "Mod ngẫu nhiên thêm vào có level ít nhất bằng mức này (trừ khi làm cả một loại mod không roll được). Không dùng được trên đồ có item level thấp hơn."
+  },
+  "Minions": {
+   "v": "Đồng minh triệu hồi đi theo chiến đấu. Persistent Minion giữ (reserve) một phần Spirit."
+  },
+  "Monster Power": {
+   "v": "Con số ước lượng độ mạnh của quái: trung bình 1, mạnh 2 đến 3, yếu khoảng 0,5."
+  },
+  "Monster Rarity": {
+   "v": "Tăng cơ hội quái là Rare hoặc Magic, và cơ hội Rare có thêm Monster Modifier."
+  },
+  "Omens": {
+   "v": "Currency cho hiệu ứng craft đặc biệt, giúp craft có chủ đích hơn."
+  },
+  "Onslaught": {
+   "v": "20% increased Skill Speed và 10% increased tốc độ di chuyển, mặc định 4 giây."
+  },
+  "Overcapped Resistance": {
+   "v": "Phần Uncapped Resistance vượt trần kháng của loại đó."
+  },
+  "Overkill": {
+   "v": "Damage của Hit vượt quá Life còn lại của địch bị giết."
+  },
+  "Overwhelm": {
+   "v": "Bỏ qua một phần Physical Damage Reduction của mục tiêu, không quá mức họ đang có."
+  },
+  "Parry": {
+   "v": "Skill từ Buckler, Targe và Sword cầm hai tay: Block rồi phản đòn, khiến địch mất thăng bằng và dính Parried."
+  },
+  "Resistance Penetration": {
+   "v": "Coi kháng mục tiêu thấp hơn khi tính damage từ Hit của bạn; mặc định không xuống dưới 0%."
+  },
+  "Persistent Skills": {
+   "v": "Skill bật/tắt trong Skills Panel thay vì bấm dùng, thường cần reserve Spirit."
+  },
+  "Physical Damage": {
+   "v": "Loại damage phổ biến nhất và là loại duy nhất bị giảm bởi Armour thay vì Resistance."
+  },
+  "Pierce": {
+   "v": "Projectile Pierce xuyên qua mục tiêu mà vẫn gây damage."
+  },
+  "Pinned": {
+   "v": "Damage tích Pin vượt ngưỡng thì địch bị ghim: không di chuyển, không Evade, và bị Light Stun lúc dính. Mặc định 3 giây."
+  },
+  "Poison": {
+   "v": "Ailment gây Chaos damage theo thời gian, mặc định 4 giây, đi xuyên Energy Shield. Không có nguồn cho cơ hội Poison thì không gây được."
+  },
+  "Presence": {
+   "v": "Vùng quanh nhân vật nơi nhiều hiệu ứng (như Aura) áp dụng, mặc định bán kính 4 mét; chỉ mod Presence Area mới đổi được."
+  },
+  "Projectile": {
+   "v": "Attack hoặc Spell bay, thường trúng mục tiêu khi chạm. Một loạt bắn cùng lúc thường chỉ một viên trúng mỗi mục tiêu."
+  },
+  "Quality": {
+   "v": "Cho bonus nhỏ tùy loại đồ, mặc định tối đa 20%. Martial Weapon được more Physical damage, giáp được more Armour, Evasion, Energy Shield, Runic Ward."
+  },
+  "Rage": {
+   "v": "Mỗi 1 Rage cho 1% more Attack damage, mặc định tối đa 30; giảm dần khi một lúc không nhận thêm Rage hay chịu damage."
+  },
+  "Rarity": {
+   "v": "Độ hiếm của đồ hoặc quái: Normal (xám), Magic (xanh), Rare (vàng), Unique (nâu). Quái hiếm hơn thường khó hơn."
+  },
+  "Recoup": {
+   "v": "Sau khi nhận damage từ Hit, hồi lại một % damage đó trong 8 giây."
+  },
+  "Reservation": {
+   "v": "Giữ một phần tài nguyên (thường là Spirit, có thể Life hoặc Mana) khi đang bật; không đổi giá trị tối đa."
+  },
+  "Resistances": {
+   "v": "Giảm damage nhận của loại tương ứng (Fire, Cold, Lightning, Chaos) tới mức trần. Fire, Cold, Lightning là kháng nguyên tố."
+  },
+  "Uncapped Resistance": {
+   "v": "Giá trị kháng khi bỏ qua trần; hiện trong ngoặc ở đầu Character Panel."
+  },
+  "Ritual": {
+   "v": "Bàn tế hút quái bị giết trong vòng; giết đủ thì kích hoạt Ritual, quái sống lại và bạn phải giết lần nữa."
+  },
+  "Runic Ward": {
+   "v": "Lớp bảo vệ cuối: đòn đáng lẽ đưa Life về 0 sẽ để lại 1 Life và Runic Ward chịu phần còn lại. Không đủ Ward vẫn chết."
+  },
+  "Sacrifice": {
+   "v": "Mất Life, Mana hoặc Energy Shield mà không tính là nhận damage. Sacrifice Life không đưa bạn xuống dưới 1."
+  },
+  "Shapeshifting": {
+   "v": "Biến sang dạng không phải người, skill vẫn dùng chỉ số nhân vật. Dùng skill không hợp dạng sẽ tự trở lại người."
+  },
+  "Shatter": {
+   "v": "Địch đang Frozen bị giết sẽ vỡ tan, không để lại xác."
+  },
+  "Shock": {
+   "v": "Ailment khiến mục tiêu nhận thêm 20% damage, 4 giây trên người chơi, 8 giây trên quái. Lightning damage càng cao càng dễ Shock."
+  },
+  "Shocked Ground": {
+   "v": "Mặt đất làm Shock ai đứng trên đó, mặc định 6 giây."
+  },
+  "Shrine": {
+   "v": "Di vật Precursor cường hoá quái; giết hết quái đang thờ rồi bấm vào để tạm nhận sức mạnh đó."
+  },
+  "Skill Speed": {
+   "v": "Ảnh hưởng tốc độ dùng mọi skill, cộng dồn (additive) với Attack Speed, Cast Speed, Warcry Speed."
+  },
+  "Slams": {
+   "v": "Attack cận chiến đập xuống gây damage diện rộng, vẫn là Melee damage."
+  },
+  "Slow": {
+   "v": "Hiệu ứng làm hành động lâu hơn, có thể chỉ một chỉ số hoặc tất cả; các Slow nhân dồn với nhau."
+  },
+  "Small Passives": {
+   "v": "Passive không phải Notable, Keystone, Ascendancy hay passive chọn Attribute."
+  },
+  "Spells": {
+   "v": "Skill phép có damage, tốc độ cast, Crit riêng, không lấy damage, tốc độ hay Crit của vũ khí."
+  },
+  "Spirit": {
+   "v": "Nguồn để bật và duy trì skill hiệu ứng lâu dài, quản lý trong Skills Panel. Hai Weapon Set có thể có Spirit khác nhau."
+  },
+  "Splash Damage": {
+   "v": "Strike có thể gây Splash: thêm Hit lên địch quanh mục tiêu, bán kính gốc 1,5 mét."
+  },
+  "Sprint": {
+   "v": "Chạy nước rút, mặc định 50% increased tốc độ di chuyển; trúng Hit khi đang chạy sẽ bị Heavy Stun."
+  },
+  "Strength": {
+   "v": "Chỉ số cần cho đa số đồ cho Armour và nhiều vũ khí, skill cận chiến. Mỗi 1 Strength cho +2 Maximum Life."
+  },
+  "Strike": {
+   "v": "Attack cận chiến đánh trực tiếp bằng vũ khí hoặc thân thể; Slam không tính là Strike."
+  },
+  "Strongbox": {
+   "v": "Rương khoá: mở ra sẽ thả bầy quái, hạ hết mới lấy được đồ. Có thể thêm mod để tăng độ khó và phần thưởng."
+  },
+  "Stun": {
+   "v": "Hit có thể Stun tùy damage, ngắt hành động một lúc. Có Light Stun (tích tắc) và Heavy Stun (vài giây)."
+  },
+  "Enemy Stun Threshold": {
+   "v": "Địch có Stun Threshold càng thấp thì càng dễ bị Stun hoặc Heavy Stun."
+  },
+  "Player Stun Threshold": {
+   "v": "Stun Threshold gốc bằng Maximum Life. Hit đạt ngưỡng chắc chắn Stun; thấp hơn thì tỉ lệ giảm dần, dưới 10% coi như 0."
+  },
+  "Support Gems": {
+   "v": "Cắm vào socket của Skill Gem để thay đổi skill đó; chỉ tác động lên Skill Gem đang cắm."
+  },
+  "Surrounded": {
+   "v": "Có ít nhất 5 địch trong vòng 3 mét."
+  },
+  "Tablets": {
+   "v": "Đồ đặt vào Map Device để thêm cơ chế Endgame cho map trên Atlas."
+  },
+  "Taunt": {
+   "v": "Địch bị Taunt chỉ nhắm được vào bạn và gây ít hơn 10% damage lên người khác, mặc định 3 giây."
+  },
+  "Thorns": {
+   "v": "Damage phản lại, không phải Attack hay Spell damage. Có Thorns thì tự trả đòn vào địch đánh Melee trúng bạn."
+  },
+  "Totems": {
+   "v": "Vật triệu hồi dùng skill thay bạn, hưởng chỉ số của bạn nhưng có máu riêng và có thể bị phá. Không phải Minion."
+  },
+  "Traps": {
+   "v": "Vũ khí tầm xa hai tay cần Dexterity và Intelligence; không đánh trực tiếp mà ném ra, lên đạn rồi địch tới gần sẽ kích nổ."
+  },
+  "Trial of the Sekhema Keys": {
+   "v": "Chìa Bronze, Silver, Gold đôi khi nhận khi xong phòng hoặc giết quái trong Trial; sau mỗi tầng dùng mở rương tương ứng."
+  },
+  "Triggered Skills": {
+   "v": "Skill được kích hoạt tự động, không tốn thời gian đánh hay cast, và không tính là bạn đã dùng skill."
+  },
+  "Unique Map": {
+   "v": "Map có bố cục Unique, có thể có phần thưởng riêng; không thêm được nội dung phụ, Essence, Shrine hay Strongbox."
+  },
+  "Unlucky": {
+   "v": "Roll hai lần và lấy kết quả xấu hơn."
+  },
+  "Vaal Pact": {
+   "v": "Hút 50% more Life nhưng chậm hơn 67%; không hồi Life bằng cách nào khác ngoài Leech."
+  },
+  "Vulnerability": {
+   "v": "Curse giảm Armour của mục tiêu."
+  },
+  "Warcries": {
+   "v": "Skill đếm Power của địch trong vùng và cường hoá (Empower) các Melee Attack tiếp theo."
+  },
+  "Waystones": {
+   "v": "Vật phẩm để vào map trên Atlas. Tier cao mở khu level cao hơn, quái khó hơn, đồ level cao hơn; có thể thêm mod."
+  },
+  "Weapon Sets": {
+   "v": "Hai bộ vũ khí dùng độc lập; skill tự đổi sang bộ kia nếu cần."
+  },
+  "Weapon Set Passive Skill Points": {
+   "v": "Điểm passive phân bổ khác nhau cho từng Weapon Set."
+  },
+  "Withered": {
+   "v": "Nhận thêm 5% damage theo thời gian mỗi stack, tối đa 10 stack."
+  },
+  "Item Armour": {
+   "v": "Chỉ số nhắc tới Armour của món đồ lấy đúng số ghi trên đồ (gồm quality và mod local), không tính nguồn khác."
+  },
+  "Item Energy Shield": {
+   "v": "Chỉ số nhắc tới Energy Shield của món đồ lấy đúng số ghi trên đồ (gồm quality và mod local), không tính nguồn khác."
+  },
+  "Item Evasion": {
+   "v": "Chỉ số nhắc tới Evasion của món đồ lấy đúng số ghi trên đồ (gồm quality và mod local), không tính nguồn khác."
+  },
+  "Damage Types": {
+   "v": "Physical, Fire, Cold, Lightning và Chaos."
+  },
+  "Decay": {
+   "v": "Debuff từ một số skill Chaos, tự nó không gây gì; vài skill damage theo thời gian tiêu Decay để gây damage cao hơn."
+  },
+  "Debilitate": {
+   "v": "Giảm 20% tốc độ di chuyển và 10% damage gây ra, mặc định 1 giây."
+  },
+  "Elemental Infusions": {
+   "v": "Nhặt Infusion Remnant để có Infusion 20 giây hoặc tới khi bị skill tiêu; mặc định tối đa 3 mỗi loại."
+  },
+  "Elemental Equilibrium": {
+   "v": "Infusion Remnant đổi vòng: Lightning thay Fire, Cold thay Lightning, Fire thay Cold."
+  },
+  "Eldritch Battery": {
+   "v": "Đổi 100% Maximum Energy Shield thành Maximum Mana; Mana cost gấp đôi."
+  },
+  "Iron Reflexes": {
+   "v": "Đổi toàn bộ Evasion Rating thành Armour."
+  },
+  "Resolute Technique": {
+   "v": "Accuracy Rating gấp đôi; không bao giờ Crit."
+  },
+  "Giant's Blood": {
+   "v": "Cầm Axe, Mace, Sword hai tay bằng một tay; yêu cầu Attribute của vũ khí gấp ba; Life cho từ Strength giảm nửa."
+  },
+  "Temporal Chains": {
+   "v": "Curse làm chậm và khiến các hiệu ứng khác trên mục tiêu lâu hết hơn; mặc định chậm 26%."
+  },
+  "Despair": {
+   "v": "Curse giảm Chaos Resistance, mặc định 30%."
+  },
+  "Tailwind": {
+   "v": "Buff cộng dồn tăng tốc chạy, Skill Speed, Evasion và giảm damage từ Hit bị Deflect; tối đa 10 stack, trúng Hit thì mất hết."
+  },
+  "Soul Core": {
+   "v": "Di vật của đế chế Vaal cổ, là một loại Augment."
+  },
+  "Rune": {
+   "v": "Augment có nguồn gốc Kalguuran."
+  },
+  "Idol": {
+   "v": "Loại Augment do người Azmeri tạo ra."
+  },
+  "Liquid Emotions": {
+   "v": "Currency chỉ rơi từ Delirium, dùng để instil một Notable Passive vào amulet."
+  },
+  "Catalysts": {
+   "v": "Currency chỉ rơi từ Breach, thêm quality ảnh hưởng một số mod; có loại cho trang sức và loại cho Jewel."
+  },
+  "Pinnacle Boss": {
+   "v": "Boss endgame, vào bằng key riêng hoặc qua cơ chế tương ứng."
+  },
+  "Map Boss": {
+   "v": "Mỗi map Endgame có một Map Boss (Unique, cơ chế riêng, rơi thêm thưởng); hạ nó là hoàn thành map."
+  },
+  "Rogue Exile": {
+   "v": "Kẻ địch nguy hiểm dùng được skill, đồ, Unique như bạn; hạ được thì rơi cả bộ đồ."
+  },
+  "Azmeri Spirit": {
+   "v": "Linh hồn thú Azmeri dạng đốm sáng, chạy khi bạn lại gần; quái Normal/Magic chạm vào thành Spirit-Influenced, Rare/Unique bị Possessed."
+  },
+  "Precursor Towers": {
+   "v": "Tháp cổ rải trên Atlas; hoàn thành map tháp (kích hoạt Precursor Beacon) để mở vùng rộng xung quanh và nhận Tablet."
+  },
+  "Irradiated": {
+   "v": "Khu vực có +1 Monster Level."
+  },
+  "Wells": {
+   "v": "Giếng ở mỗi Town, dùng để hồi Flask, Life và Mana."
+  },
+  "Waypoints": {
+   "v": "Điểm lưu có ở đa số khu, dùng để di chuyển nhanh; tới nơi được hồi đầy Life, Mana, Flask, Charm."
+  },
+  "Primed for Stun": {
+   "v": "Quái bị Primed for Stun khi Heavy Stun buildup đạt: Normal 40%, Magic 50%, Rare 60%, Unique 70%."
+  },
+  "Stun Recovery": {
+   "v": "Tăng Stun Recovery thì thoát Stun nhanh hơn."
+  },
+  "Returning": {
+   "v": "Projectile quay về người bắn sau khi bay hết tầm hoặc trúng mục tiêu cuối."
+  },
+  "Unleash": {
+   "v": "Cho Spell tích Seal để lặp lại khi cast, tối đa 2 Seal mỗi Spell."
+  },
+  "Offering Skills": {
+   "v": "Skill nhắm vào một Skeleton Minion để tạo Offering Spike, cho Buff cho bạn hoặc Minion; Spike bị phá thì mất Buff."
+  },
+  "Arcane Surge": {
+   "v": "15% increased Cast Speed và 20% more Mana Regeneration Rate, mặc định 8 giây."
+  },
+  "Petrify": {
+   "v": "Debuff hoá đá, mục tiêu không di chuyển hay hành động được."
+  },
+  "Aggravated Bleeding": {
+   "v": "Bleeding bị Aggravate luôn coi mục tiêu đang di chuyển nên gây thêm 100% damage, giữ tới khi hết."
+  },
+  "Aggravated Ignite": {
+   "v": "Ignite bị Aggravate gây thêm 100% damage, giữ tới khi hết."
+  },
+  "Damage Taken From Minions First": {
+   "v": "50% damage quái này nhận được chuyển sang minion trong bầy của nó."
+  },
+  "Pain Attunement": {
+   "v": "20% more damage trong 8 giây khi bị địch Hit lúc Low Life; Hit vào bạn có 50% more Critical Damage Bonus."
+  },
+  "Avatar of Fire": {
+   "v": "75% damage đổi thành Fire; không gây damage khác Fire."
+  },
+  "Zealot's Oath": {
+   "v": "Hồi phục Life dư từ Regeneration chuyển sang Energy Shield; Energy Shield không Recharge."
+  },
+  "Blood Magic": {
+   "v": "Không có Mana; Mana cost của skill đổi thành Life cost."
+  },
+  "Ancestral Boost": {
+   "v": "Cường hoá skill: Strike được hai linh hồn tổ tiên đánh theo; skill khác được 30% more damage và 25% increased area."
+  }
+ }
+}

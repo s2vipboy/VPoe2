@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "poe2-build-advisor inventory",
+  "type": "object",
+  "required": ["currency", "items"],
+  "properties": {
+    "league": { "type": "string" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "currency": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "count", "source", "readAt"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "count": { "type": "integer", "minimum": 0 },
+          "source": { "enum": ["edited", "copied", "read"] },
+          "readAt": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text", "source", "readAt"],
+        "properties": {
+          "text": { "type": "string" },
+          "note": { "type": "string" },
+          "source": { "enum": ["edited", "copied", "read"] },
+          "readAt": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

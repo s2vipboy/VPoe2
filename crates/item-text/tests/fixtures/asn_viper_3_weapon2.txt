@@ -1,0 +1,24 @@
+Item Class: Daggers
+Rarity: Rare
+Honour Bite
+Cinquedea
+--------
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.75
+--------
+Requires: Level 61, 69 Dex, 49 Int
+--------
+Sockets: S
+--------
+Item Level: 66
+--------
+Adds 7 to 11 Fire Damage (rune)
+--------
+Extracts an additional Impale on Hit (implicit)
+--------
+Adds 12 to 25 Physical Damage
+71% increased Elemental Damage with Attacks
+Adds 35 to 58 Cold Damage (crafted)
++2 to Level of all Melee Skills
+Gain 30 Life per enemy killed
+Gain 5 Mana per enemy killed

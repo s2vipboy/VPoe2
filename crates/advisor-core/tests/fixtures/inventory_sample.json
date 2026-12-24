@@ -1,0 +1,14 @@
+{
+  "league": "Conquerors of Wraeclast",
+  "updatedAt": "2026-12-12T10:00:00Z",
+  "currency": [
+    { "name": "Exalted Orb", "count": 20, "source": "edited", "readAt": "2026-12-12T10:00:00Z" },
+    { "name": "Greater Orb of Transmutation", "count": 10, "source": "edited", "readAt": "2026-12-12T10:00:00Z" },
+    { "name": "Orb of Augmentation", "count": 3, "source": "edited", "readAt": "2026-12-12T10:00:00Z" },
+    { "name": "Essence of Abrasion", "count": 0, "source": "edited", "readAt": "2026-12-12T10:00:00Z" },
+    { "name": "Divine Orb", "count": 1, "source": "edited", "readAt": "2026-12-12T10:00:00Z" }
+  ],
+  "items": [
+    { "text": "Item Class: Two Hand Swords\nRarity: Normal\nDread Longsword\n--------\nItem Level: 75", "note": "base trắng để craft", "source": "copied", "readAt": "2026-12-12T10:00:00Z" }
+  ]
+}

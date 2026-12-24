@@ -1,0 +1,354 @@
+[
+ {
+  "id": "open-atlas",
+  "title": "Mở Atlas",
+  "when": "Xong Act 6 (The Beast)",
+  "steps": [
+   {
+    "text": "Ở Ziggurat Refuge: nói chuyện Doryani, dùng Book of Specialisation.",
+    "src": [
+     "og",
+     "g-atlas"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Chạy Waystone miễn phí \"Legacy of the Precursors\".",
+    "src": [
+     "og",
+     "g-atlas"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Clear Precursor Tower gần nhất, bật Precursor Beacon để lộ Fortress.",
+    "src": [
+     "og",
+     "g-atlas"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Elemental Resistance bị phạt -60% ở endgame: kiểm lại Resistance.",
+    "src": [
+     "og"
+    ],
+    "conf": "medium"
+   }
+  ]
+ },
+ {
+  "id": "fortress",
+  "title": "Precursor Fortress",
+  "when": "Sau khi Fortress hiện trên Atlas",
+  "steps": [
+   {
+    "text": "Ancient Gateway: gạt 4 cần, gọi Doryani, bật beacon.",
+    "note": "Cần một Tower map đã xong",
+    "src": [
+     "og"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Burning Monolith còn đóng: quay lại sau khi Doryani nói.",
+    "src": [
+     "og"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Western Gateway, rồi Western Enigma: Geonor rơi Ancient Crisis Fragment.",
+    "note": "Enigma Chamber cần Tier 11+",
+    "src": [
+     "og"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Eastern Gateway, rồi Eastern Enigma: Doryani rơi Weathered Crisis Fragment.",
+    "note": "Enigma Chamber cần Tier 11+",
+    "src": [
+     "og"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Đặt 2 fragment vào cửa Monolith, qua Sealed Passageway, đánh Arbiter of Ash.",
+    "src": [
+     "og"
+    ],
+    "conf": "medium"
+   }
+  ]
+ },
+ {
+  "id": "waystone-tiers",
+  "title": "Lên tier Waystone",
+  "when": "Song song với Fortress",
+  "steps": [
+   {
+    "text": "Waystone tier cao chủ yếu từ Powerful Map Boss.",
+    "src": [
+     "og",
+     "g-atlas",
+     "facts"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Doryani bán khoảng 1 tier dưới mức bạn clear cao nhất.",
+    "src": [
+     "og",
+     "g-atlas"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Gộp 3 Waystone cùng tier ở Forgemaster's Bench.",
+    "src": [
+     "og",
+     "g-atlas"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "T16 chỉ có khi Vaal Orb corrupt một T15.",
+    "src": [
+     "mx-atlas"
+    ],
+    "conf": "medium"
+   }
+  ]
+ },
+ {
+  "id": "core-points",
+  "title": "75 điểm Core Atlas",
+  "when": "Trong lúc làm Fortress",
+  "steps": [
+   {
+    "text": "Đầy cây Core cần 75 điểm.",
+    "src": [
+     "pn"
+    ],
+    "conf": "high"
+   },
+   {
+    "text": "Điểm chỉ từ map có icon trong Fortress và mục tiêu quest.",
+    "note": "Điểm dư nhiều, phần lớn map này là tùy chọn",
+    "src": [
+     "pn"
+    ],
+    "conf": "high"
+   },
+   {
+    "text": "Crystalline Core of Knowledge cho 5 điểm.",
+    "src": [
+     "og",
+     "g-atlas"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Node tăng độ khó là lựa chọn, không bắt buộc.",
+    "src": [
+     "pn"
+    ],
+    "conf": "high"
+   }
+  ]
+ },
+ {
+  "id": "league-trees",
+  "title": "Cây Atlas theo cơ chế",
+  "when": "Khi build đã farm ổn",
+  "steps": [
+   {
+    "text": "Gặp cơ chế trong map bất kỳ, theo quest tới hub của nó.",
+    "src": [
+     "og"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Abyss: Well of Souls. Breach: Monastery of the Keepers.",
+    "src": [
+     "og"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Delirium: Withered Willow. Ritual: Caer Tarth. Temple: Vaal Ruins.",
+    "src": [
+     "og"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Điểm Expedition đến từ boss Expedition.",
+    "src": [
+     "og"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Nhân vật mới nên làm Abyss, Expedition hoặc Ritual trước.",
+    "src": [
+     "og"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Breach và Delirium cần build mạnh hơn.",
+    "src": [
+     "og"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Boss pinnacle league cho 3 điểm cây tương ứng (Expedition không đổi).",
+    "src": [
+     "pn"
+    ],
+    "conf": "high"
+   }
+  ]
+ },
+ {
+  "id": "halls-origin",
+  "title": "Halls và Origin",
+  "when": "Waystone Tier 15+",
+  "steps": [
+   {
+    "text": "Patriarch Halls: Phyx rơi Origin Spark.",
+    "src": [
+     "og",
+     "gg"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Matriarch Halls: Phya rơi Origin Cradle.",
+    "src": [
+     "og",
+     "gg"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Chết trong Halls là mất map, không chạy lại được.",
+    "src": [
+     "pn"
+    ],
+    "conf": "high"
+   },
+   {
+    "text": "Tablet tăng số Waystone không tăng tỉ lệ rơi Spark/Cradle.",
+    "note": "Chỉ Waystone chance trên chính Waystone mới tăng",
+    "src": [
+     "pn"
+    ],
+    "conf": "high"
+   }
+  ]
+ },
+ {
+  "id": "arbiter-divinity",
+  "title": "Arbiter of Divinity",
+  "when": "Có Origin Spark và Origin Cradle",
+  "steps": [
+   {
+    "text": "Ở Origin Tower: bỏ cả hai vào Precursor Reactor thành Origin Core.",
+    "src": [
+     "og",
+     "mx-pinn",
+     "rd"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Mang Origin Core lên, đánh Arbiter of Divinity.",
+    "src": [
+     "og"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Hạ Arbiter of Ash trước.",
+    "src": [
+     "mr-div",
+     "rd"
+    ],
+    "conf": "low"
+   }
+  ]
+ },
+ {
+  "id": "conquerors",
+  "title": "Conquerors of Wraeclast",
+  "when": "Từ Act 1; chính sau campaign",
+  "steps": [
+   {
+    "text": "Nhận Varric ở Act 1, gom supply cache trong campaign để tuyển quân.",
+    "src": [
+     "pn",
+     "oc"
+    ],
+    "conf": "high"
+   },
+   {
+    "text": "Sau campaign: dựng stronghold, chọn Ezomyte, Maraketh hoặc Karui.",
+    "src": [
+     "pn",
+     "oc"
+    ],
+    "conf": "high"
+   },
+   {
+    "text": "Vây Rathmire, Lazarin, Morukoa theo thứ tự tùy ý.",
+    "src": [
+     "oc",
+     "facts"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Đánh Sevira (area 80) khi đủ 3 Signet.",
+    "src": [
+     "oc",
+     "gg-sevira"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Commander dùng quân và Waystone để clear map hộ bạn.",
+    "note": "Quân chết là mất; số commander: nguồn chưa thống nhất",
+    "src": [
+     "pn"
+    ],
+    "conf": "high"
+   },
+   {
+    "text": "Xong truyện endgame: cùng phe vây hơn 100 castle.",
+    "src": [
+     "pn"
+    ],
+    "conf": "high"
+   },
+   {
+    "text": "1.0.0c: giá quân endgame giảm một nửa.",
+    "src": [
+     "oc"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "1.0.1: Commander chạy map tốn ít power hơn; Warlord chỉ Beckon được ở map T15 trở lên.",
+    "src": [
+     "pn101"
+    ],
+    "conf": "high"
+   }
+  ]
+ }
+]

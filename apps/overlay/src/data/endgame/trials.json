@@ -1,0 +1,781 @@
+{
+ "sekhemas": {
+  "entry": [
+   {
+    "text": "Lần đầu: Balbala's Barya (quest Act 2). Sau đó: Djinn Barya rơi ra.",
+    "src": [
+     "mx-asc"
+    ],
+    "conf": "medium"
+   }
+  ],
+  "floors": [
+   {
+    "text": "Barya 24-44: 1 tầng. 45-59: 2 tầng.",
+    "src": [
+     "mx-sek",
+     "ns-sek"
+    ],
+    "conf": "high"
+   },
+   {
+    "text": "Barya 60-74: 3 tầng. 75+: 4 tầng.",
+    "src": [
+     "mx-sek",
+     "ns-sek"
+    ],
+    "conf": "high"
+   },
+   {
+    "text": "Mỗi tầng sau +1 area level, tối đa 80.",
+    "src": [
+     "ns-sek"
+    ],
+    "conf": "medium"
+   }
+  ],
+  "points": [
+   {
+    "text": "Điểm 1-2: tầng 1. Điểm 3-4: tầng 2.",
+    "src": [
+     "mx-asc",
+     "ns-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Điểm 5-6: Barya 60+, chạy 3 tầng.",
+    "src": [
+     "mx-asc",
+     "ns-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Điểm 7-8: Barya 75+, 4 tầng và hạ Zarokh.",
+    "src": [
+     "mx-asc",
+     "ns-sek"
+    ],
+    "conf": "medium"
+   }
+  ],
+  "honour": [
+   {
+    "text": "Honour tính theo Life + ES + Runic Ward.",
+    "src": [
+     "ns-sek",
+     "facts"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Hết Honour hoặc chết là thua; không mất XP.",
+    "src": [
+     "ns-sek",
+     "mx-asc"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Flask, regen, leech không hồi Honour.",
+    "src": [
+     "ns-sek",
+     "mx-asc"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Armour giảm mất Honour, Evasion có thể tránh hẳn.",
+    "src": [
+     "mx-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Đứng gần quái mất ít Honour hơn (tới 35%).",
+    "src": [
+     "ns-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Honour Resistance: cap 75%, tối đa 90%.",
+    "src": [
+     "ns-sek",
+     "facts"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "1.0: damage vào Ward cũng trừ Honour.",
+    "src": [
+     "pn"
+    ],
+    "conf": "high"
+   }
+  ],
+  "rooms": [
+   {
+    "name": "Chalice",
+    "verdict": "safe",
+    "why": "Giết Rare; click Chalice để định vị.",
+    "src": [
+     "ns-sek",
+     "mx-sek",
+     "db-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Escape",
+    "verdict": "safe",
+    "why": "Lấy Death Crystal rồi thoát.",
+    "src": [
+     "ns-sek",
+     "mx-sek",
+     "db-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Ritual",
+    "verdict": "safe",
+    "why": "Đóng các portal.",
+    "src": [
+     "ns-sek",
+     "mx-sek",
+     "db-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Hourglass",
+    "verdict": "ok",
+    "why": "Chỉ khi damage tốt: giết Rare rút ngắn đồng hồ.",
+    "src": [
+     "ns-sek",
+     "mx-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Gauntlet",
+    "verdict": "avoid",
+    "why": "Chạy qua bẫy để tìm lối ra.",
+    "src": [
+     "ns-sek",
+     "mx-sek"
+    ],
+    "conf": "medium"
+   }
+  ],
+  "relics": [
+   {
+    "text": "Ưu tiên Honour Resistance tới 75% (khoảng tầng 3).",
+    "src": [
+     "ns-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Sau đó: movement speed, dodge distance, lộ thêm phòng, key, Sacred Water.",
+    "src": [
+     "ns-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Guide khác ưu tiên max Honour và boss damage sau Honour Res.",
+    "src": [
+     "lt"
+    ],
+    "conf": "low"
+   },
+   {
+    "text": "Relic chỉ Magic, tối đa 2 mod.",
+    "src": [
+     "ns-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Xác nhận relic là dùng mất Barya; relic khóa tới hết run.",
+    "src": [
+     "ns-sek"
+    ],
+    "conf": "medium"
+   }
+  ],
+  "tips": [
+   {
+    "text": "Rê chuột vào phòng để xem thưởng và Affliction.",
+    "src": [
+     "mx-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Key Bronze/Silver/Gold mở cache tương ứng cuối tầng: ưu tiên cao.",
+    "src": [
+     "mx-sek",
+     "ns-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Sacred Water dư đổi thành key ở Keth Forge.",
+    "src": [
+     "mx-sek",
+     "ns-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Tiêu ở Merchant (Balbala) trước khi đổi key.",
+    "src": [
+     "ns-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Merchant bán Honour, Boon, relic: 300/400/500 Sacred Water.",
+    "src": [
+     "ns-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Không pause được khi đánh Zarokh.",
+    "src": [
+     "ns-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Rattlecage rơi Uncut Spirit Gem lần hạ đầu tiên.",
+    "src": [
+     "pn"
+    ],
+    "conf": "high"
+   }
+  ],
+  "bosses": [
+   {
+    "name": "Rattlecage, the Earthbreaker",
+    "moves": [
+     {
+      "name": "Magma ball",
+      "tell": "Quả magma từ núi lửa",
+      "do": "Né bằng dodge roll.",
+      "patch": "1.0"
+     },
+     {
+      "name": "Nổ 3 nhịp",
+      "tell": "Vòng nổ lớn dần",
+      "do": "Chạy ra thật xa.",
+      "patch": "1.0"
+     }
+    ],
+    "src": [
+     "mx-sek",
+     "ns-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Terracotta Sentinels (Hadi và Rafiq)",
+    "moves": [
+     {
+      "name": "Hồi đầy máu",
+      "tell": "Một con chết trước",
+      "do": "Hạ hai con sát nhau.",
+      "patch": "1.0"
+     }
+    ],
+    "src": [
+     "mx-sek",
+     "ns-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Ashar, the Sand Mother",
+    "moves": [
+     {
+      "name": "Quật đuôi / đập",
+      "tell": "Vung đuôi",
+      "do": "Lăn né, vòng ra sau.",
+      "patch": "1.0"
+     },
+     {
+      "name": "Chui đất",
+      "tell": "Cát lún xuất hiện",
+      "do": "Rời vùng cát lún.",
+      "patch": "1.0"
+     },
+     {
+      "name": "Bẫy đĩa",
+      "tell": "Pressure plate trên sàn",
+      "do": "Đừng giẫm.",
+      "patch": "1.0"
+     }
+    ],
+    "src": [
+     "mx-sek"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Zarokh, the Temporal",
+    "moves": [
+     {
+      "name": "Temporal Orb",
+      "tell": "Âm báo, nháy đỏ",
+      "do": "Lăn né hoặc chắn bằng minion/totem/wall.",
+      "patch": "0.2"
+     },
+     {
+      "name": "Tendril",
+      "tell": "Tỏa từ giữa kèm time trap",
+      "do": "Đứng góc trên thật xa hoặc lăn xuyên.",
+      "patch": "0.2"
+     },
+     {
+      "name": "Hourglass",
+      "tell": "Intermission, đồng hồ chạy",
+      "do": "Nhặt đủ 6 cái trong một vòng đồng hồ; hụt thì mất Honour.",
+      "patch": "1.0"
+     },
+     {
+      "name": "Temporal Rewind",
+      "tell": "Các bóng ảnh cũ",
+      "do": "Rời khỏi vị trí bóng cũ nhất.",
+      "patch": "0.2"
+     }
+    ],
+    "src": [
+     "mx-zarokh",
+     "pv-zarokh",
+     "ns-sek"
+    ],
+    "conf": "low"
+   }
+  ]
+ },
+ "chaos": {
+  "entry": [
+   {
+    "text": "Lần đầu: Chimeral Inscribed Ultimatum từ Xyclucian (Act 3). Sau đó rơi ra.",
+    "src": [
+     "mx-asc",
+     "ns-chaos"
+    ],
+    "conf": "medium"
+   }
+  ],
+  "rounds": [
+   {
+    "text": "Key level 39-59: 4 round. 60-74: 7 round. 75+: 10 round.",
+    "src": [
+     "mx-chaos",
+     "ns-chaos"
+    ],
+    "conf": "high"
+   },
+   {
+    "text": "Round 4, 7, 10 là boss.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   }
+  ],
+  "points": [
+   {
+    "text": "4 round: điểm 3-4 (hoặc 1-2 nếu chưa làm Sekhemas).",
+    "src": [
+     "ns-chaos",
+     "pv-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "10 round: tới điểm 5-6; 7-8 cần thêm đủ 3 Fate và hạ Trialmaster.",
+    "src": [
+     "mx-asc",
+     "ns-chaos",
+     "ts-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Cả 5-6 và 7-8 cần key 75+ (Maxroll có một đoạn ghi 65+).",
+    "src": [
+     "mx-asc",
+     "ns-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Rê chuột vào key để xem có cho điểm không.",
+    "src": [
+     "ns-chaos"
+    ],
+    "conf": "medium"
+   }
+  ],
+  "objectives": [
+   {
+    "text": "Giết hết quái.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Sống sót hết giờ.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Hộ tống tượng.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Gom Soul Core.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Hiến máu ở blood altar.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   }
+  ],
+  "wagers": [
+   {
+    "name": "Wager of the Present",
+    "text": "Modifier đã chọn +1 tier, currency chờ nhận x2.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Wager of Rarity",
+    "text": "Hủy thưởng đang chờ, +100% rarity.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Wager of Rerolling",
+    "text": "Nâng 2 modifier, reroll thưởng.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Wager of Ruin",
+    "text": "Thêm shade, Ruin đặt ở 5. Rất rủi ro.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Wager of Mystery",
+    "text": "Ẩn lựa chọn, thưởng lucky.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Wager of Upgrades",
+    "text": "Mỗi lần chọn, một modifier cũ cũng +1 tier.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Wager of Danger",
+    "text": "Phòng boss modifier max tier, thêm thưởng.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Wager of the Future",
+    "text": "Modifier mời +1 tier, currency x2 stack.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "name": "Wager of Chaos",
+    "text": "Nâng 2 hoặc tất cả modifier, thêm thưởng.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   }
+  ],
+  "tips": [
+   {
+    "text": "Trước mỗi round chọn 1 trong 3 modifier; giữ cả run.",
+    "src": [
+     "mx-chaos",
+     "ns-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Chọn trùng thì modifier tăng tier.",
+    "src": [
+     "mx-chaos",
+     "ns-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Thua là mất loot đã tích; được rời sau bất kỳ round nào.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Sau round 10 có thể wager tiếp tới round 30.",
+    "src": [
+     "mx-chaos"
+    ],
+    "conf": "medium"
+   },
+   {
+    "text": "Physical damage và Chaos Inoculation có lợi; build elemental cần cap res.",
+    "src": [
+     "pv-chaos"
+    ],
+    "conf": "low"
+   }
+  ],
+  "bosses": [
+   {
+    "name": "Bahlak, the Sky Seer",
+    "moves": [
+     {
+      "name": "Bổ nhào",
+      "tell": "Nháy đỏ rồi bật lên",
+      "do": "Chạy tiếp hoặc lăn lúc nó đáp.",
+      "patch": "1.0"
+     },
+     {
+      "name": "Năm nhát liền",
+      "tell": "Bay vòng lên rồi lơ lửng",
+      "do": "Vòng ra sau, hoặc né đủ 5 nhát.",
+      "patch": "1.0"
+     },
+     {
+      "name": "Sparknado",
+      "tell": "Hóa bão sét",
+      "do": "Giữ khoảng cách.",
+      "patch": null
+     },
+     {
+      "name": "Lightning barrage",
+      "tell": "Cầu sét tách nhánh",
+      "do": "Bước ngang hoặc áp sát.",
+      "patch": null
+     },
+     {
+      "name": "Dơi",
+      "tell": "Các hàng dơi cuối trận",
+      "do": "Đứng giữa hai hàng.",
+      "patch": null
+     }
+    ],
+    "src": [
+     "ts-chaos",
+     "pv-chaos"
+    ],
+    "conf": "low"
+   },
+   {
+    "name": "Uxmal, the Beastlord",
+    "moves": [
+     {
+      "name": "Đập đất",
+      "tell": "Nháy đỏ",
+      "do": "Lăn ra.",
+      "patch": "1.0"
+     },
+     {
+      "name": "Hơi lạnh",
+      "tell": "Phun Cold, có thể Freeze",
+      "do": "Giữ khoảng cách.",
+      "patch": "1.0"
+     },
+     {
+      "name": "Cầu sét",
+      "tell": "Orb và bolt",
+      "do": "Di chuyển liên tục.",
+      "patch": null
+     },
+     {
+      "name": "Chaos Spray",
+      "tell": "Phun chaos",
+      "do": "Cần chaos res.",
+      "patch": "0.2"
+     }
+    ],
+    "src": [
+     "ts-chaos",
+     "pv-chaos"
+    ],
+    "conf": "low"
+   },
+   {
+    "name": "Chetza, the Feathered Plague",
+    "moves": [
+     {
+      "name": "Mưa máu",
+      "tell": "Vỗ cánh, đạn máu rơi xuống",
+      "do": "Chạy liên tục, đừng roll lúc này.",
+      "patch": "1.0"
+     },
+     {
+      "name": "Gai xoắn",
+      "tell": "Xoắn ốc gai gây Maim",
+      "do": "Bước giữa các vòng xoắn.",
+      "patch": null
+     },
+     {
+      "name": "Plagueling",
+      "tell": "Minion nhỏ",
+      "do": "Giết nó.",
+      "patch": null
+     }
+    ],
+    "src": [
+     "ts-chaos",
+     "pv-chaos"
+    ],
+    "conf": "low"
+   }
+  ],
+  "trialmaster": {
+   "name": "The Trialmaster",
+   "access": [
+    {
+     "text": "Boss round 10 rơi Fate; tên trên key báo loại Fate.",
+     "src": [
+      "ns-chaos"
+     ],
+     "conf": "medium"
+    },
+    {
+     "text": "Đặt đủ Cowardly, Deadly, Victorious Fate vào cửa cuối phòng thưởng.",
+     "src": [
+      "ns-chaos"
+     ],
+     "conf": "medium"
+    },
+    {
+     "text": "Round 20 và 30 cho hai boss còn lại.",
+     "src": [
+      "ns-chaos"
+     ],
+     "conf": "medium"
+    },
+    {
+     "text": "Level 80, không pause; modifier của run không áp dụng.",
+     "src": [
+      "ns-chaos",
+      "mx-chaos"
+     ],
+     "conf": "medium"
+    }
+   ],
+   "moves": [
+    {
+     "name": "Time stop",
+     "tell": "Ultimatum dừng thời gian",
+     "do": "Lăn tới chỗ an toàn khi thời gian chạy lại.",
+     "patch": "0.2"
+    },
+    {
+     "name": "Blood Eruption",
+     "tell": "Âm báo",
+     "do": "Rời vị trí.",
+     "patch": "0.2"
+    },
+    {
+     "name": "Trialmaster's Tether",
+     "tell": "Vòng tim",
+     "do": "Đừng bước vào vòng.",
+     "patch": "0.2"
+    },
+    {
+     "name": "Blood Wave Whirlwind",
+     "tell": "Sóng máu xoáy",
+     "do": "Chưa có nguồn mô tả cách né.",
+     "patch": "0.2"
+    }
+   ],
+   "src": [
+    "mx-trialmaster",
+    "ns-chaos"
+   ],
+   "conf": "low"
+  }
+ },
+ "order": [
+  {
+   "text": "Làm Sekhemas trước (mở từ Act 2).",
+   "src": [
+    "mx-asc"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Điểm 3-4: làm quest Chaos ở Act 3, khỏi farm Barya 2 tầng.",
+   "src": [
+    "mx-asc"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Điểm 5-6: Barya 60+ hoặc Ultimatum 75+.",
+   "src": [
+    "mx-asc",
+    "ns-sek"
+   ],
+   "conf": "medium"
+  },
+  {
+   "text": "Điểm 7-8: Barya 75+ hạ Zarokh, hoặc Ultimatum 75+ đủ 3 Fate hạ Trialmaster.",
+   "src": [
+    "mx-asc",
+    "ns-sek",
+    "ns-chaos"
+   ],
+   "conf": "medium"
+  }
+ ]
+}

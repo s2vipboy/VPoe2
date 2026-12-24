@@ -1,0 +1,24 @@
+Item Class: Daggers
+Rarity: Rare
+Mind Barb
+Charged Dirk
+--------
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.94
+--------
+Requires: Level 58, 66 Dex, 47 Int
+--------
+Sockets: S
+--------
+Item Level: 68
+--------
+Adds 1 to 30 Lightning Damage (rune)
+--------
+Impales inflicted with this Weapon are Electrified (implicit)
+--------
+57% increased Physical Damage
+Adds 11 to 13 Fire Damage
+Adds 2 to 146 Lightning Damage
+14% increased Attack Speed
+Grants 3 Life per Enemy Hit
+Gain 6 Life per enemy killed

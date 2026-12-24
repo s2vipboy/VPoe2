@@ -1,0 +1,3 @@
+## English (intl)
+starter (movement speed, life, resist, linked sockets): "mov|m li|resist|s-s"
+Nguồn: pob2 regex starter --realm intl. Chưa thử trong game.

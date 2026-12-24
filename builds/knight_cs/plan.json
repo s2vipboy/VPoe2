@@ -1,0 +1,263 @@
+{
+  "id": "knight_cs",
+  "name": "Charged Slash Knight (kiếm 2 tay, War Banner)",
+  "league": "Conquerors of Wraeclast",
+  "patch": "1.0.0",
+  "class": "Duelist",
+  "ascendancy": "Knight",
+  "mainSkill": "Charged Slash",
+  "measured": {
+    "engine": "pob2 0.2.0 + PathOfBuilding-PoE2 dev 63297b17",
+    "level": 79,
+    "dps": 11453,
+    "ehp": 5459,
+    "resists": {
+      "fire": 60,
+      "cold": 75,
+      "lightning": 47,
+      "chaos": 0
+    },
+    "spiritFree": 96,
+    "source": "nhân vật mẫu poe.ninja (Knight, lv79, ngày 1) + tinh chỉnh cây/Spirit/gem bằng pob2",
+    "redText": [
+      "Lead the Crusade: kỹ năng cần Glory sinh 3 Glory mỗi 2 giây (pob2 chưa tính; chỉ ảnh hưởng tần suất cắm banner)"
+    ]
+  },
+  "gems": [
+    [
+      "Charged Slash",
+      "Elemental Armament II",
+      "Rapid Attacks II",
+      "Elemental Focus",
+      "Ancestral Call II",
+      "Lightning Attunement"
+    ],
+    [
+      "Cyclone",
+      "Close Combat II",
+      "Burgeon II",
+      "Momentum",
+      "Ancestral Call II"
+    ],
+    [
+      "Herald of Ash",
+      "Vitality I",
+      "Herbalism I",
+      "Cannibalism I"
+    ],
+    [
+      "War Banner",
+      "Prolonged Duration II",
+      "Magnified Area I"
+    ],
+    [
+      "Blood Rage",
+      "Charge Profusion II",
+      "Efficiency I"
+    ],
+    [
+      "Berserk"
+    ]
+  ],
+  "ascendancyPlan": {
+    "target": [
+      "Banner Duration",
+      "Banner Area",
+      "Bannerlord (chọn Vaal Standard)",
+      "Lead the Crusade"
+    ],
+    "later": "4 điểm còn lại (Trial thứ 3–4): chưa đo — ứng viên Righteous Bastion (Guard khi block) hoặc Esteemed Mentor (Summon Squire)."
+  },
+  "gearPriorities": [
+    {
+      "slot": "Weapon 1",
+      "want": [
+        "Two Hand Sword, physical DPS cao nhất mua được",
+        "% increased Physical Damage",
+        "Adds Physical Damage",
+        "Attack Speed",
+        "+Level of all Melee Skills"
+      ]
+    },
+    {
+      "slot": "Ring 1/Ring 2/Belt/Boots",
+      "want": [
+        "Lightning Resistance (đang thiếu 28%)",
+        "Fire Resistance (đang thiếu 15%)",
+        "maximum Life"
+      ]
+    },
+    {
+      "slot": "Boots",
+      "want": [
+        "Movement Speed",
+        "Life",
+        "kháng"
+      ]
+    },
+    {
+      "slot": "Body Armour/Helmet/Gloves",
+      "want": [
+        "Armour",
+        "maximum Life",
+        "kháng"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "act1",
+      "levelFrom": 1,
+      "levelTo": 15,
+      "zoneHint": "Act 1",
+      "mainSkill": "Charged Slash",
+      "gems": [
+        [
+          "Charged Slash",
+          "Lightning Attunement",
+          "Elemental Armament I"
+        ],
+        [
+          "Bloodied Blade",
+          "Rapid Attacks I"
+        ],
+        [
+          "War Banner"
+        ],
+        [
+          "Herald of Ash"
+        ],
+        [
+          "Earthrend"
+        ]
+      ],
+      "gear": [
+        "Knight's Sword (quest Cemetery of the Eternals)",
+        "kiếm phys DPS cao nhất, ≤ 5 level so với nhân vật",
+        "Wanderlust (giày, lv 11) hoặc giày movement speed"
+      ],
+      "tips": [
+        "lv 10: War Banner + Herald of Ash khi có Spirit",
+        "Spirit: quest King in the Mists (Freythorn, +30)",
+        "Earthrend (lv 6) chỉ khi dọn bầy chậm",
+        "rời Act 1 ở ~lv 15"
+      ],
+      "simulated": false,
+      "source": "leveling.md — outputlag, games.gg, conquestcapped, pathofexile2-guide.wiki, minmaxdb (11–13/12/2026); chưa đo pob2"
+    },
+    {
+      "id": "act2_3",
+      "levelFrom": 15,
+      "levelTo": 45,
+      "zoneHint": "Act 2–3",
+      "mainSkill": "Charged Slash",
+      "gems": [
+        [
+          "Charged Slash",
+          "Lightning Attunement",
+          "Elemental Armament I",
+          "Rapid Attacks I",
+          "Elemental Focus"
+        ],
+        [
+          "Bloodied Blade"
+        ],
+        [
+          "Cyclone",
+          "Close Combat I",
+          "Burgeon I"
+        ],
+        [
+          "War Banner"
+        ],
+        [
+          "Herald of Ash"
+        ],
+        [
+          "Blood Rage"
+        ]
+      ],
+      "ascendancy": [
+        "Trial of the Sekhemas (Act 2): Banner Duration → Banner Area",
+        "Trial of Chaos (Act 3): Bannerlord (Vaal Standard) → Lead the Crusade"
+      ],
+      "gear": [
+        "gom kháng sét/lửa trên nhẫn, đai, giày, găng",
+        "giáp/mũ/găng: Armour + Life + kháng"
+      ],
+      "tips": [
+        "lv 14: Rapid Attacks lắp cho Charged Slash; lv 22: Elemental Focus, Cyclone, Blood Rage",
+        "lv 31: đổi lên Elemental Armament II, Rapid Attacks II",
+        "Cyclone chỉ để chạy/dọn; boss vẫn Charged Slash. Không dùng Brutality với Cyclone",
+        "Spirit: Gemrot Skull (Act 3). Quest: Ancient Vows (Act 2), Venom Draught (Act 3)",
+        "rời Act 2 ~lv 31, Act 3 ~lv 45"
+      ],
+      "simulated": false,
+      "source": "leveling.md — outputlag, games.gg, conquestcapped, pathofexile2-guide.wiki, minmaxdb (11–13/12/2026); chưa đo pob2"
+    },
+    {
+      "id": "act4_6",
+      "levelFrom": 45,
+      "levelTo": 64,
+      "zoneHint": "Act 4–6",
+      "mainSkill": "Charged Slash",
+      "gems": [
+        [
+          "Charged Slash",
+          "Lightning Attunement",
+          "Elemental Armament II",
+          "Rapid Attacks II",
+          "Elemental Focus",
+          "Ancestral Call II"
+        ],
+        [
+          "Cyclone",
+          "Close Combat II",
+          "Burgeon II",
+          "Momentum"
+        ],
+        [
+          "War Banner"
+        ],
+        [
+          "Herald of Ash"
+        ],
+        [
+          "Blood Rage"
+        ]
+      ],
+      "gear": [
+        "kháng lửa/lạnh/sét 75% và 2 000+ Life trước cuối Act 6",
+        "Greentusk (Act 4) nếu đủ tiền",
+        "Exalted Orb: đổi lấy kiếm trên chợ, đừng craft ngẫu nhiên"
+      ],
+      "tips": [
+        "lv 41+: Ancestral Call II; Cyclone thêm Close Combat II, Burgeon II, Momentum",
+        "Spirit: Gemcrust Skull (Act 5, +40)",
+        "Quest: Kaom's Lesson (Act 4), Halls of the Dead (+5% kháng)",
+        "boss cuối Act 6: bỏ điểm Staggering Wounds trước trận",
+        "rời Act 4 ~lv 53, Act 5 ~lv 60, Act 6 ~lv 64 → map"
+      ],
+      "simulated": false,
+      "source": "leveling.md — outputlag, games.gg, conquestcapped, pathofexile2-guide.wiki, minmaxdb (11–13/12/2026); chưa đo pob2"
+    },
+    {
+      "id": "maps",
+      "levelFrom": 65,
+      "levelTo": 100,
+      "zoneHint": "Atlas",
+      "mainSkill": "Charged Slash",
+      "gems": "xem gems ở trên",
+      "gear": [
+        "theo gearPriorities"
+      ],
+      "pobCode": "pob-code.txt",
+      "simulated": true,
+      "source": "pob2 (số ở measured)"
+    }
+  ],
+  "inGameBuildFiles": "ingame/*.build (5 mốc do poe2brain sinh tự động từ cây cuối; gem ghi Level 5 — chỉ xem cây thiên phú)",
+  "pobCode": "pob-code.txt",
+  "vendorRegex": "\"mov|m li|resist|s-s\"",
+  "pobXml": "step2_spirit.xml"
+}

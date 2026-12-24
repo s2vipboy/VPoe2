@@ -1,0 +1,46 @@
+[package]
+name = "poe2-overlay"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "PoE2 Advisor overlay (Tauri 2 + Vue)"
+
+[lib]
+name = "poe2_overlay_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+serde.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
+item-text = { path = "../../../crates/item-text" }
+pob2-client = { path = "../../../crates/pob2-client" }
+advisor-core = { path = "../../../crates/advisor-core" }
+arboard = "3"
+ureq = { version = "2", default-features = false, features = ["json", "native-tls"] }
+native-tls = "0.2"
+flate2 = "1"
+
+[target.'cfg(windows)'.dependencies]
+# Cùng bản với wry (tauri): nghe sự kiện WebView2 sập.
+webview2-com = "0.39"
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_DataExchange",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_System_Com",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_SystemInformation",
+    "Win32_System_Registry",
+    "Win32_Media_Audio",
+] }

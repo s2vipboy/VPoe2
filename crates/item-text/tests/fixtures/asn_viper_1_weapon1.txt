@@ -1,0 +1,25 @@
+Item Class: Daggers
+Rarity: Rare
+Rapture Edge
+Phantom Kris
+--------
+Quality: +20% (augmented)
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.75
+--------
+Requires: Level 49, 57 Dex, 40 Int
+--------
+Sockets: S
+--------
+Item Level: 49
+--------
+16% increased Physical Damage (rune)
+--------
++6 to Maximum Darkness (implicit)
+--------
+168% increased Physical Damage
++145 to Accuracy Rating
+15% increased Light Radius
+Adds 1 to 15 Lightning Damage
++15 to Intelligence
+Leeches 7.52% of Physical Damage as Life

@@ -1,0 +1,609 @@
+{
+ "boons": {
+  "Hare Foot": {
+   "r": "take",
+   "why": "+40% movement: rất lợi cho Zarokh.",
+   "src": [
+    "lt",
+    "mx-sek",
+    "facts"
+   ]
+  },
+  "Silver Tongue": {
+   "r": "good",
+   "why": "Merchant giảm nửa giá.",
+   "src": [
+    "mx-sek",
+    "lt",
+    "facts"
+   ]
+  },
+  "All-Seeing Eye": {
+   "r": "good",
+   "why": "Lộ cả bản đồ trial.",
+   "src": [
+    "lt",
+    "facts"
+   ]
+  },
+  "Ornate Dagger": {
+   "r": "good",
+   "why": "+50% damage.",
+   "src": [
+    "lt",
+    "facts"
+   ]
+  },
+  "Moment's Peace": {
+   "r": "good",
+   "why": "Không mất máu phòng kế.",
+   "src": [
+    "facts"
+   ]
+  },
+  "Fountain of Youth": {
+   "r": "good",
+   "why": "Hồi Honour ở Maraketh Shrine.",
+   "src": [
+    "facts"
+   ]
+  },
+  "Earned Honour": {
+   "r": "good",
+   "why": "Hồi Honour mỗi phòng.",
+   "src": [
+    "lt"
+   ]
+  },
+  "Raincaller": {
+   "r": "good",
+   "why": "Sacred Water x2.",
+   "src": [
+    "lt"
+   ]
+  },
+  "Sanguine Vial": {
+   "r": "good",
+   "why": "Quái ít máu hơn 30%.",
+   "src": [
+    "mx-sek"
+   ]
+  },
+  "Black Pearl": {
+   "r": "good",
+   "why": "Bẫy gây nửa damage.",
+   "src": [
+    "mx-sek"
+   ]
+  },
+  "Sekhema's Cloak": {
+   "r": "good",
+   "why": "Hồi sinh 1 lần, đầy Honour.",
+   "src": [
+    "effect"
+   ]
+  },
+  "Orbala's Leathers": {
+   "r": "good",
+   "why": "Hồi sinh 1 lần, ít Honour hơn.",
+   "src": [
+    "effect"
+   ]
+  },
+  "Dekhara's Necklace": {
+   "r": "good",
+   "why": "Không nhận thêm Minor Affliction.",
+   "src": [
+    "effect"
+   ]
+  },
+  "Ahkeli's Guard": {
+   "r": "good",
+   "why": "1 giây miễn damage sau khi trúng đòn.",
+   "src": [
+    "effect"
+   ]
+  },
+  "Garukhan's Favour": {
+   "r": "good",
+   "why": "Bỏ qua đòn đầu mỗi phòng.",
+   "src": [
+    "effect"
+   ]
+  },
+  "Lustrous Lacquer": {
+   "r": "good",
+   "why": "+50% Armour/Evasion/ES.",
+   "build": "defence",
+   "src": [
+    "effect"
+   ]
+  }
+ },
+ "afflictions": {
+  "Myriad Aspersions": {
+   "r": "avoid",
+   "why": "Mỗi Affliction kéo thêm một cái nữa.",
+   "src": [
+    "mx-sek",
+    "effect"
+   ]
+  },
+  "Deceptive Mirror": {
+   "r": "avoid",
+   "why": "Không chắc vào đúng phòng đã chọn.",
+   "src": [
+    "mx-sek",
+    "lt",
+    "facts"
+   ]
+  },
+  "Fiendish Wings": {
+   "r": "avoid",
+   "why": "Quái nhanh hơn 25%, không làm chậm được.",
+   "src": [
+    "mx-sek",
+    "lt"
+   ]
+  },
+  "Blunt Sword": {
+   "r": "avoid",
+   "why": "Bạn và minion yếu đi 40% damage.",
+   "src": [
+    "mx-sek",
+    "lt",
+    "facts"
+   ]
+  },
+  "Veiled Sight": {
+   "r": "avoid",
+   "why": "Không thấy phòng trên bản đồ.",
+   "src": [
+    "lt"
+   ]
+  },
+  "Ghastly Scythe": {
+   "r": "avoid",
+   "why": "Hết Honour là kết thúc trial.",
+   "src": [
+    "effect"
+   ]
+  },
+  "Branded Balbalakh": {
+   "r": "avoid",
+   "why": "Không hồi được Honour.",
+   "src": [
+    "effect"
+   ]
+  },
+  "Orb of Negation": {
+   "r": "avoid",
+   "why": "Relic thường mất tác dụng.",
+   "src": [
+    "effect"
+   ]
+  },
+  "Unassuming Brick": {
+   "r": "avoid",
+   "why": "Không nhận thêm Boon.",
+   "src": [
+    "effect"
+   ]
+  },
+  "Corrosive Concoction": {
+   "r": "avoid",
+   "why": "Mất hết Armour, Evasion, ES.",
+   "src": [
+    "effect",
+    "facts"
+   ]
+  },
+  "Sharpened Arrowhead": {
+   "r": "build",
+   "why": "Mất toàn bộ Armour.",
+   "build": "armour",
+   "src": [
+    "effect",
+    "facts"
+   ]
+  },
+  "Iron Manacles": {
+   "r": "build",
+   "why": "Mất toàn bộ Evasion.",
+   "build": "evasion",
+   "src": [
+    "effect",
+    "facts"
+   ]
+  },
+  "Shattered Shield": {
+   "r": "build",
+   "why": "ES giảm 50%.",
+   "build": "es",
+   "src": [
+    "effect"
+   ]
+  },
+  "Chiselled Stone": {
+   "r": "build",
+   "why": "Trúng đòn bị Petrify.",
+   "build": "melee",
+   "src": [
+    "effect"
+   ]
+  },
+  "Rusted Mallet": {
+   "r": "build",
+   "why": "Luôn bị đẩy lùi.",
+   "build": "melee",
+   "src": [
+    "effect"
+   ]
+  },
+  "Chains of Binding": {
+   "r": "build",
+   "why": "Trúng đòn bị xích giữ chân.",
+   "build": "melee",
+   "src": [
+    "effect"
+   ]
+  },
+  "Untouchable": {
+   "r": "build",
+   "why": "Bị Enfeeble: giảm damage.",
+   "build": "damage",
+   "src": [
+    "effect"
+   ]
+  },
+  "Purple Smoke": {
+   "r": "bad",
+   "why": "Không thấy Affliction trên bản đồ.",
+   "src": [
+    "mx-sek"
+   ]
+  },
+  "Dark Pit": {
+   "r": "bad",
+   "why": "Bẫy gây gấp đôi damage.",
+   "src": [
+    "mx-sek"
+   ]
+  },
+  "Hungry Fangs": {
+   "r": "bad",
+   "why": "Trúng đòn mất 5% Life/Mana/ES.",
+   "src": [
+    "lt",
+    "facts"
+   ]
+  },
+  "Honed Claws": {
+   "r": "bad",
+   "why": "Quái gây thêm 30% damage.",
+   "src": [
+    "lt"
+   ]
+  },
+  "Worn Sandals": {
+   "r": "bad",
+   "why": "Trúng đòn bị chậm; nguy hiểm ở Zarokh.",
+   "src": [
+    "pv-zarokh"
+   ]
+  },
+  "Suspected Sympathiser": {
+   "r": "bad",
+   "why": "Honour hồi được giảm nửa.",
+   "src": [
+    "facts",
+    "effect"
+   ]
+  },
+  "Trade Tariff": {
+   "r": "ok",
+   "why": "Chỉ làm Merchant đắt hơn; nhẹ nếu nhận muộn.",
+   "src": [
+    "effect"
+   ]
+  }
+ },
+ "chaos": {
+  "Reduced Recovery": {
+   "r": "avoid",
+   "why": "Hồi phục chậm đi.",
+   "src": [
+    "mx-chaos",
+    "ns-chaos",
+    "pv-chaos"
+   ]
+  },
+  "Reduced Resistances": {
+   "r": "avoid",
+   "why": "Tier cao cắt cả max res.",
+   "src": [
+    "mx-chaos",
+    "ns-chaos",
+    "pv-chaos"
+   ]
+  },
+  "Volatile Fiends": {
+   "r": "avoid",
+   "why": "Quái chết thả Volatile.",
+   "src": [
+    "mx-chaos",
+    "ns-chaos",
+    "facts"
+   ]
+  },
+  "Enraged Bosses": {
+   "r": "avoid",
+   "why": "Boss trâu và đau hơn.",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Impending Doom": {
+   "r": "avoid",
+   "why": "Vòng nổ lớn dần chiếm chỗ.",
+   "src": [
+    "mx-chaos",
+    "ns-chaos",
+    "facts"
+   ]
+  },
+  "Petrification Statues": {
+   "r": "avoid",
+   "why": "Đứng trong tầm nhìn tượng bị hóa đá.",
+   "src": [
+    "mx-chaos",
+    "ns-chaos",
+    "facts"
+   ]
+  },
+  "Occasional Impotence": {
+   "r": "avoid",
+   "why": "Bị xếp vào nhóm nguy hiểm.",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Escalating Damage Taken": {
+   "r": "avoid",
+   "why": "Càng lâu càng ăn nhiều damage.",
+   "src": [
+    "mx-chaos",
+    "ns-chaos",
+    "facts"
+   ]
+  },
+  "Blood Mist": {
+   "r": "avoid",
+   "why": "Quái trong sương miễn damage.",
+   "src": [
+    "pv-chaos"
+   ]
+  },
+  "Stalking Shade II": {
+   "r": "avoid",
+   "why": "Shade cộng Ruin; 7 Ruin là thua.",
+   "src": [
+    "mx-chaos",
+    "pv-chaos",
+    "facts"
+   ]
+  },
+  "Stalking Shade III": {
+   "r": "avoid",
+   "why": "Shade cộng Ruin; 7 Ruin là thua.",
+   "src": [
+    "mx-chaos",
+    "pv-chaos",
+    "facts"
+   ]
+  },
+  "Stalking Shade": {
+   "r": "ok",
+   "why": "Tier I nhẹ; né nó, 7 Ruin là thua.",
+   "src": [
+    "mx-chaos"
+   ]
+  },
+  "Wager of Ruin": {
+   "r": "avoid",
+   "why": "Rất rủi ro: Ruin đặt ở 5.",
+   "src": [
+    "mx-chaos"
+   ]
+  },
+  "Damaged Defences": {
+   "r": "build",
+   "why": "Nặng với build dựa Armour/Evasion/ES.",
+   "build": "defence",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Drought": {
+   "r": "build",
+   "why": "Xấu cho build dùng flask; ổn với leech/regen.",
+   "build": "flask",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Lessened Reach": {
+   "r": "build",
+   "why": "Guide chấm khác nhau cho AoE/projectile.",
+   "build": "aoe",
+   "src": [
+    "mx-chaos",
+    "ns-chaos",
+    "pv-chaos"
+   ]
+  },
+  "Resistant Monsters": {
+   "r": "build",
+   "why": "Xấu cho elemental/chaos; physical không sao.",
+   "build": "elemental",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Chaotic Monsters": {
+   "r": "build",
+   "why": "Miễn phí nếu có Chaos Inoculation.",
+   "build": "life",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Toxic Monsters": {
+   "r": "build",
+   "why": "Miễn phí nếu có Chaos Inoculation.",
+   "build": "life",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Unstoppable Monsters": {
+   "r": "build",
+   "why": "Xấu cho build stun, freeze, slow.",
+   "build": "control",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Shielding Monsters": {
+   "r": "build",
+   "why": "Thường dễ; xấu cho build bleed.",
+   "build": "bleed",
+   "src": [
+    "mx-chaos",
+    "pv-chaos"
+   ]
+  },
+  "Time Paradox": {
+   "r": "build",
+   "why": "Xấu cho build dựa vào buff.",
+   "build": "buff",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Entangling Monsters": {
+   "r": "build",
+   "why": "Xấu cho melee.",
+   "build": "melee",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Monster Speed": {
+   "r": "build",
+   "why": "Xấu nếu thủ yếu.",
+   "build": "defence",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Deadly Monsters": {
+   "r": "build",
+   "why": "Xấu nếu thủ yếu.",
+   "build": "defence",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Vaal Omnitect": {
+   "r": "build",
+   "why": "Tránh để lên tier III.",
+   "src": [
+    "pv-chaos"
+   ]
+  },
+  "Temple Traps": {
+   "r": "build",
+   "why": "Gai gây physical; rủi ro đáng kể.",
+   "src": [
+    "pv-chaos"
+   ]
+  },
+  "Pyramid Beams": {
+   "r": "build",
+   "why": "Dễ nếu bạn né laser tốt.",
+   "src": [
+    "mx-chaos",
+    "pv-chaos"
+   ]
+  },
+  "Burning Turrets": {
+   "r": "ok",
+   "why": "Dễ khi res 75%.",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Shocking Turrets": {
+   "r": "ok",
+   "why": "Dễ khi res 75%.",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Prismatic Monsters": {
+   "r": "ok",
+   "why": "Dễ khi res 75%.",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Heart Tethers": {
+   "r": "ok",
+   "why": "Tier I dễ.",
+   "src": [
+    "mx-chaos",
+    "ns-chaos"
+   ]
+  },
+  "Stormcaller Runes": {
+   "r": "build",
+   "why": "Nguồn chưa thống nhất: res 75% thì dễ, nơi khác khuyên tránh.",
+   "src": [
+    "mx-chaos",
+    "facts"
+   ]
+  },
+  "Blood Globules": {
+   "r": "build",
+   "why": "Nguồn chưa thống nhất: dễ hoặc nên tránh.",
+   "src": [
+    "mx-chaos",
+    "facts"
+   ]
+  },
+  "Lethal Rare Monsters": {
+   "r": "build",
+   "why": "Thêm loot, nhưng có nguồn khuyên tránh.",
+   "src": [
+    "mx-chaos",
+    "facts"
+   ]
+  }
+ }
+}

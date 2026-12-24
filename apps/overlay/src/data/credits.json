@@ -1,0 +1,20 @@
+[
+ { "group": "Phần mềm", "items": [
+  { "name": "pob2 (pob4agents)", "by": "Path-of-Agents", "use": "Tính DPS, EHP, craft. App gọi chương trình này, bạn cài riêng", "license": "GPL-3.0", "url": "https://github.com/Path-of-Agents/pob4agents" },
+  { "name": "Path of Building PoE2", "by": "Path of Building Community", "use": "Engine của pob2; dữ liệu gem, rune, anoint, thưởng quest", "license": "MIT", "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2" },
+  { "name": "Exiled Exchange 2", "by": "Kvan7, Alexander Drozdov", "use": "Tham khảo cách kiểm giá và đọc whisper", "license": "MIT", "url": "https://github.com/Kvan7/Exiled-Exchange-2" },
+  { "name": "PoE2 AI Overlay", "by": "PoE2 AI-Overlay Contributors", "use": "Tham khảo luật chọn đồ Magic đáng craft", "license": "MIT", "url": "https://github.com/elendil98/PoE2-AI-Overlay" },
+  { "name": "poe2-overlay", "by": "andre-lund", "use": "Tham khảo thiết kế overlay", "license": "GPL-3.0", "url": "https://github.com/andre-lund/poe2-overlay" },
+  { "name": "Tabler Icons", "by": "Paweł Kuna", "use": "Icon giao diện", "license": "MIT", "url": "https://github.com/tabler/tabler-icons" }
+ ] },
+ { "group": "Dữ liệu và hình", "items": [
+  { "name": "Exile-UI", "by": "Lailloken", "use": "Hướng dẫn leveling, ảnh bố cục vùng, mẫu mod map, bố cục tab kho", "license": "MIT", "url": "https://github.com/Lailloken/Exile-UI" },
+  { "name": "NeverSink Filter", "by": "NeverSink", "use": "Item filter gốc, app tải khi bạn bấm cài", "license": "MIT", "url": "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" },
+  { "name": "poe2brain", "by": "lifan-builds", "use": "Mô tả currency, unique, thuật ngữ cho ô tìm nhanh", "license": "GPL-3.0", "url": "https://github.com/lifan-builds/poe2brain" },
+  { "name": "RePoE", "by": "repoe-fork", "use": "Đường dẫn hình gem và món đồ", "license": "MIT", "url": "https://github.com/repoe-fork/poe2" },
+  { "name": "Cây passive chính thức", "by": "Grinding Gear Games", "use": "Cây passive và hình node", "license": "© GGG", "url": "https://github.com/grindinggear/poe2-skilltree-export" },
+  { "name": "PoE2DB", "by": "poe2db.tw", "use": "Cây Atlas, boon và affliction của Trial", "license": "© GGG", "url": "https://poe2db.tw/us/" },
+  { "name": "ExileDB", "by": "exiledb.com", "use": "Dữ liệu gem, unique, base, rune mới sau mỗi bản vá", "license": "© GGG", "url": "https://exiledb.com/" },
+  { "name": "poe.ninja", "by": "poe.ninja", "use": "Giá currency và unique", "license": "Dịch vụ web", "url": "https://poe.ninja/poe2" }
+ ] }
+]

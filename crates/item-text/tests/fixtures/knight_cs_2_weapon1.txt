@@ -1,0 +1,26 @@
+Item Class: Two Hand Swords
+Rarity: Rare
+Agony Slicer
+Montante
+--------
+Quality: +20% (augmented)
+Critical Hit Chance: 6.50%
+Attacks per Second: 1.15
+--------
+Requires: Level 56, 51 Str, 36 Dex
+--------
+Sockets: S S
+--------
+Item Level: 59
+--------
+18% increased Physical Damage (rune)
+Adds 1 to 30 Lightning Damage (rune)
+--------
+17% increased Area of Effect for Attacks (implicit)
+--------
+109% increased Physical Damage
+Adds 30 to 51 Fire Damage
+Adds 21 to 54 Physical Damage (crafted)
+20% reduced Attribute Requirements
+Grants 4 Life per Enemy Hit
+Causes 62% increased Stun Buildup

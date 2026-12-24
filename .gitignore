@@ -1,0 +1,14 @@
+/target/
+**/node_modules/
+.pob2-runtime/
+*.log
+# player data stays local
+/inventory*.json
+builds/**/inventory*.json
+apps/overlay/node_modules/
+apps/overlay/dist/
+apps/overlay/src-tauri/gen/
+apps/overlay/public/tree/
+builds/*/current.xml
+builds/*/levels.json
+apps/overlay/public/atlas/

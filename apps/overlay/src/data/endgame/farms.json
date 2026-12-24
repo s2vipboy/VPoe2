@@ -1,0 +1,322 @@
+[
+ {
+  "id": "tablets",
+  "name": "Farm Tablet",
+  "forWho": "Người chịu khó tra giá từng món",
+  "level": "beginner",
+  "invest": 1,
+  "reward": null,
+  "how": [
+   "Chạy map với 3 Irradiated Tablet, nhặt Tablet rơi để bán."
+  ],
+  "tablets": [
+   "3x Irradiated: 30-40% Increased Quantity of Waystones",
+   "3x Irradiated: 10-15% Increased Effectiveness"
+  ],
+  "waystone": [
+   "Drop chance 100%+, Effectiveness 29%+",
+   "Nên mua sẵn, đừng tự craft"
+  ],
+  "nodes": [
+   "Mountain Mastery",
+   "Nemesis Rising",
+   "The Journey Ahead",
+   "Cultivate the Sea"
+  ],
+  "master": "Jado (Partial Translations, Unexpected Missions)",
+  "biomes": [
+   "Mountain"
+  ],
+  "drops": [
+   "Tablet có giá"
+  ],
+  "risks": [
+   "Thao tác lắt nhắt: phải tra giá từng Tablet"
+  ],
+  "src": [
+   "mx-tablet"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "abyss-chests",
+  "name": "Abyss chest",
+  "forWho": "Người mới, ít vốn",
+  "level": "beginner",
+  "invest": 1,
+  "reward": 3,
+  "how": [
+   "Chạy Abyss, mở reward ở Abyss Pit và chest."
+  ],
+  "tablets": [
+   "1x Abyss: 30-40% chance Four additional Abysses",
+   "2x Abyss: Abyss Pits twice as likely to have rewards"
+  ],
+  "waystone": [
+   "T15, Exalted đủ 6 mod rồi Vaal Orb; không dùng Greater Exalted"
+  ],
+  "nodes": [
+   "Water Mastery",
+   "Cultivate the Sea",
+   "Strange Aversions",
+   "Balance of Power",
+   "Lord of the Pit"
+  ],
+  "master": "Jado (Partial Translations)",
+  "biomes": [
+   "Water",
+   "Ocean"
+  ],
+  "drops": [
+   "Divine Orb",
+   "Chaos Orb",
+   "Orb of Annulment"
+  ],
+  "risks": [
+   "Guide giả định ~100% Item Rarity và cây Atlas đầy"
+  ],
+  "src": [
+   "mx-abyss"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "delirium-bosses",
+  "name": "Delirium boss rush",
+  "forWho": "Người thích săn boss, vốn thấp",
+  "level": "beginner",
+  "invest": 1,
+  "reward": 2,
+  "how": [
+   "Chạy map Delirium, ưu tiên gặp nhiều Unique Boss."
+  ],
+  "tablets": [
+   "3x Delirium, mỗi cái một mod 20%+:",
+   "More likely Unique Bosses / Mirror Shards / Simulacrum Splinter stack"
+  ],
+  "waystone": [
+   "T15, Exalted đủ 6 mod rồi Vaal Orb; không dùng Greater Exalted"
+  ],
+  "nodes": [
+   "Nemesis Rising",
+   "Recurring Nightmares",
+   "You can't scare me anymore!",
+   "I know your childhood fears..."
+  ],
+  "master": "Doryani (Hidden Patterns)",
+  "biomes": [],
+  "drops": [
+   "Simulacrum Splinter",
+   "Liquid Emotions"
+  ],
+  "risks": [
+   "Lợi nhuận thấp",
+   "Guide giả định ~100% Item Rarity và cây Atlas đầy"
+  ],
+  "src": [
+   "mx-diri"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "breach-rares",
+  "name": "Breach rare",
+  "forWho": "Build dọn quái mạnh, nhiều vốn",
+  "level": "advanced",
+  "invest": 4,
+  "reward": 4,
+  "how": [
+   "Ổn định Unstable Breach để gọi thêm Rare."
+  ],
+  "tablets": [
+   "Wraeclast Besieged + 2x Breach Tablet",
+   "Unstable Breaches spawn additional Rares when Stabilised",
+   "Thêm Effectiveness, Rarity"
+  ],
+  "waystone": [
+   "Rarity + Effectiveness 40%+",
+   "T15, Exalted đủ 6 mod rồi Vaal Orb; không dùng Greater Exalted"
+  ],
+  "nodes": [
+   "Shape the Chains",
+   "History of the Ezomytes",
+   "History of the Vaal",
+   "History of the Faridun",
+   "Desert Adept"
+  ],
+  "master": "Jado",
+  "biomes": [
+   "Faridun City",
+   "Desert"
+  ],
+  "drops": [
+   "Catalyst",
+   "Currency thô"
+  ],
+  "risks": [
+   "Khó hơn trung bình",
+   "Cần build clear mạnh"
+  ],
+  "src": [
+   "mx-breachfarm"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "abyss-delirium",
+  "name": "Abyss Omen + Delirium",
+  "forWho": "Nhân vật đã rất mạnh",
+  "level": "advanced",
+  "invest": 5,
+  "reward": 5,
+  "how": [
+   "City map chồng Delirium, chạy Abyss lấy Omen."
+  ],
+  "tablets": [
+   "Unforeseen Consequences + 3 Tablet khác nhau",
+   "Ô thứ 4: History of the Precursors, giảm 25% hiệu lực mod Tablet"
+  ],
+  "waystone": [
+   "T15, Exalted đủ 6 mod rồi Vaal Orb; không dùng Greater Exalted"
+  ],
+  "nodes": [
+   "Vile Treasures",
+   "Balance of Power",
+   "History of the Precursors",
+   "History of the Ezomytes",
+   "History of the Vaal",
+   "History of the Faridun"
+  ],
+  "master": "Hilda (Ancient Inscriptions)",
+  "biomes": [
+   "City"
+  ],
+  "drops": [
+   "Omen of Light",
+   "Omen of Abyssal Echoes",
+   "Omen of Sinistral/Dextral Necromancy"
+  ],
+  "risks": [
+   "Cực khó và cực tốn",
+   "Omen của Amanamu chỉ rơi theo tỉ lệ (1.0)"
+  ],
+  "src": [
+   "mx-200",
+   "pn"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "temple",
+  "name": "Vaal Temple / Atziri",
+  "forWho": "Người muốn săn Atziri",
+  "level": "mid",
+  "invest": null,
+  "reward": 4,
+  "how": [
+   "6 Waystone cho một Temple; Architect ở area 75+.",
+   "Ít nhất 2 lượt cho mỗi lần gặp Atziri."
+  ],
+  "tablets": [
+   "3x Temple Tablet",
+   "Tùy chọn: thêm Crystal, số Rare, Effectiveness"
+  ],
+  "waystone": [
+   "T15, Exalted đủ 6 mod rồi Vaal Orb; không dùng Greater Exalted"
+  ],
+  "nodes": [
+   "Forest Mastery"
+  ],
+  "master": "Jado (Partial Translations, Untold Histories)",
+  "biomes": [
+   "Forest"
+  ],
+  "drops": [
+   "Atziri's Communion (jackpot)"
+  ],
+  "risks": [
+   "Destabilisation có thể cắt đường tới phòng cần"
+  ],
+  "src": [
+   "mx-temple"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "ritual",
+  "name": "Ritual",
+  "forWho": "Người muốn gom Omen",
+  "level": "mid",
+  "invest": null,
+  "reward": null,
+  "how": [
+   "Pack Size làm Ritual lời hơn.",
+   "Giữ 1000-1500 Tribute để defer; Tribute thừa sẽ mất."
+  ],
+  "tablets": [
+   "Ritual Tablet: reroll Favours thêm 1-3 lần"
+  ],
+  "waystone": [],
+  "nodes": [
+   "Reborn in Shadow",
+   "Bring Forth the Unseen",
+   "Royal Tithe",
+   "Hour of the Nameless",
+   "Ongoing Chants",
+   "Umbral Gathering",
+   "Tempting Offers",
+   "Traveller's Woe",
+   "Spreading Darkness"
+  ],
+  "master": null,
+  "biomes": [],
+  "drops": [
+   "Omen of Sinistral/Dextral Annulment",
+   "Omen of Sinistral/Dextral Erasure",
+   "Omen of Whittling"
+  ],
+  "risks": [
+   "Master và mod Waystone: chưa có nguồn",
+   "Omen of Chaotic ... không còn rơi (1.0)"
+  ],
+  "src": [
+   "mx-ritual",
+   "mx-tablet",
+   "pn"
+  ],
+  "conf": "medium"
+ },
+ {
+  "id": "citadel-keys",
+  "name": "Key Citadel / Halls",
+  "forWho": "Build đủ sức giết boss T15",
+  "level": "advanced",
+  "invest": null,
+  "reward": null,
+  "how": [
+   "Dùng Tower lộ vùng rồi tìm Citadel.",
+   "Đẩy tối đa Waystone Drop Chance trên Waystone."
+  ],
+  "tablets": [
+   "Mod đáng tiền duy nhất: 1 additional random Modifier"
+  ],
+  "waystone": [
+   "Waystone Drop Chance càng cao càng tốt"
+  ],
+  "nodes": [],
+  "master": null,
+  "biomes": [],
+  "drops": [
+   "Crisis Fragment"
+  ],
+  "risks": [
+   "Citadel/Hall: chết là mất lượt",
+   "Waystone quantity trên Tablet không tăng rơi fragment"
+  ],
+  "src": [
+   "mx-citadel",
+   "pn"
+  ],
+  "conf": "medium"
+ }
+]

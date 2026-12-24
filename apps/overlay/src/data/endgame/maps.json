@@ -1,0 +1,154 @@
+{
+ "oneTry": [
+  {
+   "name": "The Jade Isles",
+   "why": "Chết là mất, không chạy lại.",
+   "src": [
+    "pn"
+   ],
+   "conf": "high"
+  },
+  {
+   "name": "Sacred Reservoir",
+   "why": "Chết là mất, không chạy lại.",
+   "src": [
+    "pn"
+   ],
+   "conf": "high"
+  },
+  {
+   "name": "Derelict Mansion",
+   "why": "Chết là mất, không chạy lại.",
+   "src": [
+    "pn"
+   ],
+   "conf": "high"
+  },
+  {
+   "name": "Sealed Vault",
+   "why": "Chết là mất, không chạy lại.",
+   "src": [
+    "pn"
+   ],
+   "conf": "high"
+  },
+  {
+   "name": "The Patriarch Halls",
+   "why": "Chết là mất, không chạy lại.",
+   "src": [
+    "pn"
+   ],
+   "conf": "high"
+  },
+  {
+   "name": "The Matriarch Halls",
+   "why": "Chết là mất, không chạy lại.",
+   "src": [
+    "pn"
+   ],
+   "conf": "high"
+  }
+ ],
+ "noLeagueDrops": [
+  {
+   "name": "Hive Fortress",
+   "why": "Không rơi Breach Splinter và league tablet.",
+   "src": [
+    "vhpg"
+   ],
+   "conf": "low"
+  },
+  {
+   "name": "Hive Colony",
+   "why": "Không rơi Breach Splinter và league tablet.",
+   "src": [
+    "vhpg"
+   ],
+   "conf": "low"
+  },
+  {
+   "name": "Simulacrum of Delusion",
+   "why": "Không rơi league tablet.",
+   "src": [
+    "vhpg"
+   ],
+   "conf": "low"
+  },
+  {
+   "name": "Garukhan's Tomb",
+   "why": "Không rơi league tablet, không mất/nhận XP.",
+   "src": [
+    "vhpg"
+   ],
+   "conf": "low"
+  },
+  {
+   "name": "Sunken Pyramid",
+   "why": "Không rơi league tablet, không mất/nhận XP.",
+   "src": [
+    "vhpg"
+   ],
+   "conf": "low"
+  },
+  {
+   "name": "The Well of Souls",
+   "why": "Không rơi league tablet, không mất/nhận XP.",
+   "src": [
+    "vhpg"
+   ],
+   "conf": "low"
+  }
+ ],
+ "good": [
+  {
+   "name": "Savannah",
+   "why": "Địa hình thoáng.",
+   "src": [
+    "vhpg"
+   ],
+   "conf": "low"
+  },
+  {
+   "name": "Steppe",
+   "why": "Địa hình thoáng.",
+   "src": [
+    "vhpg"
+   ],
+   "conf": "low"
+  },
+  {
+   "name": "Sandspit",
+   "why": "Địa hình thoáng.",
+   "src": [
+    "vhpg"
+   ],
+   "conf": "low"
+  },
+  {
+   "name": "Creek",
+   "why": "Địa hình thoáng.",
+   "src": [
+    "vhpg"
+   ],
+   "conf": "low"
+  }
+ ],
+ "weak": [
+  {
+   "name": "Crypt",
+   "why": "Địa hình hẹp.",
+   "src": [
+    "vhpg"
+   ],
+   "conf": "low"
+  },
+  {
+   "name": "Hidden Grotto",
+   "why": "Địa hình hẹp.",
+   "src": [
+    "vhpg"
+   ],
+   "conf": "low"
+  }
+ ]
+}
