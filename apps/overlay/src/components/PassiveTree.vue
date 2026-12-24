@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { statVi, cleanStat } from "../statVi";
-import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+import { cleanStat, keywordCard, loadStatVi, statViParts } from "../statVi";
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { api, type PowerNode, type TreeSpec } from "../api";
+import { pageZoom } from "../fitHeight";
+import { isEn } from "../i18n";
+import KeywordText from "./ui/KeywordText.vue";
 import Term from "./ui/Term.vue";
 import {
   buildScene, classBgFrame, frameKey, iconFor, kindTerm, loadAtlasTreeAssets, loadClassBackground, loadTreeAssets,
@@ -32,7 +35,8 @@ const canvas = ref<HTMLCanvasElement | null>(null);
 const wRef = ref(0);
 const hRef = ref(0);
 const query = ref("");
-const hover = ref<{ vn: VNode; sx: number; sy: number } | null>(null);
+/** `pin`: đã bấm vào node, thẻ đứng yên để bấm được từ khoá. */
+const hover = ref<{ vn: VNode; sx: number; sy: number; pin?: boolean } | null>(null);
 const dragging = ref(false);
 
 const view = { tx: 0, ty: 0, scale: 0.1 };
@@ -224,6 +228,7 @@ function fitList(list: VNode[]) {
   view.scale = clampScale(Math.min(wRef.value / bw, hRef.value / bh));
   view.tx = wRef.value / 2 - ((x0 + x1) / 2) * view.scale;
   view.ty = hRef.value / 2 - ((y0 + y1) / 2) * view.scale;
+  hover.value = null;
   needFit = false;
   markDirty();
 }
@@ -232,7 +237,8 @@ function resize() {
   const st = stage.value, cv = canvas.value;
   if (!st || !cv) return;
   const w = Math.floor(st.clientWidth), h = Math.floor(st.clientHeight);
-  dpr = window.devicePixelRatio || 1;
+  // "Cỡ chữ" phóng cả trang bằng CSS zoom: clientWidth là px trước khi phóng.
+  dpr = (window.devicePixelRatio || 1) * pageZoom();
   wRef.value = w;
   hRef.value = h;
   cv.width = Math.max(1, Math.round(w * dpr));
@@ -240,12 +246,15 @@ function resize() {
   markDirty();
 }
 
-function focusNode(v: VNode) {
+/** `pin`: mở luôn thẻ của node (bấm bằng bàn phím, không rê chuột được). */
+function focusNode(v: VNode, pin = false) {
   view.scale = 0.35;
   view.tx = wRef.value / 2 - v.x * view.scale;
   view.ty = hRef.value / 2 - v.y * view.scale;
   flash = { id: v.id, until: performance.now() + 1500 };
   markDirty();
+  if (pin) openPin(v, wRef.value / 2, hRef.value / 2, true);
+  else hover.value = null;
 }
 
 defineExpose({
@@ -476,7 +485,8 @@ let moved = false;
 
 function localPos(ev: MouseEvent) {
   const r = canvas.value!.getBoundingClientRect();
-  return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+  const z = pageZoom(); // px màn hình → px của cây
+  return { x: (ev.clientX - r.left) / z, y: (ev.clientY - r.top) / z };
 }
 
 function onWheel(ev: WheelEvent) {
@@ -487,7 +497,7 @@ function onWheel(ev: WheelEvent) {
   view.tx = x - (x - view.tx) * f;
   view.ty = y - (y - view.ty) * f;
   view.scale = ns;
-  hover.value = null;
+  hoverAt(x, y);
   markDirty();
 }
 
@@ -530,19 +540,59 @@ function onMove(ev: PointerEvent) {
     lastY = p.y;
     return;
   }
-  const vn = findNode(p.x, p.y);
-  hover.value = vn ? { vn, sx: p.x, sy: p.y } : null;
+  if (hover.value?.pin) return;
+  hoverAt(p.x, p.y);
+}
+
+function hoverAt(sx: number, sy: number) {
+  const vn = findNode(sx, sy);
+  hover.value = vn ? { vn, sx, sy } : null;
 }
 
 function onUp(ev: PointerEvent) {
   if (pid === null || ev.pointerId !== pid) return;
   pid = null;
   dragging.value = false;
+  if (moved || ev.type !== "pointerup") return;
+  // Bấm (không kéo): ghim thẻ của node; bấm lại node đó hoặc chỗ trống thì đóng.
+  const p = localPos(ev);
+  const vn = findNode(p.x, p.y);
+  if (vn && !(hover.value?.pin && hover.value.vn.id === vn.id)) openPin(vn, p.x, p.y);
+  else hover.value = null;
 }
 
 function onLeave() {
-  if (pid === null) hover.value = null;
+  if (pid === null && !hover.value?.pin) hover.value = null;
 }
+
+// ---------- thẻ ghim ----------
+const tipEl = ref<HTMLElement | null>(null);
+const pinTop = ref(0);
+let opener: HTMLElement | null = null;
+function openPin(vn: VNode, sx: number, sy: number, always = false) {
+  opener = document.activeElement as HTMLElement | null;
+  hover.value = { vn, sx, sy };
+  if (!always && !hasCard.value) return; // không có gì để bấm thì khỏi ghim
+  hover.value = { vn, sx, sy, pin: true };
+  pinTop.value = sy;
+  void placePin();
+}
+/** Thẻ nằm cạnh node, đẩy lên cho vừa khung cây (mở thẻ từ khoá thì cao thêm). */
+async function placePin() {
+  await nextTick();
+  const h = hover.value;
+  if (h?.pin && tipEl.value) pinTop.value = Math.max(4, Math.min(h.sy, hRef.value - tipEl.value.offsetHeight - 4));
+}
+/** Esc đóng thẻ trước, không để cửa sổ ẩn theo. */
+function onEsc(e: KeyboardEvent) {
+  if (e.key !== "Escape" || !hover.value?.pin || !tipEl.value?.offsetParent) return; // đang ở trang khác thì để Esc ẩn cửa sổ
+  e.stopImmediatePropagation();
+  if (tipEl.value?.contains(document.activeElement)) opener?.focus();
+  hover.value = null;
+}
+const hoverNode = computed(() => hover.value?.vn); // rê trong cùng một node thì không dịch lại
+const tipLines = computed(() => (hoverNode.value?.n.s ?? []).flatMap((x) => x.split("\n")).map((l) => ({ en: cleanStat(l), vi: statViParts(l) })));
+const hasCard = computed(() => tipLines.value.some((l) => l.vi?.some((p) => p.key && keywordCard(p.key))));
 
 const tipStyle = computed(() => {
   const h = hover.value;
@@ -550,13 +600,18 @@ const tipStyle = computed(() => {
   const st: Record<string, string> = {};
   if (h.sx > wRef.value / 2) st.right = `${wRef.value - h.sx + 14}px`;
   else st.left = `${h.sx + 14}px`;
-  if (h.sy > hRef.value / 2) st.bottom = `${hRef.value - h.sy + 14}px`;
+  if (h.pin) {
+    st.top = `${pinTop.value}px`;
+    st.maxHeight = `${hRef.value - 8}px`;
+  } else if (h.sy > hRef.value / 2) st.bottom = `${hRef.value - h.sy + 14}px`;
   else st.top = `${h.sy + 14}px`;
   return st;
 });
 
 // ---------- vòng đời ----------
 onMounted(() => {
+  window.addEventListener("keydown", onEsc, true);
+  if (!isEn()) void loadStatVi(); // có sẵn trước lần bấm node đầu tiên
   if (powerMode.value !== "off") void loadPower();
   ro = new ResizeObserver(resize);
   if (stage.value) ro.observe(stage.value);
@@ -566,6 +621,7 @@ onMounted(() => {
     .catch((e) => { loading.value = false; loadErr.value = String(e instanceof Error ? e.message : e); });
 });
 onUnmounted(() => {
+  window.removeEventListener("keydown", onEsc, true);
   ro?.disconnect();
   if (raf) cancelAnimationFrame(raf);
   buildSeq++;
@@ -605,13 +661,13 @@ onUnmounted(() => {
         <button
           v-for="c in chips" :key="c.id" class="chip" :class="{ ks: c.n.k === 'keystone' }"
           :style="c.ws ? { borderColor: SET_COLORS[c.ws] } : undefined"
-          :title="(c.n.s ?? []).join('\n')" @click="focusNode(c)"
+          :title="(c.n.s ?? []).join('\n')" @click="focusNode(c, $event.detail === 0)"
         >{{ c.n.n }}</button>
       </div>
     </template>
     <div v-if="!loadErr && powerTop.length" class="chips ptop">
       <span class="dim">Top 8 notable/keystone chưa lấy ({{ powerLabel }}):</span>
-      <button v-for="x in powerTop" :key="x.v.id" class="chip" :class="{ ks: x.v.n.k === 'keystone' }" @click="focusNode(x.v)">
+      <button v-for="x in powerTop" :key="x.v.id" class="chip" :class="{ ks: x.v.n.k === 'keystone' }" @click="focusNode(x.v, $event.detail === 0)">
         {{ x.v.n.n }} · +{{ x.pct.toFixed(1) }}%<template v-if="powerMap.get(x.v.id)?.pathDist != null"> · cách {{ powerMap.get(x.v.id)!.pathDist }} điểm</template>
       </button>
     </div>
@@ -629,13 +685,13 @@ onUnmounted(() => {
         @dblclick="fit"
       />
       <div v-if="loading" class="dim overlay">Đang tải cây passive…</div>
-      <div v-if="hover" class="tip" :style="tipStyle">
+      <div v-if="hover" ref="tipEl" class="tip" :class="{ pin: hover.pin }" :style="tipStyle">
         <div
           class="tn"
           :style="{ color: hover.vn.n.k === 'keystone' ? '#e0a63d' : hover.vn.n.k === 'notable' ? 'var(--gold)' : 'var(--text)' }"
         >{{ hover.vn.n.n }}</div>
         <div class="dim tk"><Term :en="kindTerm(hover.vn.n).en" :vi="kindTerm(hover.vn.n).vi" /></div>
-        <template v-for="(l, i) in (hover.vn.n.s ?? []).flatMap((x) => x.split('\n'))" :key="i"><div class="ts">{{ cleanStat(l) }}</div><div v-if="statVi(l)" class="tvi">{{ statVi(l) }}</div></template>
+        <template v-for="(l, i) in tipLines" :key="hover.vn.id + i"><div class="ts">{{ l.en }}</div><KeywordText v-if="l.vi" class="tv" :parts="l.vi" @resized="placePin" /></template>
         <template v-if="hover.vn.n.v">
           <div class="dim">Chọn một:</div>
           <ul class="tc"><li v-for="c in hover.vn.n.v" :key="c.id" class="ts">{{ c.s.map(cleanStat).join(", ") }}</li></ul>
@@ -643,6 +699,7 @@ onUnmounted(() => {
         <div v-if="realSet.has(hover.vn.n.id ?? hover.vn.id)" class="ta">Đã cộng (theo log)</div>
         <div v-if="hover.vn.alloc && hover.vn.n.k !== 'classStart'" class="ta"><Term en="Allocated" /><span v-if="hover.vn.ws" :style="{ color: SET_COLORS[hover.vn.ws] }"> · Weapon Set {{ hover.vn.ws }}</span></div>
         <div v-if="powerTip(hover.vn)" class="tp">{{ powerTip(hover.vn) }}</div>
+        <div v-if="hasCard && !hover.pin" class="dim">Bấm vào node để xem giải thích từ khoá</div>
       </div>
     </div>
   </div>
@@ -667,14 +724,15 @@ canvas.ptr { cursor: pointer; }
 canvas.grab { cursor: grabbing; }
 .overlay { position: absolute; left: 10px; top: 8px; }
 .tip {
-  position: absolute; z-index: 5; max-width: 280px; pointer-events: none; padding: 6px 8px;
+  position: absolute; z-index: 5; max-width: 320px; pointer-events: none; padding: 6px 8px;
   background: rgba(12, 10, 8, 0.96); border: 1px solid var(--border-soft); font-size: var(--fs-s);
 }
+.tip.pin { pointer-events: auto; overflow-y: auto; box-sizing: border-box; border-color: var(--border); }
 .tn { font-weight: 600; }
 .tk { font-size: var(--fs-s); margin-bottom: 3px; }
 .tc { margin: 2px 0; padding-left: 16px; }
-.ts { color: #8fb4ff; }
-.tvi { color: var(--dim); font-size: var(--fs-s); margin: 0 0 3px; }
+.ts { color: #8fb4ff; font-size: var(--fs-m); }
+.tv { color: var(--text); font-size: var(--fs-m); margin: 0 0 3px; }
 .pw { display: inline-flex; align-items: center; gap: 2px; }
 .pwb { padding: 2px 9px; font-size: var(--fs-s); background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--dim); }
 .pwb:hover { background: var(--hover); }

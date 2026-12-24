@@ -2,7 +2,7 @@
 
 [English](guide.md) · **Tiếng Việt** · [Về trang chính](../README.vi.md)
 
-**Mục lục:** [10 phút đầu tiên](#10-phút-đầu-tiên) · [Nhờ AI dựng build](#nhờ-ai-dựng-build) · [Kiểm giá một món](#kiểm-giá-một-món-alte) · [Craft một món](#craft-một-món) · [Nên nâng ô nào trước](#nên-nâng-ô-nào-trước) · [Chợ](#chợ-altm) · [Trade với khách](#trade-với-khách-altt) · [Bảng hướng dẫn trong game](#bảng-hướng-dẫn-trong-game-alt1-đến-alt4) · [Tìm nhanh](#tìm-nhanh-altf) · [Item filter và lọc kho](#item-filter-và-lọc-kho) · [Khi game có patch mới](#khi-game-có-patch-mới) · [Bảng phím](#bảng-phím) · [Gặp trục trặc](#gặp-trục-trặc)
+**Mục lục:** [10 phút đầu tiên](#10-phút-đầu-tiên) · [Nhờ AI dựng build](#nhờ-ai-dựng-build) · [Kiểm giá một món](#kiểm-giá-một-món-alte) · [Dịch món](#dịch-món-altd) · [Craft một món](#craft-một-món) · [Nên nâng ô nào trước](#nên-nâng-ô-nào-trước) · [Chợ](#chợ-altm) · [Trade với khách](#trade-với-khách-altt) · [Bảng hướng dẫn trong game](#bảng-hướng-dẫn-trong-game-alt1-đến-alt4) · [Tìm nhanh](#tìm-nhanh-altf) · [Item filter và lọc kho](#item-filter-và-lọc-kho) · [Khi game có patch mới](#khi-game-có-patch-mới) · [Bảng phím](#bảng-phím) · [Gặp trục trặc](#gặp-trục-trặc)
 
 Ảnh trong bài dùng dữ liệu mẫu, không phải giá thật.
 
@@ -42,11 +42,23 @@ Rê chuột vào món đồ, bấm `Alt+E`. Không cần bấm vào món.
 | **Build khác dùng được** | Món này có hợp build nào bạn đã lưu không |
 
 Cùng phím đó dùng cho loại khác:
-- **Currency, rune, essence:** hiện giá, có nút thêm vào kho.
+- **Currency, rune, essence:** hiện giá theo poe.ninja, 1 Divine đổi được bao nhiêu viên, có nút thêm vào kho.
 - **Unique:** hiện giá poe.ninja ngay. Chưa nhận dạng thì liệt kê các unique có thể.
 - **Waystone:** **Chạy được**, **Cẩn thận** hoặc **Bỏ**, kèm mod nào nguy hiểm với build của bạn.
 
 **Mẹo:** bấm nhanh qua nhiều món cũng được, app bỏ các món trước và chỉ tính món cuối.
+
+## Dịch món (`Alt+D`)
+
+<img src="images/translate-vi.png" width="420" alt="Bảng Dịch món: dòng tiếng Anh, bên dưới là câu tiếng Việt">
+
+Rê chuột vào món đồ, bấm `Alt+D`. Mỗi dòng chỉ số có câu tiếng Việt bên dưới. Từ có gạch chân thì bấm vào để xem giải thích. Phím này không kiểm giá; muốn xem giá thì bấm **Kiểm giá món này**.
+
+Câu tiếng Việt cũng hiện ở các chỗ khác trong app:
+- **Cây passive:** bấm vào một node, thẻ của node đứng yên để bạn đọc và bấm từ khoá.
+- **Build → Skill:** bấm tên gem để xem chỉ số theo level của gem.
+
+Vài câu ít gặp chưa có bản dịch, app để nguyên tiếng Anh.
 
 ## Craft một món
 
@@ -64,7 +76,7 @@ Tỉ lệ là **ước tính**: GGG chưa công bố trọng số mod của bả
 
 1. **Build → Nâng cấp → Nên nâng ô nào trước?** App thử từng ô ngay trên máy, khoảng 10 giây mỗi ô, rồi xếp theo mức tăng.
 2. Bấm vào một ô để tính trọng số: chỉ số nào đáng tiền nhất cho ô đó.
-3. Đặt ngân sách rồi tìm. Kết quả xếp theo mức tăng, hoặc theo mức tăng trên mỗi Exalted.
+3. Đặt ngân sách rồi tìm. App chấm 10 món đắt nhất vẫn trong ngân sách. Kết quả xếp theo mức tăng, hoặc theo mức tăng trên mỗi Exalted.
 
 ## Chợ (`Alt+M`)
 
@@ -135,6 +147,7 @@ Vài ngày đầu sau patch, Path of Building và ExileDB có thể chưa theo k
 | Phím | Làm gì |
 |---|---|
 | `Alt+E` | Kiểm giá món đang rê chuột |
+| `Alt+D` | Dịch chỉ số của món sang tiếng Việt |
 | `Alt+M` | Chợ |
 | `Alt+T` | Bật, tắt bảng Trade |
 | `Alt+F` | Tìm nhanh |

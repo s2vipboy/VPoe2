@@ -452,6 +452,8 @@ export interface CurrencyQuote {
   fromCache: boolean;
   /** "ninja" | "trade"; null với Exalted. */
   source?: string | null;
+  /** Rất ít người đổi: giá dễ lệch. */
+  thin: boolean;
 }
 export interface PriceResult {
   cached: boolean;

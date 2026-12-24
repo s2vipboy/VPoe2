@@ -14,7 +14,7 @@ const slots = ref<string[]>([]);
 const slot = ref("");
 const draft = ref<UpgradeDraft | null>(null);
 const result = ref<UpgradeResult | null>(null);
-const budget = ref<number | null>(null);
+const budget = ref<number | null>(50);
 const instant = ref(false);
 const sortBy = ref<"score" | "ratio">("score");
 const busy = ref<"" | "slots" | "draft" | "search">("");
@@ -126,6 +126,7 @@ async function openMarket() {
 
 /** 6 dòng đang bật đầu tiên = nhóm count khi tìm trong app (GUEST_COUNT_MAX ở upgrade.rs). */
 const topIds = computed(() => new Set((draft.value?.weights ?? []).filter((w) => w.enabled).slice(0, 6).map((w) => w.id)));
+const need = computed(() => Math.min(draft.value?.countMin ?? 1, Math.max(1, topIds.value.size)));
 const maxWeight = computed(() => Math.max(0.0001, ...(draft.value?.weights.map((w) => Math.abs(w.weight)) ?? [0])));
 
 function setNum(target: { weight: number } | UpgradeDraft, key: "weight" | "minWeight", ev: Event) {
@@ -217,19 +218,19 @@ function cls(v: number | null): string {
       <div class="row uf-opts">
         <label>Điểm tối thiểu
           <input class="uf-num" type="number" step="any" :value="r2(draft.minWeight)" @change="setNum(draft, 'minWeight', $event)" /></label>
-        <label>Ngân sách (Ex)
+        <label title="Quy đổi ra Exalted, tính cả món rao bằng Chaos và Divine. App chấm 10 món đắt nhất vẫn trong ngân sách; để trống thì chấm 10 món rẻ nhất.">Ngân sách (Ex)
           <input class="uf-num" type="number" min="0" step="any" :value="budget ?? ''" @input="setBudget" /></label>
         <label><input v-model="instant" type="checkbox" /> Chỉ Instant Buyout</label>
         <label v-if="charLevel != null" title="Chỉ món có yêu cầu cấp ≤ cấp nhân vật hiện tại"><input v-model="capLevel" type="checkbox" /> ≤ lv nhân vật ({{ charLevel }})</label>
         <label title="Tìm trong app: món phải có ít nhất bấy nhiêu mod trong 6 mod đầu đang bật (viền vàng)">Ít nhất
-          <select :value="draft.countMin || 2" @change="draft.countMin = Number(($event.target as HTMLSelectElement).value)">
+          <select :value="need" @change="draft.countMin = Number(($event.target as HTMLSelectElement).value)">
             <option v-for="k in Math.max(1, topIds.size)" :key="k" :value="k">{{ k }}</option>
           </select> / {{ topIds.size }} mod</label>
       </div>
       <div class="row">
         <button :disabled="!!busy" @click="search">Tìm trên chợ</button>
         <IconBtn icon="external" tip="Mở trang chợ của GGG (dùng toàn bộ trọng số, cần đăng nhập ở đó)" :disabled="!!busy" @click="openMarket" />
-        <Hint :text="`Tìm trong app (không đăng nhập): chợ GGG không cho khách dùng trọng số, nên app tìm món có ≥ ${draft.countMin || 2} trong ${topIds.size} mod viền vàng, rồi PoB2 chấm 10 món rẻ nhất. Nút mở chợ dùng toàn bộ trọng số — cần đăng nhập ở trang chợ của GGG.`" />
+        <Hint :text="`Tìm trong app (không đăng nhập): chợ GGG không cho khách dùng trọng số, nên app tìm món có ≥ ${need} trong ${topIds.size} mod viền vàng, rồi PoB2 chấm 10 món đắt nhất trong ngân sách. Nút mở chợ dùng toàn bộ trọng số — cần đăng nhập ở trang chợ của GGG.`" />
         <span v-if="busy === 'search'" class="dim">Đang tìm…</span>
         <span v-else-if="result" class="dim">{{ result.league }}<template v-if="result.cached"> (cache)</template></span>
       </div>

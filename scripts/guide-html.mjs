@@ -71,7 +71,7 @@ const T = {
   vi: {
     title: "Hướng dẫn VPoe2", tag: "Overlay cho Path of Exile 2 biết build của bạn", dl: "Tải VPoe2", src: "Mã nguồn", g: "Dùng app", a: "Nhờ AI dựng build", other: "English", to: "en", lang: "Ngôn ngữ",
     lead: "Soi một món là biết nên mặc hay bán. Trade bằng vài lần bấm. Nhờ AI chỉnh build ngay trên máy bạn, đo bằng số thật.",
-    keys: [["Alt+E", "Soi món đồ"], ["Alt+M", "Chợ"], ["Alt+T", "Trade"], ["Alt+F", "Tìm nhanh"], ["Alt+1", "Nhiệm vụ"], ["Alt+2", "Skill & Passive"], ["Alt+3", "Endgame"], ["Alt+4", "Atlas"]],
+    keys: [["Alt+E", "Soi món đồ"], ["Alt+D", "Dịch món"], ["Alt+M", "Chợ"], ["Alt+T", "Trade"], ["Alt+F", "Tìm nhanh"], ["Alt+1", "Nhiệm vụ"], ["Alt+2", "Skill & Passive"], ["Alt+3", "Endgame"], ["Alt+4", "Atlas"]],
     foot: "Dự án của người chơi, miễn phí, không thuộc và không được Grinding Gear Games xác nhận. Tên, hình ảnh và dữ liệu Path of Exile 2 thuộc về Grinding Gear Games.",
   },
   en: {

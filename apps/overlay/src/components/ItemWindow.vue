@@ -18,12 +18,16 @@ import CraftBaseCard from "./item/CraftBaseCard.vue";
 import CurrencyQuote from "./item/CurrencyQuote.vue";
 import UniquePrice from "./item/UniquePrice.vue";
 import WaystoneInfo from "./item/WaystoneInfo.vue";
+import ItemTranslate from "./item/ItemTranslate.vue";
 import { loadSheet } from "../statsStore";
 import { usePrice } from "./item/usePrice";
 
 void loadCurrencyIcons();
 
 const state = ref<AppState | null>(null);
+/** "translate" (phím Dịch món): chỉ hiện bản dịch, không nạp giá, không gọi pob2. */
+type Mode = "price" | "translate";
+const mode = ref<Mode>("price");
 const text = ref("");
 const item = ref<ParsedItem | null>(null);
 const itemError = ref<string | null>(null);
@@ -71,7 +75,8 @@ const waystoneLines = computed(() => {
   return [...it.enchants, ...it.runes, ...it.implicits, ...it.explicits, ...it.crafted];
 });
 
-function setItem(t: string, it: ParsedItem | null, err: string | null) {
+function setItem(t: string, it: ParsedItem | null, err: string | null, m: Mode = "price") {
+  mode.value = m;
   text.value = t;
   item.value = it;
   itemError.value = err;
@@ -81,8 +86,8 @@ function setItem(t: string, it: ParsedItem | null, err: string | null) {
   stackEx.value = uniqueEx.value = null;
   itemSeq.value++;
   checkSeq.value++;
-  price.reset(it && !isCurrency(it) ? t : "");
-  void loadWantWords();
+  price.reset(m === "price" && it && !isCurrency(it) ? t : "");
+  if (m === "price") void loadWantWords();
 }
 
 function onSkipped(reason: string) {
@@ -94,7 +99,7 @@ function onSkipped(reason: string) {
 async function paste() {
   try {
     const c = await api.readClipboardOnce();
-    setItem(c.text, c.item, c.error);
+    setItem(c.text, c.item, c.error, mode.value);
   } catch (e) {
     itemError.value = String(e);
   }
@@ -132,7 +137,7 @@ function onKey(e: KeyboardEvent) {
   const t = e.target as HTMLElement | null;
   // Enter = Tìm; trên nút và danh sách chọn thì giữ hành vi của chúng.
   if (e.key === "Enter") {
-    if (!e.repeat && !t?.closest("button, select, textarea, summary, [role=button]")) void price.search();
+    if (mode.value === "price" && !e.repeat && !t?.closest("button, select, textarea, summary, [role=button]")) void price.search();
     return;
   }
   if (e.key !== "Escape") return;
@@ -187,10 +192,13 @@ onMounted(async () => {
       checkSeq.value++; // kết quả pob2 đang hiện là của build cũ
     }),
     await watchPrefs(),
-    await getCurrentWebviewWindow().listen<{ text: string; item: ParsedItem | null; error?: string | null }>("item-copied", (ev) => {
-      setItem(ev.payload.text, ev.payload.item, ev.payload.error ?? null);
+    await getCurrentWebviewWindow().listen<{ text: string; item: ParsedItem | null; error?: string | null; mode?: Mode }>("item-copied", (ev) => {
+      setItem(ev.payload.text, ev.payload.item, ev.payload.error ?? null, ev.payload.mode);
     }),
-    await listen<{ reason: string }>("item-copy-skipped", (ev) => onSkipped(trRust(ev.payload.reason))),
+    await listen<{ reason: string; mode?: Mode }>("item-copy-skipped", (ev) => {
+      if (!item.value) mode.value = ev.payload.mode ?? "price";
+      onSkipped(trRust(ev.payload.reason));
+    }),
     await listen("prefs-changed", () => { void api.getState().then((s) => (state.value = s)); }),
     await getCurrentWindow().onFocusChanged(({ payload: focused }) => {
       if (!focused && !pinned.value && state.value?.config.closeItemOnBlur) void close();
@@ -209,16 +217,17 @@ onUnmounted(() => {
 
 <template>
   <div ref="root" class="shell">
-    <ItemHeader :item="item" :unique="unique" :pinned="pinned" @pin="togglePin" @close="close" />
+    <ItemHeader :item="item" :unique="unique" :pinned="pinned" :title="mode === 'translate' ? 'Dịch món' : 'Kiểm giá'" @pin="togglePin" @close="close" />
 
     <div ref="body" class="content"><div ref="inner">
       <div v-if="skipNotice" class="warnbox">{{ skipNotice }}</div>
       <div v-if="itemError" class="errbox">{{ itemError }}</div>
-      <Empty v-if="!item" icon="tag" text="Rê chuột vào món đồ rồi bấm Alt+E">
+      <Empty v-if="!item" icon="tag" :text="mode === 'translate' ? 'Rê chuột vào món đồ rồi bấm phím Dịch món' : 'Rê chuột vào món đồ rồi bấm Alt+E'">
         <button type="button" @click="paste">Dán món từ clipboard</button>
       </Empty>
 
-      <template v-if="item">
+      <ItemTranslate v-if="item && mode === 'translate'" :key="itemSeq" :item="item" :text="text" @price="setItem(text, item, null)" />
+      <template v-else-if="item">
         <WaystoneInfo v-if="isWaystone" :lines="waystoneLines" :text="text" />
         <CurrencyQuote v-if="currency" :item="item" :seq="itemSeq" @value="stackEx = $event" @add="addToStash" />
         <CraftBaseCard v-if="isBase" :item-class="item.itemClass" :text="text" :seq="checkSeq" />

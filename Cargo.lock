@@ -10,7 +10,7 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "advisor-cli"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "advisor-core",
  "anyhow",
@@ -22,7 +22,7 @@ dependencies = [
 
 [[package]]
 name = "advisor-core"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "pob2-client",
  "serde",
@@ -1910,7 +1910,7 @@ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
 name = "item-text"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2850,7 +2850,7 @@ dependencies = [
 
 [[package]]
 name = "pob2-client"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2860,7 +2860,7 @@ dependencies = [
 
 [[package]]
 name = "poe2-overlay"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "advisor-core",
  "arboard",

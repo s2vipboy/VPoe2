@@ -14,6 +14,7 @@ import { cleanStat } from "../../statVi";
 import { emitTo } from "@tauri-apps/api/event";
 import { diffPassives } from "../../tree/milestoneDiff";
 import Term from "../ui/Term.vue";
+import GemDetail from "../gems/GemDetail.vue";
 import GemIcon from "../gems/GemIcon.vue";
 import { gemInfo } from "../../gems";
 
@@ -142,6 +143,11 @@ const skills = computed(() => {
   return st.gems.filter((g) => g.length).map((g) => ({ main: g[0], sup: g.slice(1) }));
 });
 
+/** Gem đang mở chỉ số trong danh sách, theo tên và nhóm. */
+const gemOpen = ref<{ i: number; name: string } | null>(null);
+const isOpen = (i: number, name: string) => gemOpen.value?.i === i && gemOpen.value.name === name;
+const openGem = (i: number, name: string) => { gemOpen.value = isOpen(i, name) ? null : { i, name }; };
+
 const names = (d: ReturnType<typeof diffPassives>) => d.notables.map((c) => c.name);
 const chips = computed(() => win.value.flatMap((w) => w.d.notables.map((c) => ({ ...c, lvl: w.m.level }))));
 
@@ -204,13 +210,14 @@ const gemTip = computed(() => [
       <section v-if="skills.length || gems?.add.length || gems?.del.length">
         <h3>Gem</h3>
         <div v-for="(s, i) in skills" :key="i" class="sg-row">
-          <div class="ms-skrow">
+          <button type="button" class="gb ms-skrow" :aria-expanded="isOpen(i, s.main)" @click="openGem(i, s.main)">
             <GemIcon v-if="gemInfo(s.main)" :name="s.main" :size="18" />
             <span class="ms-sk gem-name">{{ s.main }}</span>
-          </div>
+          </button>
           <div v-if="s.sup.length" class="sup">
-            <span v-for="x in s.sup" :key="x" class="ms-g gem-name"><GemIcon v-if="gemInfo(x)" :name="x" :size="14" />{{ x }}</span>
+            <button v-for="x in s.sup" :key="x" type="button" class="gb ms-g gem-name" :aria-expanded="isOpen(i, x)" @click="openGem(i, x)"><GemIcon v-if="gemInfo(x)" :name="x" :size="14" />{{ x }}</button>
           </div>
+          <GemDetail v-if="gemOpen?.i === i && [s.main, ...s.sup].includes(gemOpen.name)" :name="gemOpen.name" :char-level="lv" @close="gemOpen = null" />
         </div>
         <div v-if="gems && (gems.add.length || gems.del.length)" class="ms-gems" :title="gemTip">
           Đổi ở L{{ gems.at }}:
@@ -310,6 +317,8 @@ const gemTip = computed(() => [
 .nx-l { flex: none; width: 34px; color: var(--dim); font-variant-numeric: tabular-nums; }
 .off { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s1); }
 .off button { min-height: 28px; }
+.gb { min-height: 28px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.gb:hover, .gb[aria-expanded="true"] { color: var(--text); text-decoration: underline dotted; text-underline-offset: 3px; }
 .sg-row { margin: var(--s1) 0; }
 .sup { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-left: 24px; color: var(--dim); font-size: var(--fs-s); }
 </style>

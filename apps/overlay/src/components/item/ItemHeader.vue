@@ -7,7 +7,7 @@ import { rarityColor } from "../../rarity";
 import Icon from "../icons/Icon.vue";
 import Tip from "../ui/Tip.vue";
 
-const props = defineProps<{ item: ParsedItem | null; unique: UniqueInfo | null; pinned: boolean }>();
+const props = defineProps<{ item: ParsedItem | null; unique: UniqueInfo | null; pinned: boolean; title: string }>();
 defineEmits<{ (e: "pin"): void; (e: "close"): void }>();
 
 const icon = computed(() => {
@@ -70,7 +70,7 @@ const open = (page: string | null | undefined) => { if (page) api.openExiledb(pa
   <header class="ih" data-tauri-drag-region>
     <img v-if="icon" :src="icon" alt="" />
     <div class="t" data-tauri-drag-region>
-      <div class="name" :style="{ color }" data-tauri-drag-region>{{ item ? item.name ?? item.baseType : "Kiểm giá" }}</div>
+      <div class="name" :style="{ color }" data-tauri-drag-region>{{ item ? item.name ?? item.baseType : title }}</div>
       <div v-if="item" class="facts">
         {{ facts }}
         <span v-if="item.corrupted" class="low">Corrupted</span>

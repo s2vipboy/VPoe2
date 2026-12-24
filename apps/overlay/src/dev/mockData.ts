@@ -7,6 +7,7 @@ const ago = (min: number) => new Date(Date.now() - min * 60000).toISOString();
 
 const ACTION_ROWS: [string, string, string, string, boolean][] = [
   ["price", "Kiểm giá", "Trong game", "Alt+E", false],
+  ["translate", "Dịch món", "Trong game", "Alt+D", false],
   ["search", "Tìm nhanh", "Trong game", "Alt+F", false],
   ["shop", "Chợ: tìm món, đổi currency", "Trong game", "Alt+M", false],
   ["quest", "Nhiệm vụ", "Bảng", "Alt+1", false],
@@ -149,8 +150,17 @@ export function makeData(scene: string) {
     corrupted: false, unidentified: false, properties: [["Armour", "142"]], advanced: false,
     mods: ["20% increased Movement Speed", "+62 to maximum Life"].map((t) => ({ kind: "explicit" as const, name: null, tier: null, tags: [], text: [t], ranges: [], rollPct: null })),
   };
+  const line = (kind: "implicit" | "rune" | "prefix" | "suffix", tier: number | null, text: string) => ({ kind, name: null, tier, tags: [], text: [text], ranges: [], rollPct: null });
+  const gearItem: ParsedItem = {
+    ...rare, itemClass: "Quarterstaves", name: "Foe Scratch", baseType: "Gothic Quarterstaff", itemLevel: 60, properties: [], advanced: true,
+    mods: [
+      line("rune", null, "Adds 13 to 16 Fire Damage"), line("implicit", null, "Ambushing Hits with this weapon inflict Bleeding"),
+      line("prefix", 4, "70% increased Elemental Damage with Attacks"), line("prefix", 3, "Adds 5 to 86 Lightning Damage"),
+      line("suffix", 2, "+2 to Level of all Melee Skills"), line("suffix", 5, "Grants 2 Life per Enemy Hit"), line("suffix", 1, "Sample line without a translation"),
+    ],
+  };
   const currency: ParsedItem = {
-    ...rare, itemClass: "Stackable Currency", rarity: "Currency", name: "Exalted Orb", baseType: null,
+    ...rare, itemClass: "Stackable Currency", rarity: "Currency", name: "Exalted Orb", baseType: null, itemLevel: null, reqLevel: null,
     stackSize: [12, 20], mods: [], explicits: [], properties: [],
   };
 
@@ -177,5 +187,5 @@ export function makeData(scene: string) {
       .map((t) => ({ kind: "explicit" as const, name: null, tier: null, tags: [], text: [t], ranges: [], rollPct: null })),
   };
 
-  return { gear: null as GearStatus | null, state, build, snapshot, journal, sheet, rare, currency, waystone, inventory, diagnostics, actions, panels, empty, bad };
+  return { gear: null as GearStatus | null, state, build, snapshot, journal, sheet, rare, gearItem, currency, waystone, inventory, diagnostics, actions, panels, empty, bad };
 }

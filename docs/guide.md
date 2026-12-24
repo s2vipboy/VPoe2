@@ -42,7 +42,7 @@ Hover an item and press `Alt+E`. No click needed.
 | **Useful for other builds** | Whether the item fits another build you saved |
 
 The same key works for other things:
-- **Currency, runes, essences:** shows the price, with a button to add them to your stash list.
+- **Currency, runes, essences:** shows the poe.ninja price and how many you get for 1 Divine, with a button to add them to your stash list.
 - **Uniques:** shows the poe.ninja price at once. If unidentified, it lists the uniques it could be.
 - **Waystones:** **Runnable**, **Careful** or **Skip**, with the mods that are dangerous for your build.
 
@@ -64,7 +64,7 @@ Chances are **estimates**: GGG has not published the 1.0 mod weights.
 
 1. **Build → Upgrades → Which slot should I upgrade first?** The app tests each slot on your PC, about 10 seconds each, and ranks them by gain.
 2. Click a slot to calculate weights: which stats are worth the most there.
-3. Set a budget and search. Results are sorted by gain, or by gain per Exalted.
+3. Set a budget and search. The app scores the 10 most expensive items within it. Results are sorted by gain, or by gain per Exalted.
 
 ## Market (`Alt+M`)
 
@@ -135,6 +135,7 @@ In the first days after a patch, Path of Building and ExileDB may lag behind, so
 | Key | Action |
 |---|---|
 | `Alt+E` | Check the item under the mouse |
+| `Alt+D` | Show the item's stats in Vietnamese (Vietnamese interface only) |
 | `Alt+M` | Market |
 | `Alt+T` | Trade panel on or off |
 | `Alt+F` | Quick search |

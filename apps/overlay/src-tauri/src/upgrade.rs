@@ -37,7 +37,7 @@ pub struct UpgradeDraft {
     pub weights: Vec<WeightRow>,
     /// Nhánh `filters` (type/misc) do PoB2 sinh, giữ nguyên khi dựng query.
     pub extra: Value,
-    /// Tìm trong app (khách, không đăng nhập): số mod tối thiểu phải có trong nhóm `count`. 0 → mặc định 2.
+    /// Tìm trong app (khách, không đăng nhập): số mod tối thiểu phải có trong nhóm `count`. Bản nháp mới: `COUNT_MIN`.
     #[serde(default)]
     pub count_min: u32,
 }
@@ -161,6 +161,10 @@ pub fn draft_from_generated(slot: &str, v: &Value) -> Result<UpgradeDraft, Strin
                     let id = f.get("id")?.as_str()?.to_owned();
                     let weight = f.pointer("/value/weight").and_then(Value::as_f64)?;
                     let text = stat_text(&id).map_or_else(|| id.clone(), str::to_owned);
+                    // Mod chỉ có trên Unique (Mageblood…): để lại thì đồ Rare không bao giờ khớp.
+                    if text.starts_with("Legacy of ") {
+                        return None;
+                    }
                     Some(WeightRow { id, text, weight, enabled: true })
                 })
                 .collect::<Vec<_>>()
@@ -180,7 +184,7 @@ pub fn draft_from_generated(slot: &str, v: &Value) -> Result<UpgradeDraft, Strin
         min_weight,
         weights,
         extra,
-        count_min: 0,
+        count_min: COUNT_MIN,
     })
 }
 
@@ -188,17 +192,19 @@ pub fn draft_from_generated(slot: &str, v: &Value) -> Result<UpgradeDraft, Strin
 /// Số mod tối đa trong nhóm `count` khi tìm không đăng nhập (đo 14/12: 6 mod qua; nhóm `weight` luôn bị từ chối
 /// "Query is too complex … Logging in will increase this limit" kể cả 2 mod).
 pub const GUEST_COUNT_MAX: usize = 6;
+/// Số mod tối thiểu phải khớp khi người dùng chưa chọn.
+const COUNT_MIN: u32 = 3;
 
 /// Query cho nút "Tìm trên chợ" trong app (khách): nhóm `count` gồm tối đa 6 dòng đang bật đầu tiên (PoB2 đã sắp theo
-/// đóng góp giảm dần), cần ít nhất `count_min` dòng; sắp theo giá tăng dần. PoB2 chấm lại 10 tin đầu.
+/// đóng góp giảm dần), cần ít nhất `count_min` dòng. Có ngân sách thì lấy món đắt nhất vẫn trong ngân sách (món rẻ nhất
+/// hầu như luôn là đồ bỏ); không có thì lấy món rẻ nhất. PoB2 chấm lại 10 tin đầu.
 pub fn search_query_from_upgrade(d: &UpgradeDraft, budget: Option<f64>, instant: bool, max_level: Option<u32>) -> Value {
     let mut q = query_from_upgrade(d, budget, instant, max_level);
     let filters: Vec<Value> =
         d.weights.iter().filter(|w| w.enabled).take(GUEST_COUNT_MAX).map(|w| json!({ "id": w.id })).collect();
-    let need = if d.count_min == 0 { 2 } else { d.count_min as usize };
-    let need = need.clamp(1, filters.len().max(1));
+    let need = (d.count_min as usize).clamp(1, filters.len().max(1));
     q["query"]["stats"] = json!([{ "type": "count", "value": { "min": need }, "filters": filters }]);
-    q["sort"] = json!({ "price": "asc" });
+    q["sort"] = json!({ "price": if budget.is_some_and(|b| b > 0.0) { "desc" } else { "asc" } });
     // PoB2 sinh `mirrored: false` (bool); trade2 dạng chuẩn là `{option:"false"}`.
     if let Some(m) = q["query"]["filters"].pointer_mut("/misc_filters/filters/mirrored") {
         if m.is_boolean() {
@@ -231,7 +237,8 @@ pub fn query_from_upgrade(d: &UpgradeDraft, budget: Option<f64>, instant: bool, 
         .collect();
     let mut extra = if d.extra.is_object() { d.extra.clone() } else { json!({}) };
     if let Some(b) = budget.filter(|b| *b > 0.0) {
-        set_filter(&mut extra, "trade_filters", "price", json!({ "option": "exalted", "max": b }));
+        // Không ghi `option`: chợ hiểu là "quy đổi Exalted", gồm cả tin rao bằng Chaos và Divine.
+        set_filter(&mut extra, "trade_filters", "price", json!({ "max": b }));
     }
     if let Some(n) = max_level {
         set_filter(&mut extra, "req_filters", "lvl", json!({ "max": n }));
@@ -582,6 +589,18 @@ mod tests {
     }
 
     #[test]
+    fn draft_drops_unique_only_mods() {
+        let id = "explicit.stat_264262054|7";
+        assert!(stat_text(id).unwrap().starts_with("Legacy of "));
+        let g = json!({ "queryJson": { "stats": [{ "type": "weight", "filters": [
+            { "id": id, "value": { "weight": 144.0 } },
+            { "id": "explicit.stat_3299347043", "value": { "weight": 2.5 } }
+        ] }] } });
+        let d = draft_from_generated("Belt", &g).unwrap();
+        assert_eq!(d.weights.iter().map(|w| w.id.as_str()).collect::<Vec<_>>(), ["explicit.stat_3299347043"]);
+    }
+
+    #[test]
     fn query_max_level_filter() {
         let d = draft_from_generated("Ring 1", &generated(false)).unwrap();
         let q = query_from_upgrade(&d, None, false, Some(42));
@@ -604,7 +623,7 @@ mod tests {
         assert!(q["query"]["filters"].get("trade_filters").is_none());
         let q = query_from_upgrade(&d, Some(50.0), true, None);
         assert_eq!(q["query"]["status"]["option"], "securable");
-        assert_eq!(q["query"]["filters"]["trade_filters"]["filters"]["price"], json!({ "option": "exalted", "max": 50.0 }));
+        assert_eq!(q["query"]["filters"]["trade_filters"]["filters"]["price"], json!({ "max": 50.0 }));
         assert!(q["query"]["filters"]["type_filters"].is_object());
     }
 
@@ -633,12 +652,13 @@ mod tests {
         let q = search_query_from_upgrade(&d, None, false, None);
         let g = &q["query"]["stats"][0];
         assert_eq!(g["type"], "count");
-        assert_eq!(g["value"]["min"], 2);
+        assert_eq!(g["value"]["min"], 3);
         let f = g["filters"].as_array().unwrap();
         assert_eq!(f.len(), GUEST_COUNT_MAX);
         assert!(f.iter().all(|x| x.get("value").is_none()));
         assert_eq!(f[0]["id"], d.weights[0].id.as_str());
         assert_eq!(q["sort"], json!({ "price": "asc" }));
+        assert_eq!(search_query_from_upgrade(&d, Some(50.0), false, None)["sort"], json!({ "price": "desc" }));
         d.count_min = 9;
         assert_eq!(search_query_from_upgrade(&d, None, false, None)["query"]["stats"][0]["value"]["min"], 6);
     }
@@ -679,6 +699,23 @@ mod tests {
         assert_eq!(r[0].as_ref().unwrap().reason.as_deref(), Some("no"));
         assert_eq!(r[1].as_ref().unwrap().score, Some(0.098));
         assert!(r[2].is_none());
+    }
+
+    /// Chợ thật, 1 search + 1 fetch: `UPG_DIR=<build> UPG_SLOT="Ring 1" UPG_MAX=<Exalted> cargo test live_find -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn live_find() {
+        pob2svc::accept_from_env();
+        let env = |k: &str| std::env::var(k).unwrap_or_default();
+        let (dir, slot) = (std::path::PathBuf::from(env("UPG_DIR")), env("UPG_SLOT"));
+        let d = upgrade_draft_blocking(&dir, &slot).unwrap();
+        for w in d.weights.iter().take(10) {
+            eprintln!("  {:7.2} {}", w.weight, w.text);
+        }
+        let limiter = Mutex::new(Limiter::default());
+        let r = upgrade_search_blocking(&dir, &d, env("UPG_MAX").parse().ok(), false, Some(env("UPG_LVL").parse().unwrap_or(100)), &env("UPG_LEAGUE"), &std::env::temp_dir().join("upg-prices.json"), &limiter).unwrap();
+        eprintln!("{slot}: {} tin, {}", r.total, r.url);
+        println!("{}", serde_json::to_string(&r.listings).unwrap());
     }
 
     /// Cần daemon pob2 đang chạy: `cargo test -p poe2-overlay -- --ignored upgrade`.

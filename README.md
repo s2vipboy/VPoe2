@@ -57,6 +57,7 @@ The app tests every slot on your build, ranks them, then finds the best value it
 
 | | |
 |---|---|
+| **Translate item** (`Alt+D`) | Vietnamese interface only: the item's stat lines in Vietnamese, with clickable keywords; no price check |
 | **Market** (`Alt+M`) | Find items, exchange currency on the official market, watch prices. No login |
 | **Guide panels** (`Alt+1` to `Alt+4`) | Quests and rewards in your current area, the next nodes to take, endgame, bosses, Trials, Atlas |
 | **Quick search** (`Alt+F`) | Look up bosses, currency, gems, nodes and mechanics, offline |
@@ -67,10 +68,10 @@ Every hotkey can be changed. The interface comes in English and Vietnamese. **[I
 
 ## Install
 
-1. Download `VPoe2_1.0.0_x64-setup.exe` from [Releases](../../releases/latest) and run it.
+1. Download `VPoe2_1.1.0_x64-setup.exe` from [Releases](../../releases/latest) and run it.
 2. The installer is not code-signed, so Windows SmartScreen may show "Windows protected your PC". Click **More info → Run anyway**. You can compare the file with the published SHA-256 first:
    ```powershell
-   Get-FileHash .\VPoe2_1.0.0_x64-setup.exe
+   Get-FileHash .\VPoe2_1.1.0_x64-setup.exe
    ```
 3. Set the game to **Windowed Fullscreen** and follow the 3-step setup.
 4. Recommended: click **Install pob2** on the setup screen (about 60 MB). [pob2](https://github.com/Path-of-Agents/pob4agents) calculates DPS and EHP; without it, everything except build comparisons still works.

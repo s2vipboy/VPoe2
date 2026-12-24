@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import type { GemRef, SkillGroup } from "../../api";
 import { gemColors, gemInfo } from "../../gems";
 import Pill from "../ui/Pill.vue";
 import Term from "../ui/Term.vue";
 import Tip from "../ui/Tip.vue";
 import { gemVi, tagTerms } from "../../terms";
+import GemDetail from "./GemDetail.vue";
 import GemIcon from "./GemIcon.vue";
 
 import SpiritBar from "../stats/SpiritBar.vue";
@@ -19,6 +20,15 @@ interface View {
   main: GemRef | null;
   supports: GemRef[];
   isMain: boolean;
+}
+
+/** Gem đang mở chỉ số: "<nhóm>:<vị trí>", gem chính ở vị trí -1. */
+const open = ref<string | null>(null);
+const toggle = (k: string) => { open.value = open.value === k ? null : k; };
+watch(() => JSON.stringify(props.groups), () => { open.value = null; });
+function opened(v: View, i: number): GemRef | null {
+  const [g, j] = (open.value ?? "").split(":").map(Number);
+  return g !== i || !open.value ? null : j < 0 ? v.main : (v.supports[j] ?? null);
 }
 
 const isSupport = (g: GemRef) => gemInfo(g.name)?.support ?? false;
@@ -63,13 +73,14 @@ const persistent = (g: GemRef) => { const i = gemInfo(g.name); return !!i?.persi
     </div>
     <div v-else-if="spiritFree != null" class="sg-top"><Pill color="var(--k-spirit)">Spirit dư: {{ spiritFree }}</Pill></div>
     <div class="sg-grid">
-      <div v-for="(v, i) in views" :key="i" class="sg-card" :class="{ off: !v.g.enabled }">
-        <Tip v-if="v.main" class="sg-tipwrap">
-          <div class="sg-head" :class="{ off: !v.main.enabled }">
+      <template v-for="(v, i) in views" :key="i">
+      <div class="sg-card" :class="{ off: !v.g.enabled }">
+        <Tip v-if="v.main" class="sg-tipwrap" :disabled="open === `${i}:-1`">
+          <button type="button" class="sg-b sg-head" :class="{ off: !v.main.enabled }" :aria-expanded="open === `${i}:-1`" @click="toggle(`${i}:-1`)">
             <GemIcon :name="v.main.name" :size="24" />
             <span class="sg-name" :style="{ color: color(v.main) }" :class="{ strike: !v.main.enabled }">{{ v.main.name }}</span>
             <span v-if="lq(v.main)" class="sg-lq">{{ lq(v.main) }}</span>
-          </div>
+          </button>
           <template #tip>
             <div class="sg-tt">
               <b>{{ v.main.name }}</b>
@@ -86,12 +97,12 @@ const persistent = (g: GemRef) => { const i = gemInfo(g.name); return !!i?.persi
           <span v-if="v.g.label" class="dim">{{ v.g.label }}</span>
         </div>
         <div v-if="v.supports.length" class="sg-sup">
-          <Tip v-for="(s, j) in v.supports" :key="j" class="sg-tipwrap">
-            <div class="sg-s" :class="{ off: !s.enabled }">
+          <Tip v-for="(s, j) in v.supports" :key="j" class="sg-tipwrap" :disabled="open === `${i}:${j}`">
+            <button type="button" class="sg-b sg-s" :class="{ off: !s.enabled }" :aria-expanded="open === `${i}:${j}`" @click="toggle(`${i}:${j}`)">
               <GemIcon :name="s.name" :size="16" :support="isSupport(s) ? true : undefined" />
               <span class="sg-sn" :class="{ strike: !s.enabled }">{{ s.name }}</span>
               <span v-if="persistent(s)" class="sg-sp">Spirit</span>
-            </div>
+            </button>
             <template #tip>
               <div class="sg-tt">
                 <b>{{ s.name }}</b>
@@ -103,6 +114,8 @@ const persistent = (g: GemRef) => { const i = gemInfo(g.name); return !!i?.persi
           </Tip>
         </div>
       </div>
+      <GemDetail v-if="opened(v, i)" class="sg-det" :name="opened(v, i)!.name" :level="opened(v, i)!.level" @close="open = null" />
+      </template>
     </div>
   </div>
 </template>
@@ -112,6 +125,10 @@ const persistent = (g: GemRef) => { const i = gemInfo(g.name); return !!i?.persi
 .sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-items: start; }
 .sg-card { background: #1c1b19; border: 1px solid var(--border-soft); border-radius: 10px; padding: 8px 10px; min-width: 0; }
 .sg-card.off, .off { opacity: 0.4; }
+.sg-det { grid-column: 1 / -1; }
+.sg-b { width: 100%; min-height: 28px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sg-b:hover .sg-sn, .sg-b[aria-expanded="true"] .sg-sn { color: var(--text); }
+.sg-b:hover .sg-name, .sg-b:hover .sg-sn { text-decoration: underline dotted; text-underline-offset: 3px; }
 .sg-tipwrap { display: block; min-width: 0; }
 .sg-head { display: flex; gap: 6px; align-items: center; min-width: 0; }
 .sg-name { font-weight: 700; font-size: var(--fs-m); min-width: 0; flex: 1; overflow-wrap: anywhere; line-height: 1.2; }
@@ -119,7 +136,7 @@ const persistent = (g: GemRef) => { const i = gemInfo(g.name); return !!i?.persi
 .sg-meta { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin-top: 4px; font-size: var(--fs-s); }
 .sg-trig { font-style: italic; color: var(--dim); }
 .strike { text-decoration: line-through; }
-.sg-sup { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-soft); }
+.sg-sup { display: flex; flex-direction: column; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-soft); }
 .sg-s { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .sg-sn { font-size: var(--fs-s); line-height: 14px; color: var(--dim); min-width: 0; overflow-wrap: anywhere; }
 .sg-sp { font-size: var(--fs-s); color: var(--k-spirit); margin-left: auto; }

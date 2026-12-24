@@ -1,18 +1,23 @@
 <script setup lang="ts">
-// Dòng chỉ số: tiếng Anh nguyên gốc như trong game; rê chuột mới hiện giải thích tiếng Việt.
+// Dòng chỉ số: tiếng Anh nguyên gốc như trong game; rê chuột mới hiện câu tiếng Việt, từ khoá trong đó bấm được ra thẻ giải thích.
 // Bật "Tiếng Việt bên cạnh thuật ngữ" trong Cài đặt thì hiện luôn bên dưới.
 import { computed } from "vue";
-import { statVi } from "../../statVi";
+import { keywordCard, statViParts } from "../../statVi";
 import { showViInline } from "../../uiPrefs";
+import KeywordText from "./KeywordText.vue";
 import Tip from "./Tip.vue";
 
 const props = defineProps<{ text: string }>();
-const vi = computed(() => statVi(props.text));
+const parts = computed(() => statViParts(props.text));
+const hasCard = computed(() => !!parts.value?.some((p) => p.key && keywordCard(p.key)));
 </script>
 
 <template>
-  <Tip v-if="vi && !showViInline" :text="vi"><span class="tvi">{{ text }}</span></Tip>
-  <span v-else>{{ text }}<span v-if="vi" class="st-vi">{{ vi }}</span></span>
+  <Tip v-if="parts && !showViInline" :interactive="hasCard">
+    <span class="tvi">{{ text }}</span>
+    <template #tip="{ replace }"><KeywordText :parts="parts" @resized="replace" /></template>
+  </Tip>
+  <span v-else>{{ text }}<span v-if="parts" class="st-vi"><KeywordText :parts="parts" /></span></span>
 </template>
 
 <style scoped>

@@ -7,6 +7,8 @@ import { makeData } from "./mockData";
 import { shopMocks } from "./mockShop";
 import { tradeMocks } from "./mockTrade";
 
+const CURRENCY_TEXT = "Item Class: Stackable Currency\nRarity: Currency\nExalted Orb\n--------\nStack Size: 12/20\n--------\nAugments a Rare item with a new random modifier";
+
 /** Kết quả cài filter giả (spec 30). */
 const val = (kind: string, base: string, label: string, ex: number, ilvl = 0) => ({ kind, base, label, ex, ilvl, mixed: false });
 const FILTER_REPORT = {
@@ -70,8 +72,11 @@ export function install(): void {
   const label = q.get("w") ?? "main";
   if (q.get("tab")) localStorage.setItem("overlayTab", q.get("tab")!); // chụp ảnh hướng dẫn
   const d = makeData(q.get("s") ?? "");
-  const item = q.get("item") === "currency" ? d.currency : q.get("item") === "waystone" ? d.waystone : q.get("item") === "magic" ? { ...d.rare, rarity: "Magic", name: null, baseType: "Virile Sapphire Ring", itemClass: "Rings", itemLevel: 81, properties: [] } : q.get("item") === "unique" ? { ...d.rare, rarity: "Unique", name: "Unique bịa A", unidentified: !!q.get("unid") } : d.rare;
+  const item = q.get("item") === "currency" ? d.currency : q.get("item") === "waystone" ? d.waystone : q.get("item") === "gear" ? d.gearItem : q.get("item") === "magic" ? { ...d.rare, rarity: "Magic", name: null, baseType: "Virile Sapphire Ring", itemClass: "Rings", itemLevel: 81, properties: [] } : q.get("item") === "unique" ? { ...d.rare, rarity: "Unique", name: "Unique bịa A", unidentified: !!q.get("unid") } : d.rare;
   const clip = { text: `Item Class: ${item.itemClass}\nRarity: ${item.rarity}\n${item.name}`, item, error: null };
+
+  // `?w=item&mode=translate`: như vừa bấm phím Dịch món.
+  if (q.get("mode") === "translate") setTimeout(() => void emit("item-copied", { ...clip, text: q.get("item") === "currency" ? CURRENCY_TEXT : clip.text, mode: "translate" }), 800);
 
   // Cửa sổ trong suốt trên nền game: giả bằng nền rêu tối.
   document.documentElement.style.background = "#2f3a30";
@@ -132,7 +137,7 @@ export function install(): void {
       note: null, queried: 0, ninjaAt: d.snapshot.readAt, ninjaTypes: [], ninjaLines: 3, ninjaCalls: 1,
       items: d.inventory.currency.map((c) => ({ name: c.name, id: null, image: null, count: c.count, unitExalted: 1, totalExalted: c.count, source: "ninja", change7: 14 })),
     }),
-    currency_quote: () => ({ name: "Exalted Orb", unitExalted: 1, divineExalted: 120, image: null, at: d.snapshot.readAt, source: "ninja", samples: 0, fromCache: false }),
+    currency_quote: () => ({ name: "Greater Regal Orb", unitExalted: 2.46, divineExalted: 298.2, thin: false, image: null, at: d.snapshot.readAt, source: "ninja", samples: 0, fromCache: false }),
     get_last_item: () => (d.empty ? null : clip),
     read_clipboard_once: () => clip,
     measure_build: () => d.sheet,
@@ -186,8 +191,19 @@ export function install(): void {
     wear_item: async (a) => { await new Promise((r) => setTimeout(r, 800)); d.gear = { at: Math.floor(Date.now() / 1000), worn: [a.slot] }; void emit("build-changed"); return d.gear; },
     wear_undo: () => { d.gear = null; void emit("build-changed"); return null; },
     trade_sound_test: () => {},
+    upgrade_draft: (a) => ({ slot: a.slot, stat: "FullDPS", ehpWeight: 0.5, equippedItem: "Hate Coil", category: null, rarity: null, minWeight: 24, extra: {}, countMin: 3,
+      weights: ["# to maximum Life", "#% to Fire Resistance", "#% to Lightning Resistance", "Adds # to # Physical Damage to Attacks"].map((text, i) => ({ id: `m${i}`, text, weight: 5 - i, enabled: true })) }),
     upgrade_room: async (a) => { await new Promise((r) => setTimeout(r, 400)); if (d.bad) throw "PoB2 không đo được (lỗi giả)"; return ROOMS[a.slot] ?? { slot: a.slot, item: "Dusk Claw", unique: false, dps: -1.8, ehp: 5.8, mods: ["+33% to Lightning Resistance"] }; },
     unique_price: (a: any) => ({ at: Math.floor(Date.now() / 1000) - 7200, divine: 303, matches: a.name ? [{ name: a.name, base: a.base, ex: 957, listings: 23 }] : [{ name: "Unique bịa A", base: a.base, ex: 957, listings: 23 }, { name: "Unique bịa B", base: a.base, ex: 2.4, listings: 310 }] }),
+    anoint_rank: () => ({ equipped: "Sample Amulet", currentAnoint: null, stat: "TotalDPS", tried: 2, zero: 0, invalid: 0, rows: [
+      { name: "A Debt to Darkness", nodeId: 47569, recipe: ["Greed", "Guilt", "Suffering"], dpsPct: 2.1, ehpPct: 0, scoreDelta: 2, valid: true, reason: null },
+      { name: "Abasement", nodeId: 7338, recipe: ["Paranoia", "Despair", "Fear"], dpsPct: 0, ehpPct: 1.4, scoreDelta: 1, valid: true, reason: null },
+    ] }),
+    // Dòng mẫu tự viết theo dạng của ExileDB, không phải số thật.
+    gamedata_lookup: (a) => (a.kind !== "gems" || a.name === "Rage" ? null : { name: a.name, page: "https://exiledb.com/gems/sample", levels: [1, 10, 20].map((level) => ({
+      level, requiredLevel: level * 3, cost: `${level + 5} Mana`,
+      lines: ["Adds 13 to 16 Fire Damage", `${level}% increased Elemental Damage with Attacks`, "Aftershock: Adds 5 to 86 Lightning Damage", "Aftershock: Sample line without a translation"],
+    })) }),
     autostart_get: () => false,
     "plugin:app|version": () => "0.1.0",
     ...tradeMocks(d.state.config, d.bad, d.empty),

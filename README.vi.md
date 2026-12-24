@@ -57,6 +57,7 @@ App thử từng ô đồ trên build của bạn rồi xếp hạng, sau đó t
 
 | | |
 |---|---|
+| **Dịch món** (`Alt+D`) | Từng dòng chỉ số kèm câu tiếng Việt, từ khoá bấm ra giải thích; không kiểm giá |
 | **Chợ** (`Alt+M`) | Tìm món, đổi currency trên chợ chính thức, theo dõi giá. Không cần đăng nhập |
 | **Bảng hướng dẫn** (`Alt+1` đến `Alt+4`) | Nhiệm vụ và phần thưởng ở vùng đang đứng, node nên cộng tiếp, endgame, boss, Trial, Atlas |
 | **Tìm nhanh** (`Alt+F`) | Tra boss, currency, gem, node, cơ chế; không cần mạng, gõ không dấu được |
@@ -67,10 +68,10 @@ Mọi phím đổi được. Giao diện có tiếng Việt và tiếng Anh; tê
 
 ## Cài đặt
 
-1. Tải `VPoe2_1.0.0_x64-setup.exe` ở [Releases](../../releases/latest) rồi chạy.
+1. Tải `VPoe2_1.1.0_x64-setup.exe` ở [Releases](../../releases/latest) rồi chạy.
 2. Bộ cài chưa có chữ ký số nên Windows SmartScreen có thể báo "Windows protected your PC". Bấm **More info → Run anyway**. Muốn chắc hơn thì so mã SHA-256 với mã ghi ở trang tải:
    ```powershell
-   Get-FileHash .\VPoe2_1.0.0_x64-setup.exe
+   Get-FileHash .\VPoe2_1.1.0_x64-setup.exe
    ```
 3. Để game ở **Windowed Fullscreen** rồi làm theo 3 bước thiết lập.
 4. Nên có: [pob2](https://github.com/Path-of-Agents/pob4agents) để tính DPS và EHP. Bấm **Cài pob2** ở màn thiết lập, khoảng 60 MB. Không có pob2 thì app vẫn chạy, chỉ thiếu phần so với build.

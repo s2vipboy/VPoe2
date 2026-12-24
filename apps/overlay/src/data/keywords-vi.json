@@ -1,0 +1,1465 @@
+{
+  "source": "https://repoe-fork.github.io/poe2/keywords.min.json (1.0.1.2.2)",
+  "patch": "1.0.1",
+  "checkedAt": "2026-12-24",
+  "entries": {
+    "Hit": {
+      "term": "Hit",
+      "short": "Một cú đánh trúng, gây sát thương ngay một lần. Ngược với sát thương rút dần theo thời gian.",
+      "notes": ["Hit càng mạnh thì Bleeding, Ignite, Poison sinh ra từ nó càng mạnh.", "Dòng chỉ tăng Hit Damage không tăng thêm lần nữa cho phần sát thương rút dần."],
+      "related": ["DamagingAilments", "Critical", "Block", "Evasion"]
+    },
+    "Attack": {
+      "term": "Attack",
+      "short": "Kỹ năng đánh, thường bằng vũ khí đang cầm. Spell không phải Attack.",
+      "notes": ["Sát thương gốc, tốc độ đánh và tỉ lệ Critical lấy từ vũ khí, trừ khi kỹ năng ghi khác.", "Attack gây được mọi loại sát thương, không chỉ Physical."],
+      "related": ["Spell", "MartialWeapon", "Melee", "Projectile"]
+    },
+    "Physical": {
+      "term": "Physical Damage",
+      "short": "Sát thương vật lý. Mặc định là loại duy nhất bị Armour giảm, thay vì bị Resistance giảm.",
+      "notes": ["Phần lớn đến từ đòn đánh bằng vũ khí, nhưng một số Spell cũng gây Physical.", "Dạng rút dần theo thời gian của nó là Bleeding."],
+      "related": ["Armour", "Bleeding", "ArmourBreak", "DamageTypes"]
+    },
+    "Presence": {
+      "term": "Presence",
+      "short": "Vùng quanh nhân vật, mặc định bán kính 4 mét. Nhiều hiệu ứng chỉ có tác dụng trong vùng này.",
+      "notes": ["Muốn vùng rộng hơn phải có dòng Presence Area. Dòng tăng vùng của kỹ năng không giúp được."],
+      "related": ["Aura", "Allies"]
+    },
+    "Spell": {
+      "term": "Spell",
+      "short": "Kỹ năng phép. Attack không phải Spell.",
+      "notes": ["Sát thương gốc, tốc độ niệm và tỉ lệ Critical nằm trong chính kỹ năng.", "Sát thương, tốc độ đánh và tỉ lệ Critical có sẵn của vũ khí không cộng vào Spell."],
+      "related": ["Attack", "Critical", "Trigger"]
+    },
+    "Critical": {
+      "term": "Critical Hit",
+      "short": "Đòn chí mạng, mặc định gây gấp đôi sát thương.",
+      "notes": ["Attack thường lấy tỉ lệ gốc của vũ khí; Spell lấy tỉ lệ ghi trên kỹ năng.", "\"increased\" nhân trên tỉ lệ gốc: gốc 5%, tăng 60% thì thành 8%, không phải 65%."],
+      "related": ["CriticalDamageBonus", "Hit", "CriticalWeakness"]
+    },
+    "Fire": {
+      "term": "Fire Damage",
+      "short": "Sát thương lửa, một trong ba loại Elemental. Bị Fire Resistance giảm.",
+      "notes": ["Hit bằng Fire gây Flammability, từ đó có cơ hội Ignite. Fire càng cao thì cơ hội càng lớn."],
+      "related": ["Ignite", "Flammability", "Resistances", "ElementalDamage"]
+    },
+    "Minion": {
+      "term": "Minion",
+      "short": "Quân do bạn gọi ra, đi theo và đánh cùng bạn. Minion được tính là Allies.",
+      "notes": ["Minion loại Persistent chiếm một phần Spirit suốt thời gian hoạt động."],
+      "related": ["Allies", "Spirit", "Persistent", "Companion"]
+    },
+    "Charges": {
+      "term": "Charges",
+      "short": "Điểm tích luỹ, có ba loại: Endurance, Frenzy, Power. Tự nó không cho gì, chỉ để kỹ năng hoặc hiệu ứng khác tiêu.",
+      "notes": ["Mặc định giữ tối đa 3 điểm mỗi loại.", "Tồn tại 15 giây; nhận thêm một điểm cùng loại thì tính lại từ đầu."],
+      "related": ["Consume"]
+    },
+    "EnergyShield": {
+      "term": "Energy Shield",
+      "short": "Lớp khiên chịu sát thương thay cho Life. Không bị mất khiên trong một lúc ngắn thì nó hồi lại nhanh.",
+      "notes": ["Chaos Damage trừ Energy Shield gấp đôi.", "Bleeding và Poison bỏ qua khiên, trừ thẳng vào Life."],
+      "related": ["ESRecharge", "Chaos", "Bleeding", "Poison"]
+    },
+    "Armour": {
+      "term": "Armour",
+      "short": "Giảm sát thương phải chịu từ Hit. Mặc định chỉ có tác dụng với Physical.",
+      "notes": ["Đỡ đòn nhỏ rất tốt, đỡ đòn lớn kém hơn hẳn."],
+      "related": ["Physical", "Hit", "ArmourBreak"]
+    },
+    "Lightning": {
+      "term": "Lightning Damage",
+      "short": "Sát thương sét, một trong ba loại Elemental. Bị Lightning Resistance giảm.",
+      "notes": ["Hit bằng Lightning có cơ hội gây Shock. Lightning càng cao thì cơ hội càng lớn."],
+      "related": ["Shock", "Resistances", "ElementalDamage"]
+    },
+    "Flask": {
+      "term": "Flask",
+      "short": "Bình hồi Life hoặc Mana. Dùng không mất bình, chỉ tốn điểm nạp của bình.",
+      "notes": ["Giết quái để nạp lại; quái Rare và Unique nạp nhiều hơn.", "Checkpoint và giếng nạp đầy. Bình phải nằm trong ô Flask mới giữ được điểm nạp."],
+      "related": ["Charm", "Power", "Rarity"]
+    },
+    "Resistances": {
+      "term": "Resistance",
+      "short": "Kháng: giảm sát thương của đúng loại đó. Có bốn loại: Fire, Cold, Lightning, Chaos.",
+      "notes": ["Có mức trần; phần vượt trần không giảm thêm sát thương.", "Kháng Fire, Cold, Lightning bị trừ dần theo tiến độ cốt truyện. Hay chết thì xem chỗ này trước."],
+      "related": ["MaximumResistances", "ElementalDamage", "Chaos", "Penetration"]
+    },
+    "Cold": {
+      "term": "Cold Damage",
+      "short": "Sát thương băng, một trong ba loại Elemental. Bị Cold Resistance giảm.",
+      "notes": ["Hit bằng Cold gây Chill và tích dần đến Freeze.", "Cold không tích được Heavy Stun."],
+      "related": ["Chill", "Freeze", "Resistances", "ElementalDamage"]
+    },
+    "BuffMagnitude": {
+      "term": "Magnitude",
+      "short": "Độ mạnh của một Buff hoặc Debuff, tức là các con số mà nó đặt lên mục tiêu.",
+      "notes": ["Magnitude tính theo người gây ra. Effect thường tính theo người đang mang. Hai phần này nhân với nhau."],
+      "related": ["Buff", "Debuff", "BuffEffect"]
+    },
+    "Gain": {
+      "term": "Gain as extra",
+      "short": "Nhận thêm một phần sát thương dưới dạng loại khác. Phần gốc vẫn giữ nguyên.",
+      "notes": ["Phần nhận thêm ăn dòng của loại mới, không ăn dòng riêng của loại gốc (trừ khi hai loại trùng nhau). Ví dụ nhận thêm Cold từ Physical thì ăn dòng Cold, không ăn dòng Physical.", "Sát thương rút dần theo thời gian không dùng được Gain."],
+      "related": ["Conversion", "DamageTypes"]
+    },
+    "Recently": {
+      "term": "Recently",
+      "short": "Trong 4 giây vừa qua.",
+      "notes": [],
+      "related": []
+    },
+    "Chaos": {
+      "term": "Chaos Damage",
+      "short": "Sát thương hỗn mang, không thuộc nhóm Elemental. Bị Chaos Resistance giảm.",
+      "notes": ["Trừ Energy Shield gấp đôi.", "Ít gặp nhất trong năm loại sát thương."],
+      "related": ["Poison", "EnergyShield", "Resistances", "DamageTypes"]
+    },
+    "ElementalDamage": {
+      "term": "Elemental Damage",
+      "short": "Tên chung của ba loại sát thương: Fire, Cold và Lightning.",
+      "notes": ["Physical và Chaos không thuộc nhóm này."],
+      "related": ["Fire", "Cold", "Lightning", "Resistances"]
+    },
+    "Projectile": {
+      "term": "Projectile",
+      "short": "Vật bay do Attack hoặc Spell bắn ra, chạm vào mục tiêu là trúng.",
+      "notes": ["Bắn nhiều viên cùng lúc thì mỗi mục tiêu chỉ trúng một viên trong loạt đó, trừ khi kỹ năng ghi khác."],
+      "related": ["Pierce", "Fork", "Chain", "Attack"]
+    },
+    "Bleeding": {
+      "term": "Bleeding",
+      "short": "Chảy máu: mất Life dần vì Physical Damage. Bỏ qua Energy Shield.",
+      "notes": ["Phải có dòng cho cơ hội gây Bleeding; đánh Physical không thì không tự gây.", "Mỗi giây gây 30% phần Physical của Hit, tính trước khi mục tiêu giảm trừ; mặc định 5 giây trên người chơi, 8 giây trên mục tiêu khác. Mục tiêu di chuyển hoặc Bleeding bị Aggravated thì gây thêm 100%.", "Dòng tăng sát thương của bạn không tăng thêm trực tiếp cho Bleeding. Thứ chỉ tác dụng lên Hit, như Armour Break, cũng không giúp."],
+      "related": ["Physical", "Aggravate", "Ailments", "EnergyShield"]
+    },
+    "Evasion": {
+      "term": "Evasion",
+      "short": "Cho cơ hội né hẳn một Hit, không chịu gì từ đòn đó.",
+      "notes": ["Cơ hội né còn tuỳ Accuracy của kẻ đánh: Accuracy càng cao càng khó né."],
+      "related": ["Accuracy", "Hit", "Deflect"]
+    },
+    "Allies": {
+      "term": "Allies",
+      "short": "Đồng minh: người chơi khác, Minion và những gì chiến đấu cùng bạn mà có chỉ số riêng.",
+      "notes": ["Bạn không phải đồng minh của chính mình, nên dòng chỉ ghi Allies không tác dụng lên bạn."],
+      "related": ["Minion", "Presence", "Companion"]
+    },
+    "Curse": {
+      "term": "Curse",
+      "short": "Lời nguyền làm mục tiêu yếu đi rõ rệt. Mặc định mỗi mục tiêu chỉ mang một Curse.",
+      "notes": ["Quái càng hiếm càng ít bị ảnh hưởng: Magic nhân bớt 15%, Rare 30%, Unique 50%."],
+      "related": ["Debuff", "Mark", "Rarity"]
+    },
+    "Ignite": {
+      "term": "Ignite",
+      "short": "Bốc cháy: chịu Fire Damage liên tục, mặc định trong 5 giây.",
+      "notes": ["Mỗi giây gây 20% phần Fire của Hit đã gây ra nó, nên Hit có Fire càng cao thì Ignite càng đau.", "Cơ hội Ignite tuỳ vào Flammability đang có trên mục tiêu.", "Dòng tăng sát thương của bạn không tăng thêm trực tiếp cho Ignite. Thứ chỉ tác dụng lên Hit, như Penetration, cũng không giúp; Shock trên mục tiêu thì có thể."],
+      "related": ["Fire", "Flammability", "Ailments", "BuffMagnitude"]
+    },
+    "Rage": {
+      "term": "Rage",
+      "short": "Điểm cuồng nộ: mỗi điểm nhân thêm 1% Attack Damage. Mặc định tối đa 30 điểm.",
+      "notes": ["Cứ 0,2 giây mất 1 điểm. Vừa nhận Rage hoặc vừa chịu sát thương thì ngừng mất trong 4 giây.", "Nhận Rage từ Hit chỉ tính một Hit mỗi 0,5 giây."],
+      "related": ["Attack", "Hit"]
+    },
+    "Rarity": {
+      "term": "Rarity",
+      "short": "Độ hiếm của món đồ hoặc quái: Normal (xám), Magic (xanh dương), Rare (vàng), Unique (nâu).",
+      "notes": ["Quái càng hiếm thường càng khó.", "Dòng \"Rarity of Items found\" là chuyện khác: nó làm đồ rơi ra dễ hiếm hơn."],
+      "related": ["ItemRarity", "Power"]
+    },
+    "Block": {
+      "term": "Block",
+      "short": "Đỡ được đòn: chặn toàn bộ sát thương của Hit đó.",
+      "notes": ["Vẫn chịu phần Stun của đòn đã đỡ.", "Đang Stunned hoặc Frozen thì không Block được.", "Đòn của boss có ánh đỏ và tiếng báo trước thì không Block được."],
+      "related": ["Hit", "Stun", "ActiveBlocking", "ChanceToBlock"]
+    },
+    "Ward": {
+      "term": "Runic Ward",
+      "short": "Lớp đỡ cuối cùng: khi sát thương sắp làm bạn hết Life, bạn còn 1 Life và Ward chịu phần còn lại.",
+      "notes": ["Ward không đủ để chịu hết phần còn lại thì vẫn chết.", "Luôn tự hồi, mặc định 5% mỗi giây.", "Chỉ đỡ sát thương, không đỡ các hiệu ứng làm mất Life trực tiếp."],
+      "related": ["CullingStrike", "EnergyShield", "LifeLoss"]
+    },
+    "Spirit": {
+      "term": "Spirit",
+      "short": "Nguồn lực để bật và giữ các kỹ năng có tác dụng thường trực. Kỹ năng đang bật chiếm một phần Spirit.",
+      "notes": ["Hai bộ vũ khí có thể có lượng Spirit khác nhau, ví dụ khi một bên cầm Sceptre."],
+      "related": ["Reservation", "Persistent", "Minion", "WeaponSets"]
+    },
+    "Freeze": {
+      "term": "Freeze",
+      "short": "Đóng băng: mục tiêu không di chuyển hay hành động được. Mặc định 4 giây, trên người chơi 2 giây.",
+      "notes": ["Hit bằng Cold tích dần thanh Freeze, đầy thì mục tiêu thành Frozen.", "Mặc định, Freeze trên quái Rare Consume được thêm 1 lần, trên Unique thêm 2 lần, rồi mới mất."],
+      "related": ["Frozen", "Cold", "Consume", "Ailments"]
+    },
+    "Poison": {
+      "term": "Poison",
+      "short": "Trúng độc: chịu Chaos Damage liên tục, mặc định trong 4 giây. Bỏ qua Energy Shield.",
+      "notes": ["Phải có dòng cho cơ hội gây Poison; gây nhiều sát thương không tự sinh ra cơ hội.", "Mỗi giây gây 20% phần Physical và Chaos của Hit, tính trước khi mục tiêu giảm trừ.", "Dòng tăng sát thương của bạn không tăng thêm trực tiếp cho Poison. Thứ chỉ tác dụng lên Hit, như Penetration, cũng không giúp."],
+      "related": ["Chaos", "Physical", "Ailments", "BuffMagnitude"]
+    },
+    "ArmourBreak": {
+      "term": "Armour Break",
+      "short": "Phá giáp: trừ bớt Armour của mục tiêu một lượng ghi trên dòng.",
+      "notes": ["Armour về 0 là Fully Broken trong 15 giây, trên người chơi 4 giây.", "Mục tiêu không phải người chơi bị Fully Broken còn chịu tăng 25% Physical Damage từ Hit.", "Người chơi phá Armour gấp 3 lần trên quái Normal, gấp 2 lần trên quái Magic."],
+      "related": ["Armour", "Physical", "Hit"]
+    },
+    "Contributes": {
+      "term": "Contributes to",
+      "short": "Cho thêm một loại sát thương được tính khi gây một Ailment. Mặc định mỗi Ailment chỉ tính vài loại nhất định.",
+      "notes": ["Ví dụ mặc định chỉ Fire tính cho Ignite. Có thêm loại khác thì cộng chung lại để tính.", "Với Bleeding và Poison, dòng này chỉ làm chúng mạnh hơn; vẫn cần dòng cho cơ hội gây."],
+      "related": ["Ailments", "DamageTypes", "BuffMagnitude"]
+    },
+    "Efficiency": {
+      "term": "Efficiency",
+      "short": "Hiệu suất: chi phí hoặc lượng chiếm dụng được chia cho chỉ số này, nên Efficiency càng cao thì càng tốn ít.",
+      "notes": ["Ví dụ Reservation Efficiency tăng 50% thì còn chiếm 67% mức gốc, tăng 100% thì còn 50%.", "Bị giảm Efficiency thì tốn nhiều hơn."],
+      "related": ["Reservation", "Spirit"]
+    },
+    "Trigger": {
+      "term": "Trigger",
+      "short": "Kỹ năng tự bật ra khi đủ điều kiện, có tác dụng ngay, không tốn thời gian đánh hay niệm.",
+      "notes": ["Trigger không được tính là bạn \"dùng\" kỹ năng.", "Một kỹ năng bị nhiều cách Trigger cùng áp vào thì bị tắt.", "Kỹ năng Channelling không Trigger được."],
+      "related": ["Invoke", "Energy", "Channelling"]
+    },
+    "Chill": {
+      "term": "Chill",
+      "short": "Nhiễm lạnh: mục tiêu bị Slow. Mặc định 8 giây, trên người chơi 2 giây.",
+      "notes": ["Độ mạnh tuỳ vào sát thương gây Chill so với Ailment Threshold của mục tiêu: thấp nhất 30%, mặc định cao nhất 50%.", "Hit bằng Cold mặc định gây được Chill, không cần dòng cho cơ hội. Hit quá nhỏ, dưới mức 30%, thì không có tác dụng."],
+      "related": ["Cold", "Slow", "AilmentThreshold", "Ailments"]
+    },
+    "Companion": {
+      "term": "Companion",
+      "short": "Loại Minion phức tạp và mạnh hơn Minion thường, chết thì tự sống lại.",
+      "notes": ["Mặc định chỉ gọi được một Companion cùng lúc, tính chung mọi loại."],
+      "related": ["Minion", "Reviving", "Allies"]
+    },
+    "Melee": {
+      "term": "Melee",
+      "short": "Đòn cận chiến: Attack đánh trúng trực tiếp bằng Strike hoặc Slam.",
+      "notes": ["Thường mạnh lên theo sát thương vũ khí hoặc tay không.", "Projectile sinh ra từ đòn Melee không tính là Melee Damage."],
+      "related": ["Strike", "Slam", "Attack", "Projectile"]
+    },
+    "AbyssalWasting": {
+      "term": "Abyssal Wasting",
+      "short": "Làm tốc độ hồi Life (Life Regeneration Rate) giảm 50% trong 6 giây.",
+      "notes": [],
+      "related": ["Debuff"]
+    },
+    "Shock": {
+      "term": "Shock",
+      "short": "Nhiễm điện: mục tiêu chịu sát thương tăng 20%. Mặc định 8 giây, trên người chơi 4 giây.",
+      "notes": ["Lightning từ Hit càng cao thì cơ hội gây Shock càng lớn.", "Mặc định, cứ gây sát thương bằng 4% Ailment Threshold của mục tiêu thì được 1% cơ hội."],
+      "related": ["Lightning", "AilmentThreshold", "Ailments"]
+    },
+    "Charm": {
+      "term": "Charm",
+      "short": "Bùa hộ thân, tự dùng khi gặp đúng điều kiện ghi trên nó và cho một hiệu ứng phòng thủ.",
+      "notes": ["Tốn điểm nạp như Flask. Mỗi quái bị giết nạp số điểm bằng nửa Power của nó.", "Checkpoint và giếng nạp đầy. Tối đa 3 ô Charm."],
+      "related": ["Flask", "Power"]
+    },
+    "CriticalDamageBonus": {
+      "term": "Critical Damage Bonus",
+      "short": "Phần sát thương cộng thêm khi ra Critical Hit. Mặc định +100%, tức là gấp đôi.",
+      "notes": [],
+      "related": ["Critical", "Hit"]
+    },
+    "LowLife": {
+      "term": "Low Life",
+      "short": "Trạng thái còn từ 35% Life tối đa trở xuống. Áp dụng cho cả người chơi và quái.",
+      "notes": [],
+      "related": ["LowMana", "CullingStrike"]
+    },
+    "LifeLeech": {
+      "term": "Life Leech",
+      "short": "Hút máu: gây sát thương bằng Hit thì hồi Life bằng một phần sát thương đó, rải trong 1 giây.",
+      "notes": ["Mỗi lúc chỉ một lần Life Leech có tác dụng, và Life đầy thì mất hết phần Leech còn lại.", "Quái cấp càng cao càng kháng Leech, bạn hút được ít hơn.", "Hit trên 40.000 sát thương chỉ được tính như 40.000."],
+      "related": ["ManaLeech", "Hit", "Recoup"]
+    },
+    "Recoup": {
+      "term": "Recoup",
+      "short": "Chịu sát thương từ Hit thì hồi lại một phần trăm lượng đã chịu, rải trong 8 giây.",
+      "notes": ["Dòng Recoup ghi rõ hồi vào đâu, ví dụ Life hay Mana."],
+      "related": ["Hit", "LifeLeech"]
+    },
+    "Strength": {
+      "term": "Strength",
+      "short": "Chỉ số sức mạnh, cần để mặc phần lớn đồ có Armour, một số vũ khí và kỹ năng thiên về Melee.",
+      "notes": ["Mỗi 1 Strength cho +2 Life tối đa.", "Không tự tăng sát thương, trừ khi có dòng ghi rõ."],
+      "related": ["Attributes", "Armour", "Melee"]
+    },
+    "Totem": {
+      "term": "Totem",
+      "short": "Cột đồng minh tự dùng kỹ năng thay bạn. Kỹ năng của nó dùng chỉ số của bạn.",
+      "notes": ["Totem không phải Minion.", "Nó có chỉ số phòng thủ riêng, có thể bị phá.", "Mặc định các loại Totem dùng chung một giới hạn số lượng."],
+      "related": ["Allies", "Limit", "Minion"]
+    },
+    "Deflect": {
+      "term": "Deflect",
+      "short": "Đỡ lệch: có cơ hội chặn 40% sát thương của một Hit.",
+      "notes": ["Cơ hội tuỳ Deflection Rating của bạn và Accuracy của kẻ đánh."],
+      "related": ["Evasion", "Accuracy", "Hit"]
+    },
+    "Thorns": {
+      "term": "Thorns",
+      "short": "Gai phản đòn: kẻ địch đánh trúng bạn bằng Melee Attack thì chịu Thorns Damage của bạn.",
+      "notes": ["Thorns là Hit nhưng không phải Attack hay Spell, nên không ăn các dòng riêng của hai loại đó."],
+      "related": ["Hit", "Melee", "Attack"]
+    },
+    "Blind": {
+      "term": "Blind",
+      "short": "Mù: Accuracy và Evasion Rating đều bị nhân bớt 20%. Kéo dài 4 giây, trừ khi ghi khác.",
+      "notes": [],
+      "related": ["Accuracy", "Evasion", "Stealth"]
+    },
+    "Equipped": {
+      "term": "Equipped",
+      "short": "Đồ đang mặc trên người: vũ khí, giáp, đai lưng, trang sức.",
+      "notes": ["Flask, Charm, Skill Gem và Jewel không bao giờ được tính là Equipped."],
+      "related": ["Equipment", "EquipArmour"]
+    },
+    "Impale": {
+      "term": "Impale",
+      "short": "Debuff do Hit gây ra, lưu lại 30% phần Physical của Hit đó. Attack Hit sau rút ra để cộng vào sát thương.",
+      "notes": ["Phần cộng vào là Physical và không tăng thêm được nữa.", "Mỗi Hit chỉ rút một Impale, cái mạnh trước. Mặc định mỗi mục tiêu mang tối đa 20.", "Hit có khả năng gây Impale thì không rút được Impale."],
+      "related": ["Physical", "Debuff", "Hit", "Poison"]
+    },
+    "Intelligence": {
+      "term": "Intelligence",
+      "short": "Chỉ số trí tuệ, cần để mặc phần lớn đồ có Energy Shield, một số vũ khí và kỹ năng thiên về phép.",
+      "notes": ["Mỗi 1 Intelligence cho +2 Mana tối đa.", "Không tự tăng sát thương, trừ khi có dòng ghi rõ."],
+      "related": ["Attributes", "EnergyShield", "Spell"]
+    },
+    "Surpassing": {
+      "term": "Surpassing Chance",
+      "short": "Loại cơ hội được phép vượt 100%: mỗi 100% là chắc chắn xảy ra một lần, phần lẻ là cơ hội thêm một lần nữa.",
+      "notes": ["Ví dụ 215% nghĩa là chắc chắn 2 lần, và 15% cơ hội có lần thứ ba.", "Cơ hội thường thì mặc định dừng ở 100%."],
+      "related": ["Lucky", "Unlucky"]
+    },
+    "Strike": {
+      "term": "Strike",
+      "short": "Đòn Melee đánh trúng trực tiếp bằng vũ khí hoặc cơ thể. Slam không phải Strike.",
+      "notes": [],
+      "related": ["Melee", "Slam", "AncestralBoost", "Combo"]
+    },
+    "Reservation": {
+      "term": "Reservation",
+      "short": "Giữ chỗ: kỹ năng đang bật chiếm một phần nguồn lực, không dùng phần đó vào việc khác được.",
+      "notes": ["Thường chiếm Spirit, đôi khi là Life hoặc Mana.", "Mức tối đa của nguồn lực đó không đổi."],
+      "related": ["Spirit", "Efficiency"]
+    },
+    "Sprint": {
+      "term": "Sprint",
+      "short": "Chạy nhanh: mặc định tăng 50% tốc độ di chuyển.",
+      "notes": ["Trúng Hit khi đang Sprint thì bị Heavy Stun và ngã."],
+      "related": ["HeavyStun", "Hit"]
+    },
+    "Accuracy": {
+      "term": "Accuracy",
+      "short": "Độ chính xác của Attack. So với Evasion của mục tiêu để ra cơ hội trúng.",
+      "notes": ["Attack của người chơi càng xa càng kém: trong 2 mét không bị trừ, xa hơn 9 mét bị nhân bớt tới 90% Accuracy."],
+      "related": ["Evasion", "Attack", "Blind"]
+    },
+    "Warcry": {
+      "term": "Warcry",
+      "short": "Tiếng thét: đếm Power của kẻ địch trong vùng rồi Empower các Melee Attack kế tiếp của bạn.",
+      "notes": ["Có loại càng đếm được nhiều Power thì càng mạnh."],
+      "related": ["Power", "Empowered", "Melee"]
+    },
+    "Exposure": {
+      "term": "Exposure",
+      "short": "Debuff trừ kháng Elemental của kẻ địch. Mặc định -30% trong 4 giây, một số nguồn ghi số khác.",
+      "notes": ["Có thể kéo kháng xuống dưới 0.", "Quái càng hiếm càng ít bị ảnh hưởng: Magic nhân bớt 15%, Rare 30%, Unique 50%."],
+      "related": ["Resistances", "Penetration", "Debuff"]
+    },
+    "Conversion": {
+      "term": "Conversion",
+      "short": "Đổi sát thương từ loại này sang loại khác. Phần đã đổi không còn là loại cũ.",
+      "notes": ["Phần đã đổi chỉ ăn dòng của loại mới, không còn ăn dòng riêng của loại cũ.", "Đổi có sẵn trong kỹ năng tính trước, các nguồn khác tính sau.", "Sát thương rút dần theo thời gian không đổi được."],
+      "related": ["Gain", "DamageTypes"]
+    },
+    "Guard": {
+      "term": "Guard",
+      "short": "Lớp đệm chịu sát thương từ Hit trước cả Life và Energy Shield, đến khi hết giờ hoặc cạn.",
+      "notes": ["Mỗi lúc chỉ có một Guard; nhận thêm thì giữ cái mạnh hơn và kéo dài thêm một phần thời gian.", "Tối đa bằng 200% Life tối đa của bạn."],
+      "related": ["Buff", "EnergyShield", "Hit"]
+    },
+    "CorruptedBlood": {
+      "term": "Corrupted Blood",
+      "short": "Debuff làm bạn mất thêm Life mỗi khi mất Life vì sát thương.",
+      "notes": ["Phần Life mất được nhân đôi đến khi hết lượng Corrupted Blood đang mang.", "Mặc định chỉ tích được tới một nửa Life tối đa.", "Hồi Life vượt mức đầy thì gỡ dần nó mà không gây hại."],
+      "related": ["LifeLoss", "Debuff", "Corrupting"]
+    },
+    "HeavyStun": {
+      "term": "Heavy Stun",
+      "short": "Choáng nặng: thanh Stun đầy thì mục tiêu bị ngắt hành động và đứng yên vài giây.",
+      "notes": ["Hit càng mạnh tích càng nhanh. Physical, và Melee của người chơi, mỗi thứ nhân thêm 50% lượng tích.", "Người chơi và Minion của họ thường không bị; riêng người chơi có thể bị trong một số lúc như giơ Shield, Parry bằng Buckler hoặc cưỡi thú.", "Vừa bị xong thì trong một lúc ngắn khó bị lại hơn."],
+      "related": ["Stun", "Physical", "Melee", "Immobilised"]
+    },
+    "Mark": {
+      "term": "Mark",
+      "short": "Dấu ấn đặt lên một kẻ địch, thường có thời hạn. Mỗi kẻ địch chỉ mang một Mark.",
+      "notes": ["Bạn có thể đánh dấu nhiều kẻ địch cùng lúc.", "Đủ điều kiện thì Mark được kích hoạt, cho thêm hiệu ứng rồi mất."],
+      "related": ["Curse", "Debuff", "Consume"]
+    },
+    "Slam": {
+      "term": "Slam",
+      "short": "Đòn nện: Melee Attack gây sát thương theo vùng thay vì chém trực tiếp bằng vũ khí.",
+      "notes": ["Sát thương của Slam vẫn là Melee Damage."],
+      "related": ["Melee", "Strike", "Aftershock"]
+    },
+    "Dexterity": {
+      "term": "Dexterity",
+      "short": "Chỉ số nhanh nhẹn, cần để mặc phần lớn đồ có Evasion, một số vũ khí và kỹ năng thiên về đánh xa.",
+      "notes": ["Mỗi 1 Dexterity cho +6 Accuracy Rating.", "Không tự tăng sát thương, trừ khi có dòng ghi rõ."],
+      "related": ["Attributes", "Evasion", "Accuracy"]
+    },
+    "Attributes": {
+      "term": "Attributes",
+      "short": "Tên chung của ba chỉ số Strength, Dexterity và Intelligence.",
+      "notes": ["Quan trọng nhất là để đủ yêu cầu mặc đồ và dùng gem.", "Mỗi chỉ số còn cho một lợi ích riêng."],
+      "related": ["Strength", "Dexterity", "Intelligence"]
+    },
+    "Lucky": {
+      "term": "Lucky",
+      "short": "May mắn: quay số hai lần, lấy kết quả tốt hơn.",
+      "notes": [],
+      "related": ["Unlucky"]
+    },
+    "StunThreshold": {
+      "term": "Stun Threshold",
+      "short": "Ngưỡng choáng của người chơi, mức gốc bằng Life tối đa. Ngưỡng càng cao càng khó bị Stun.",
+      "notes": ["Hit gây sát thương bằng hoặc hơn ngưỡng thì chắc chắn Stun. Hit nhỏ hơn thì cơ hội giảm theo; cơ hội quá thấp coi như không."],
+      "related": ["Stun", "HeavyStun"]
+    },
+    "StatConversion": {
+      "term": "Stat Conversion",
+      "short": "Đổi chỉ số này thành chỉ số khác. Phần đã đổi không còn là chỉ số cũ.",
+      "notes": ["Lấy giá trị gốc để đổi. Phần đã đổi chỉ ăn dòng phần trăm của chỉ số mới, không ăn dòng phần trăm của chỉ số cũ."],
+      "related": ["StatGain", "Conversion"]
+    },
+    "Limit": {
+      "term": "Limit",
+      "short": "Số lượng tối đa một thứ được tồn tại cùng lúc. Tạo thêm khi đã đủ thì cái cũ nhất biến mất.",
+      "notes": ["Nhiều kỹ năng dùng chung một loại Limit thì tính theo Limit của kỹ năng bạn đang dùng."],
+      "related": ["Totem", "Trap", "Banner"]
+    },
+    "DamageTypes": {
+      "term": "Damage Types",
+      "short": "Năm loại sát thương: Physical, Fire, Cold, Lightning và Chaos.",
+      "notes": [],
+      "related": ["Physical", "ElementalDamage", "Chaos"]
+    },
+    "Glory": {
+      "term": "Glory",
+      "short": "Điểm phải tích đủ mới dùng được một số kỹ năng mạnh. Mỗi kỹ năng có cách tích riêng và đếm riêng.",
+      "notes": ["Lượng nhận bằng Power của quái; mỗi quái chỉ cho một lần mỗi 0,5 giây với mỗi kỹ năng.", "15 giây không nhận thêm thì mất 2 điểm mỗi giây.", "Kỹ năng đang hoạt động thì không tích cho chính nó, trừ Banner."],
+      "related": ["Power", "Banner"]
+    },
+    "ContainsRitual": {
+      "term": "Ritual",
+      "short": "Bãi tế trong map: giết đủ quái trong vòng rồi kích hoạt để chúng sống lại và đánh lần nữa.",
+      "notes": ["Thắng thì được Tribute để đổi lấy phần thưởng gọi là Favour.", "Tốn Tribute để đổi danh sách mới, hoặc trả trước một phần để món đó hiện lại sau."],
+      "related": ["ContainsBreach", "ContainsAbyss"]
+    },
+    "Frozen": {
+      "term": "Frozen",
+      "short": "Đang bị đóng băng: không di chuyển hay hành động được.",
+      "notes": ["Bị khi thanh Freeze đầy 100%."],
+      "related": ["Freeze", "Immobilised", "Cold"]
+    },
+    "Stun": {
+      "term": "Stun",
+      "short": "Choáng: bị ngắt hành động đang làm và đứng yên một lúc.",
+      "notes": ["Light Stun rất ngắn, Hit nào cũng có thể gây, đòn càng mạnh càng dễ.", "Heavy Stun kéo dài vài giây, xảy ra khi thanh Stun đầy.", "Physical và Melee do người chơi gây ra, mỗi thứ nhân thêm 50% cơ hội Light Stun và lượng tích Heavy Stun. Đòn của quái có mức riêng."],
+      "related": ["HeavyStun", "StunThreshold", "Block"]
+    },
+    "PlayerPossessed": {
+      "term": "Possessed",
+      "short": "Người chơi được một linh thú Azmeri nhập, nhận Buff mạnh tuỳ theo con thú.",
+      "notes": ["Thỉnh thoảng có thú linh hiện ra đánh giúp.", "Mỗi lúc chỉ bị một linh thú nhập."],
+      "related": ["AzmeriSpirit", "Buff"]
+    },
+    "ESRecharge": {
+      "term": "Energy Shield Recharge",
+      "short": "Energy Shield tự nạp lại 12,5% mỗi giây, sau khi 4 giây không bị mất khiên.",
+      "notes": ["Mất thêm khiên thì ngừng nạp và phải chờ lại từ đầu.", "4 giây là mức gốc."],
+      "related": ["EnergyShield", "ESRechargeRate"]
+    },
+    "SkillSpeed": {
+      "term": "Skill Speed",
+      "short": "Tốc độ dùng của mọi kỹ năng.",
+      "notes": ["Cộng chung với tăng/giảm Attack Speed, Cast Speed, Warcry Speed và các dòng tương tự."],
+      "related": ["Attack", "Spell", "Warcry"]
+    },
+    "Flammability": {
+      "term": "Flammability",
+      "short": "Debuff do Hit bằng Fire gây ra. Nó chính là cơ hội để Hit làm mục tiêu bị Ignite.",
+      "notes": ["Cứ gây Fire Damage bằng 5% Ailment Threshold thì được 1% cơ hội. Các lần gây cộng dồn, tối đa 100%.", "Mỗi lần gây tồn tại riêng, mặc định 8 giây.", "Thứ không phải Hit như Ignited Ground chỉ gây Ignite khi tổng Flammability đạt 50%."],
+      "related": ["Ignite", "Fire", "AilmentThreshold", "IgnitedGround"]
+    },
+    "ParriedDebuff": {
+      "term": "Parried",
+      "short": "Debuff sau khi bị Parry: chịu nhân thêm 50% Attack Damage và không né được Attack. Mặc định 2 giây.",
+      "notes": [],
+      "related": ["Parry", "Debuff", "Evasion"]
+    },
+    "Pierce": {
+      "term": "Pierce",
+      "short": "Xuyên: Projectile đi xuyên qua mục tiêu mà vẫn gây sát thương.",
+      "notes": [],
+      "related": ["Projectile", "Fork", "Chain"]
+    },
+    "CullingStrike": {
+      "term": "Culling Strike",
+      "short": "Kết liễu: giết ngay kẻ địch khi Life của nó xuống tới một mức nhất định.",
+      "notes": ["Normal từ 35% trở xuống, Magic 20%, Rare 10%, Unique 5%.", "Xét mức Life trước khi trừ sát thương của Hit đó."],
+      "related": ["LowLife", "Rarity", "Ward"]
+    },
+    "ElementalInfusion": {
+      "term": "Elemental Infusion",
+      "short": "Điểm nguyên tố có được khi nhặt Remnant do một số kỹ năng tạo ra, dành cho kỹ năng khác tiêu.",
+      "notes": ["Giữ được 20 giây hoặc đến khi bị Consume. Mặc định tối đa 3 mỗi loại.", "Chỉ kỹ năng có ghi rõ mới tiêu được. Kỹ năng lặp lại thì mỗi lần tiêu riêng."],
+      "related": ["Remnant", "Consume"]
+    },
+    "Ambushing": {
+      "term": "Ambushing",
+      "short": "Đánh úp: Attack dùng khi đang Stealth và làm lộ Stealth. Hit từ đòn đó là Ambushing Hit.",
+      "notes": [],
+      "related": ["Stealth", "Shade", "Attack"]
+    },
+    "Chain": {
+      "term": "Chain",
+      "short": "Nảy: trúng một kẻ địch rồi chuyển hướng sang mục tiêu khác.",
+      "notes": ["Projectile nảy xa 6 mét, hiệu ứng khác 4 mét.", "Trong một chuỗi, mỗi kẻ địch chỉ bị nhắm một lần.", "Split, Pierce và Fork được xét trước Chain."],
+      "related": ["Projectile", "Pierce", "Fork"]
+    },
+    "Immobilised": {
+      "term": "Immobilised",
+      "short": "Không di chuyển được, ví dụ vì đang Frozen, Pinned, Heavy Stunned hoặc Electrocuted.",
+      "notes": [],
+      "related": ["Frozen", "Pinned", "HeavyStun", "Electrocute"]
+    },
+    "Pinned": {
+      "term": "Pinned",
+      "short": "Bị ghim: không di chuyển, không bị đẩy đi và không né được. Mặc định 3 giây, trên người chơi 2 giây.",
+      "notes": ["Tích dần đến khi vượt ngưỡng thì bị ghim, đồng thời bị Light Stun.", "Mặc định, trên quái Rare Consume được thêm 1 lần, trên Unique thêm 2 lần, rồi mới mất."],
+      "related": ["Immobilised", "Consume", "Stun"]
+    },
+    "Corrupted": {
+      "term": "Corrupted",
+      "short": "Món đã bị biến đổi khó lường, do rơi ra sẵn như vậy hoặc do dùng Vaal Orb.",
+      "notes": ["Phần lớn cách craft không dùng được trên món Corrupted.", "Mặc món Corrupted không bị phạt gì."],
+      "related": ["Quality", "ItemRarity"]
+    },
+    "MaximumResistances": {
+      "term": "Maximum Resistances",
+      "short": "Mức trần của kháng. Mặc định 75% cho Elemental và Chaos, nâng cao nhất tới 90%.",
+      "notes": [],
+      "related": ["Resistances", "UncappedResist"]
+    },
+    "Power": {
+      "term": "Monster Power",
+      "short": "Con số cho biết quái mạnh cỡ nào. Quái trung bình có Power là 1.",
+      "notes": ["Quái mạnh khoảng 2 đến 3, quái yếu có thể chỉ 0,5. Sau đó nhân theo độ hiếm: Magic 2 lần, Rare 5 lần.", "Unique luôn có 20 Power."],
+      "related": ["Rarity", "Warcry", "Glory", "Flask"]
+    },
+    "Shrine": {
+      "term": "Shrine",
+      "short": "Đền cổ tăng sức cho quái ở gần. Giết hết quái canh rồi chạm vào để tạm nhận sức mạnh đó.",
+      "notes": [],
+      "related": ["Presence", "Buff"]
+    },
+    "Shade": {
+      "term": "Shade",
+      "short": "Bóng của bạn, kẻ địch không phân biệt được và sẽ đánh nhầm.",
+      "notes": ["Không tự di chuyển hay hành động, nhưng lặp lại Melee Attack mà bạn dùng để Ambush nếu có mục tiêu trong tầm.", "Mặc định tồn tại 6 giây, trừ khi bị giết sớm hơn. Mặc định tối đa 3 bóng."],
+      "related": ["Ambushing", "Stealth", "Limit"]
+    },
+    "Reviving": {
+      "term": "Reviving Minion",
+      "short": "Minion chết thì tự sống lại sau một lúc ngắn.",
+      "notes": ["Con chết đầu tiên đặt đồng hồ 8 giây; các con chết sau cộng thêm ít dần: 4 giây, 2,67 giây…", "8 giây không chịu sát thương thì chúng hồi máu nhanh."],
+      "related": ["Minion", "Companion"]
+    },
+    "ContainsAbyss": {
+      "term": "Abyss",
+      "short": "Hố vực trong map: giết quái quanh các vết nứt để đóng chúng, rồi đánh đám quái Abyssal trồi lên từ hố.",
+      "notes": ["Hố đóng xong có cơ hội cho rương Abyssal Trove, có thể ra Preserved Bone để craft.", "Hố cuối cùng có cơ hội mở hầm ngầm Abyssal Depths."],
+      "related": ["ContainsBreach", "ContainsRitual"]
+    },
+    "ContainsDelirium": {
+      "term": "Delirium",
+      "short": "Bước qua gương để thả sương mù lan khắp map. Phải ở trong sương, ra ngoài thì nó tan.",
+      "notes": ["Quái Magic trong sương có thể có thêm dòng riêng; quái Rare và Unique có thể bị quỷ Delirium nhập.", "Trong sương có thể có gương nứt gọi thêm quái, và các mảnh gương cho thưởng đa dạng hơn."],
+      "related": ["MonsterModifiers", "MapBoss"]
+    },
+    "Crossbow": {
+      "term": "Crossbow",
+      "short": "Nỏ: vũ khí tầm xa hai tay, cần Strength và Dexterity.",
+      "notes": ["Đòn cơ bản đổi được bằng kỹ năng đạn (Ammunition).", "Nhiều Projectile của một kỹ năng nỏ có thể cùng trúng một mục tiêu."],
+      "related": ["Ammunition", "Reload", "Grenade", "MartialWeapon"]
+    },
+    "MartialWeapon": {
+      "term": "Martial Weapon",
+      "short": "Vũ khí dùng được để Attack.",
+      "notes": ["Gồm Axe, Bow, Claw, Crossbow, Dagger, Flail, Mace, Quarterstaff, Spear, Sword, Talisman và Trap."],
+      "related": ["Attack", "Quality"]
+    },
+    "ItemRarity": {
+      "term": "Item Rarity",
+      "short": "Độ hiếm của món đồ: Normal (xám), Magic (xanh dương), Rare (vàng), Unique (nâu).",
+      "notes": ["Magic có tối đa 1 Prefix và 1 Suffix. Rare có tối đa 3 Prefix và 3 Suffix.", "Kẻ địch càng mạnh càng dễ rơi đồ hiếm.", "Loại đồ không có bốn bậc này, như Currency, thì mỗi món có độ hiếm riêng."],
+      "related": ["Rarity", "Corrupted"]
+    },
+    "Ailments": {
+      "term": "Ailments",
+      "short": "Nhóm Debuff gắn với từng loại sát thương.",
+      "notes": ["Gồm Bleeding, Ignite, Chill, Freeze, Shock, Electrocute và Poison."],
+      "related": ["DamagingAilments", "ElementalAilments", "AilmentThreshold", "Debuff"]
+    },
+    "ElementalAilments": {
+      "term": "Elemental Ailments",
+      "short": "Năm Ailment thuộc nhóm nguyên tố: Ignite, Chill, Freeze, Shock và Electrocute.",
+      "notes": [],
+      "related": ["Ailments", "ElementalDamage", "AilmentThreshold"]
+    },
+    "AncestralBoost": {
+      "term": "Ancestral Boost",
+      "short": "Tổ tiên trợ lực, Empower cho đòn đánh.",
+      "notes": ["Với Strike: gọi hai linh hồn tổ tiên lặp lại đòn đó.", "Với kỹ năng khác: nhân thêm 30% sát thương và tăng 25% vùng tác dụng."],
+      "related": ["Strike", "Empowered", "Slam"]
+    },
+    "Onslaught": {
+      "term": "Onslaught",
+      "short": "Tăng 20% Skill Speed và 10% tốc độ di chuyển. Kéo dài 4 giây, trừ khi ghi khác.",
+      "notes": [],
+      "related": ["SkillSpeed", "Buff"]
+    },
+    "Penetration": {
+      "term": "Penetration",
+      "short": "Xuyên kháng: khi Hit của bạn gây sát thương, coi như kháng của mục tiêu thấp hơn thực tế.",
+      "notes": ["Mặc định chỉ kéo được xuống 0%, không xuống âm.", "Chỉ có tác dụng với Hit, không giúp sát thương của Ailment."],
+      "related": ["Resistances", "Hit", "Exposure"]
+    },
+    "Fork": {
+      "term": "Fork",
+      "short": "Tách đôi: Projectile chia làm hai khi trúng kẻ địch đầu tiên.",
+      "notes": ["Ở lần trúng đó nó không Split hay Pierce nữa."],
+      "related": ["Projectile", "Pierce", "Chain"]
+    },
+    "Corpse": {
+      "term": "Corpse",
+      "short": "Xác kẻ địch đã chết, một số kỹ năng và hiệu ứng dùng hoặc tiêu được.",
+      "notes": ["Xác quái Unique không phá hay tiêu được.", "Đồng minh chết thường không để lại xác dùng được."],
+      "related": ["Consume", "Undead"]
+    },
+    "Combo": {
+      "term": "Combo",
+      "short": "Điểm đếm trên một số kỹ năng, để mở kỹ năng hoặc cho thêm hiệu ứng.",
+      "notes": ["Tích bằng cách Strike kẻ địch. Sau 6 giây không tích thêm thì mất hết.", "Phải đánh bằng đúng vũ khí gắn với kỹ năng đó; đổi vũ khí là mất."],
+      "related": ["Strike", "Consume"]
+    },
+    "Consume": {
+      "term": "Consume",
+      "short": "Tiêu một hiệu ứng đang có trên kẻ địch để lấy lợi ích.",
+      "notes": ["Mỗi lúc chỉ được một lợi ích, ưu tiên của kỹ năng.", "Tiêu hết một Debuff thì kẻ địch miễn nhiễm Debuff đó 1 giây.", "Có Debuff tiêu được nhiều lần; chưa tiêu hết thì chưa miễn nhiễm."],
+      "related": ["Freeze", "Pinned", "Debuff"]
+    },
+    "Channelling": {
+      "term": "Channelling",
+      "short": "Kỹ năng giữ nút: giữ để tích sức hoặc dùng kéo dài.",
+      "notes": [],
+      "related": ["PerfectTiming", "ReadyStance", "Trigger"]
+    },
+    "Command": {
+      "term": "Command",
+      "short": "Ra lệnh cho Minion làm một hành động, bằng kỹ năng Command tương ứng. Chỉ một số Minion có.",
+      "notes": [],
+      "related": ["Minion"]
+    },
+    "Sacrifice": {
+      "term": "Sacrifice",
+      "short": "Tự bỏ đi một lượng Life, Mana hoặc Energy Shield. Không tính là chịu sát thương.",
+      "notes": ["Không có thì không bỏ được.", "Bỏ Life của mình không làm bạn xuống dưới 1 Life, nhưng bỏ Life của Minion có thể làm nó chết."],
+      "related": ["LifeLoss", "Minion"]
+    },
+    "ReadyStance": {
+      "term": "Ready Stance",
+      "short": "Thế thủ kiếm: giữ nút sau một số kỹ năng Sword để vào thế. Nhiều kỹ năng Sword mạnh hơn khi đang ở thế này.",
+      "notes": ["Giữ được mãi nhưng đi chậm hơn.", "Dùng kỹ năng khác thường làm mất thế, trừ Warcry và Mark.", "Blood Stance và Sand Stance cũng được tính là Ready Stance."],
+      "related": ["Sword", "Channelling", "Warcry"]
+    },
+    "Grenade": {
+      "term": "Grenade",
+      "short": "Lựu đạn, chỉ dùng được khi cầm Crossbow. Có hồi chiêu, đổi lại sát thương cao hoặc tác dụng mạnh.",
+      "notes": ["Thường phải chờ hết giờ ngòi nổ mới nổ, nên cần ném đón đầu.", "Grenade không Fork hay Chain được."],
+      "related": ["Crossbow", "CooldownRecovery"]
+    },
+    "ContainsBreach": {
+      "term": "Breach",
+      "short": "Khe nứt để quái từ thế giới khác tràn vào. Giết quái Breach để khe mở lâu hơn.",
+      "notes": ["Giết đủ thì khe ổn định và quái mạnh hơn ra ở giữa; diệt chúng là xong.", "Breach Hive là khe đã lan rộng: vào tới giữa rồi bảo vệ Ailith đến khi phá xong. Ailith chết thì Hive còn nguyên."],
+      "related": ["ContainsAbyss", "ContainsRitual"]
+    },
+    "Undead": {
+      "term": "Undead",
+      "short": "Xác sống, một trong các nhóm phân loại quái. Một số Minion cũng thuộc nhóm này.",
+      "notes": [],
+      "related": ["Minion", "Corpse"]
+    },
+    "Trap": {
+      "term": "Trap",
+      "short": "Bẫy: vũ khí tầm xa hai tay, cần Dexterity và Intelligence. Không đánh trực tiếp mà ném xuống đất.",
+      "notes": ["Mặc định 0,4 giây sau khi rơi thì sẵn sàng, nổ khi có kẻ địch trong 1,6 mét. Tối đa 7 bẫy.", "Kỹ năng Trap có hồi chiêu, tích được nhiều lần dùng.", "Đang Stealth thì bẫy không nổ; ném bẫy không làm lộ Stealth."],
+      "related": ["Stealth", "Limit", "MartialWeapon"]
+    },
+    "AilmentThreshold": {
+      "term": "Ailment Threshold",
+      "short": "Ngưỡng chống Elemental Ailment. Càng cao càng khó bị, và thanh Freeze, Electrocute tích càng chậm.",
+      "notes": ["Mặc định của người chơi bằng một nửa Life."],
+      "related": ["ElementalAilments", "Freeze", "Shock"]
+    },
+    "ActiveBlocking": {
+      "term": "Blocking",
+      "short": "Chủ động giơ Shield hoặc vũ khí để Block, không phụ thuộc Chance to Block.",
+      "notes": ["Có kỹ năng chỉ Block được từ một số hướng hoặc trong một tầm nhất định.", "Với các Hit còn lại, Chance to Block thường vẫn có thể áp dụng."],
+      "related": ["Block", "ChanceToBlock", "Shield"]
+    },
+    "DamagingAilments": {
+      "term": "Damaging Ailments",
+      "short": "Ba Ailment gây sát thương: Bleeding, Ignite và Poison.",
+      "notes": [],
+      "related": ["Bleeding", "Ignite", "Poison"]
+    },
+    "MonsterModifiers": {
+      "term": "Monster Modifiers",
+      "short": "Các dòng tăng sức cho quái Magic và Rare. Quái mạnh hơn nhưng rơi đồ tốt hơn.",
+      "notes": ["Magic thường có 1 dòng, Rare mặc định tối đa 4.", "Mỗi dòng làm tăng ít nhất 100% độ hiếm của đồ rơi ra.", "Azmeri Spirit, Essence và Delirium có thể thêm dòng nữa."],
+      "related": ["Rarity", "Essence", "AzmeriSpirit"]
+    },
+    "Empowered": {
+      "term": "Empowered",
+      "short": "Được trợ lực. Tự nó không cho gì, nhưng có những dòng chỉ tác dụng lên kỹ năng Empowered.",
+      "notes": [],
+      "related": ["Warcry", "AncestralBoost"]
+    },
+    "Aftershock": {
+      "term": "Aftershock",
+      "short": "Dư chấn: thêm một đợt sát thương vùng sau cú đánh đầu. Chỉ Attack Damage gây được.",
+      "notes": ["Trừ khi ghi khác, dư chấn mạnh và rộng bằng cú đầu."],
+      "related": ["Slam", "Attack"]
+    },
+    "Remnant": {
+      "term": "Remnant",
+      "short": "Vật để lại trên đất, thường do kỹ năng của người chơi tạo ra. Đi qua để nhặt và nhận lợi ích.",
+      "notes": ["Lâu không nhặt thường sẽ biến mất."],
+      "related": ["ElementalInfusion"]
+    },
+    "Hazard": {
+      "term": "Hazard",
+      "short": "Vật nguy hiểm đặt trên đất, thường do kỹ năng của người chơi tạo ra. Kẻ địch tới gần thì dính, rồi vật đó mất.",
+      "notes": [],
+      "related": ["Trap"]
+    },
+    "SupportGem": {
+      "term": "Support Gem",
+      "short": "Gem hỗ trợ, gắn vào Skill Gem để đổi hoặc tăng tác dụng của đúng kỹ năng đó.",
+      "notes": ["Một kỹ năng không dùng được nhiều Support cùng Category.", "Cùng một Lineage Support không dùng được cho nhiều kỹ năng."],
+      "related": ["Quality"]
+    },
+    "MapBoss": {
+      "term": "Map Boss",
+      "short": "Trùm của map endgame, là quái Unique có cách đánh riêng và rơi thưởng nhiều hơn.",
+      "notes": ["Hạ trùm là hoàn thành map."],
+      "related": ["PowerfulMapBoss", "Rarity"]
+    },
+    "ContainsExpedition": {
+      "term": "Expedition",
+      "short": "Khu mộ cổ Kalguuran: đặt chuỗi thuốc nổ để đào kho báu và quái lên.",
+      "notes": ["Nổ trúng Verisium Remnant thì dòng của nó áp lên quái và rương đào được cùng lúc và sau đó.", "Dùng Logbook trên Atlas có thể mở Grand Expedition, bản lớn hơn."],
+      "related": ["Runic"]
+    },
+    "Reload": {
+      "term": "Reload",
+      "short": "Nạp đạn cho Crossbow. Hết đạn thì tự nạp, hoặc dùng lại kỹ năng đạn đang bật để nạp sớm.",
+      "notes": ["Thời gian gốc theo Crossbow đang cầm; tăng Attack Speed hoặc tốc độ Reload đều có tác dụng."],
+      "related": ["Crossbow", "Ammunition"]
+    },
+    "SoulCore": {
+      "term": "Soul Core",
+      "short": "Cổ vật của đế quốc Vaal, một loại Augment.",
+      "notes": [],
+      "related": ["Rune", "Idol"]
+    },
+    "Slow": {
+      "term": "Slow",
+      "short": "Làm chậm: hành động lâu hơn. Dòng không ghi rõ chậm cái gì thì chậm mọi thứ.",
+      "notes": ["Nhiều Slow thì nhân với nhau. Quái không bị chậm xuống dưới 25% tốc độ gốc.", "Quái càng hiếm càng ít bị ảnh hưởng: Magic nhân bớt 15%, Rare 30%, Unique 50%.", "Mỗi người chơi thêm trong khu vực làm tác dụng của Slow lên mọi quái nhân bớt 10%."],
+      "related": ["Chill", "Maim", "Debuff"]
+    },
+    "Equipment": {
+      "term": "Equipment",
+      "short": "Các món có thể mặc lên người.",
+      "notes": [],
+      "related": ["Equipped", "EquipArmour"]
+    },
+    "ESRechargeRate": {
+      "term": "Energy Shield Recharge Rate",
+      "short": "Tốc độ nạp của Energy Shield, tính từ lúc đã bắt đầu nạp.",
+      "notes": ["Không làm khiên bắt đầu nạp sớm hơn."],
+      "related": ["ESRecharge", "EnergyShield"]
+    },
+    "Electrocute": {
+      "term": "Electrocute",
+      "short": "Giật điện: mục tiêu bị ngắt hành động và không làm gì được, mặc định 5 giây.",
+      "notes": ["Chỉ Lightning Hit từ kỹ năng hoặc hiệu ứng có ghi rõ mới tích được.", "Mặc định, trên quái Rare Consume được thêm 1 lần, trên Unique thêm 2 lần, rồi mới mất."],
+      "related": ["Lightning", "Immobilised", "Consume", "Ailments"]
+    },
+    "Mace": {
+      "term": "Mace",
+      "short": "Chuỳ: vũ khí Melee một tay hoặc hai tay, cần Strength.",
+      "notes": ["Thường là Slam hoặc Strike chậm, gây Physical hoặc Fire."],
+      "related": ["Slam", "MartialWeapon", "Strength"]
+    },
+    "LifeLoss": {
+      "term": "Life Loss",
+      "short": "Hiệu ứng làm mất Life trực tiếp. Không phải sát thương nên không giảm được, Energy Shield cũng không đỡ.",
+      "notes": ["Vẫn có thể làm chết.", "Hiệu ứng \"khi mất Life\" tính cả hai trường hợp: do sát thương hoặc mất trực tiếp."],
+      "related": ["EnergyShield", "Sacrifice", "CorruptedBlood"]
+    },
+    "Shapeshift": {
+      "term": "Shapeshift",
+      "short": "Biến hình thành dạng không phải người. Kỹ năng vẫn dùng chỉ số của nhân vật, trừ khi ghi khác.",
+      "notes": ["Dùng kỹ năng không hợp với dạng đang biến thì tự trở lại hình người."],
+      "related": ["Attack", "Spell"]
+    },
+    "Offering": {
+      "term": "Offering",
+      "short": "Dùng một Skeleton Minion đang có để tạo cọc xương, cọc này cho bạn hoặc Minion các Buff.",
+      "notes": ["Có loại còn gây sát thương trực tiếp.", "Cọc cũng là Minion và bị phá được; bị phá thì mất Buff."],
+      "related": ["Minion", "Buff"]
+    },
+    "Withered": {
+      "term": "Withered",
+      "short": "Mỗi tầng làm mục tiêu chịu tăng 5% sát thương rút dần theo thời gian. Tối đa 10 tầng.",
+      "notes": [],
+      "related": ["Chaos", "DamagingAilments", "Debuff"]
+    },
+    "Aggravate": {
+      "term": "Aggravate",
+      "short": "Làm Bleeding nặng hơn: luôn tính như mục tiêu đang di chuyển, nên gây thêm 100% sát thương.",
+      "notes": ["Giữ đến khi Bleeding đó hết giờ.", "Áp lên mọi Bleeding đang có trên mục tiêu, trừ khi ghi khác. Bleeding gây sau đó không được tính."],
+      "related": ["Bleeding", "Physical"]
+    },
+    "CriticalWeakness": {
+      "term": "Critical Weakness",
+      "short": "Mỗi tầng cho Hit lên mục tiêu +1% tổng tỉ lệ Critical. Tối đa 10 tầng.",
+      "notes": ["Mỗi tầng kéo dài 8 giây, trừ khi ghi khác."],
+      "related": ["Critical", "Debuff"]
+    },
+    "Surrounded": {
+      "term": "Surrounded",
+      "short": "Bị vây: có ít nhất 5 kẻ địch trong vòng 3 mét quanh bạn.",
+      "notes": ["Số kẻ địch cần thiết có thể giảm, nhưng không dưới 1."],
+      "related": ["Presence"]
+    },
+    "Unlucky": {
+      "term": "Unlucky",
+      "short": "Xui: quay số hai lần, lấy kết quả tệ hơn.",
+      "notes": [],
+      "related": ["Lucky"]
+    },
+    "Daze": {
+      "term": "Daze",
+      "short": "Choáng váng: thanh Stun của mục tiêu tích nhân thêm 50%. Kéo dài 8 giây.",
+      "notes": ["Một số kỹ năng và hiệu ứng có lợi thêm khi mục tiêu đang bị Daze."],
+      "related": ["Stun", "HeavyStun", "Debuff"]
+    },
+    "Debuff": {
+      "term": "Debuff",
+      "short": "Hiệu ứng xấu: gây sát thương hoặc làm giảm chỉ số, trong một thời gian hoặc khi còn đủ điều kiện.",
+      "notes": ["Trừ khi ghi khác, cùng loại thì không cộng dồn, chỉ cái mạnh nhất có tác dụng."],
+      "related": ["Buff", "Ailments", "Curse", "BuffMagnitude"]
+    },
+    "Plant": {
+      "term": "Plant",
+      "short": "Cây do kỹ năng Plant tạo ra. Làm cây Overgrown thì nó mạnh hơn, cách mạnh hơn ghi trên kỹ năng.",
+      "notes": ["Thường phải dùng một kỹ năng hoặc hiệu ứng khác để làm cây Overgrown."],
+      "related": ["Archon", "Storm"]
+    },
+    "Intimidate": {
+      "term": "Intimidate",
+      "short": "Doạ sợ: mục tiêu chịu sát thương tăng 10% và gây sát thương giảm 10%. Mặc định 4 giây.",
+      "notes": [],
+      "related": ["Debuff"]
+    },
+    "Energy": {
+      "term": "Energy",
+      "short": "Năng lượng của kỹ năng Meta, thường dùng để Trigger kỹ năng khác. Mỗi kỹ năng đếm riêng.",
+      "notes": ["Lượng tốn thường dựa trên thời gian dùng của kỹ năng được Trigger.", "Tác dụng trực tiếp của kỹ năng bị Trigger không sinh Energy."],
+      "related": ["Trigger", "Invoke"]
+    },
+    "PerfectTiming": {
+      "term": "Perfect Timing",
+      "short": "Thả nút đúng lúc: một số kỹ năng Channelling có thêm tác dụng nếu thả trong khoảng thời gian nhất định.",
+      "notes": ["Một số Support Gem và món đồ thay đổi được độ dài khoảng đó."],
+      "related": ["Channelling"]
+    },
+    "ManaLeech": {
+      "term": "Mana Leech",
+      "short": "Gây sát thương bằng Hit thì hồi Mana bằng một phần sát thương đó, rải trong 1 giây.",
+      "notes": ["Mỗi lúc chỉ một lần Mana Leech có tác dụng, và Mana đầy thì mất hết phần Leech còn lại.", "Quái cấp càng cao càng kháng Leech, bạn hút được ít hơn.", "Hit trên 40.000 sát thương chỉ được tính như 40.000."],
+      "related": ["LifeLeech", "Hit"]
+    },
+    "ItemArmour": {
+      "term": "Item Armour",
+      "short": "Số Armour ghi trên chính món đồ.",
+      "notes": ["Đã gồm Quality và các dòng riêng của món. Không gồm phần tăng Armour từ nơi khác."],
+      "related": ["Armour", "Quality", "EquipArmour"]
+    },
+    "EquipArmour": {
+      "term": "Equippable Armour",
+      "short": "Các món giáp mặc được: mũ, áo, găng, giày, Shield và Focus.",
+      "notes": [],
+      "related": ["Equipment", "Shield"]
+    },
+    "Knockback": {
+      "term": "Knockback",
+      "short": "Đẩy lùi kẻ địch khi trúng Hit.",
+      "notes": [],
+      "related": ["Hit", "Ammunition"]
+    },
+    "StatGain": {
+      "term": "Gain Stat as Stat",
+      "short": "Nhận thêm chỉ số B bằng một phần của chỉ số A.",
+      "notes": ["Tính từ giá trị gốc của A. Phần nhận thêm ăn dòng phần trăm của B, không ăn dòng phần trăm của A."],
+      "related": ["StatConversion", "Gain"]
+    },
+    "BuffEffect": {
+      "term": "Buff/Debuff Effect",
+      "short": "Mức tác dụng của Buff hoặc Debuff lên người đang mang nó.",
+      "notes": ["Thường do người đang mang quyết định, và nhân với Magnitude do người gây ra quyết định."],
+      "related": ["BuffMagnitude", "Buff", "Debuff"]
+    },
+    "IgnitedGround": {
+      "term": "Ignited Ground",
+      "short": "Mặt đất cháy: liên tục gây Flammability lên kẻ địch đứng trên đó, đủ 50% thì chúng bị Ignite.",
+      "notes": ["Mặc định kéo dài 4 giây, bán kính 2 mét, trừ khi ghi khác."],
+      "related": ["Ignite", "Flammability"]
+    },
+    "ShockedGround": {
+      "term": "Shocked Ground",
+      "short": "Mặt đất nhiễm điện: ai đứng trên đó bị Shock. Mặc định kéo dài 6 giây.",
+      "notes": [],
+      "related": ["Shock", "ChilledGround"]
+    },
+    "Strongbox": {
+      "term": "Strongbox",
+      "short": "Rương khoá: mở thì quái ùa ra, đánh xong mới lấy được đồ.",
+      "notes": ["Có thể thêm dòng để quái khó hơn và thưởng nhiều hơn.", "Phần lớn chỉ mở được một lần."],
+      "related": ["MonsterModifiers"]
+    },
+    "ArcaneSurge": {
+      "term": "Arcane Surge",
+      "short": "Tăng 15% Cast Speed và nhân thêm 20% tốc độ hồi Mana. Mặc định 8 giây.",
+      "notes": [],
+      "related": ["Spell", "Buff"]
+    },
+    "Buff": {
+      "term": "Buff",
+      "short": "Hiệu ứng có lợi: tăng chỉ số trong một thời gian hoặc khi còn đủ điều kiện.",
+      "notes": ["Trừ khi ghi khác, cùng loại thì không cộng dồn, chỉ cái mạnh nhất có tác dụng."],
+      "related": ["Debuff", "BuffMagnitude", "BuffEffect"]
+    },
+    "Maim": {
+      "term": "Maim",
+      "short": "Què chân: chậm 30% tốc độ di chuyển và giảm 15% Evasion Rating. Kéo dài 4 giây, trừ khi ghi khác.",
+      "notes": [],
+      "related": ["Slow", "Evasion"]
+    },
+    "Parry": {
+      "term": "Parry",
+      "short": "Gạt đòn: Block một Hit rồi đánh trả, làm kẻ địch bị Parried.",
+      "notes": ["Có khi cầm Buckler, Targe hoặc hai Sword."],
+      "related": ["ParriedDebuff", "Block", "Sword", "Shield"]
+    },
+    "Banner": {
+      "term": "Banner",
+      "short": "Cờ hiệu: bật lên rồi đánh quái để tích Glory, đầy thì cắm cờ tạo vùng Buff mạnh.",
+      "notes": ["Lượng Glory theo Power của quái bị đánh.", "Thường chỉ cắm được một cờ cùng lúc."],
+      "related": ["Glory", "Power", "Buff"]
+    },
+    "UnholyMight": {
+      "term": "Unholy Might",
+      "short": "Buff cho nhận thêm 30% toàn bộ sát thương dưới dạng Chaos Damage.",
+      "notes": [],
+      "related": ["Chaos", "Gain", "Buff"]
+    },
+    "Stealth": {
+      "term": "Stealth",
+      "short": "Ẩn thân: kẻ địch không biết bạn ở đâu. Kẻ đang đánh bạn cũng mất dấu ngay.",
+      "notes": ["Lộ khi bị phát hiện, khi gây hoặc chịu Hit, hoặc khi dùng kỹ năng. Trap và Mark không làm lộ.", "Minion hoặc Totem của bạn đánh trúng địch cũng làm lộ.", "Đang Stealth thì hồi chiêu ngừng chạy và bạn không có Presence."],
+      "related": ["Ambushing", "Shade", "Trap", "Blind"]
+    },
+    "Ammunition": {
+      "term": "Ammunition",
+      "short": "Kỹ năng đạn của Crossbow: dùng để nạp loại đạn đó, thay cho đòn cơ bản. Tự nó không bắn.",
+      "notes": ["Bắn hết đạn thì phải Reload.", "Phần lớn đạn đánh trúng trực tiếp có Knockback."],
+      "related": ["Crossbow", "Reload", "Knockback"]
+    },
+    "Overflow": {
+      "term": "Overflow",
+      "short": "Hồi tràn: phần hồi vượt mức đầy vẫn được giữ, tới 1,5 lần mức tối đa.",
+      "notes": [],
+      "related": ["EnergyShield"]
+    },
+    "SmallPassive": {
+      "term": "Small Passive",
+      "short": "Điểm thiên phú nhỏ trên cây.",
+      "notes": ["Không gồm Notable, Keystone, điểm Ascendancy và điểm cho chọn Attribute."],
+      "related": ["Attributes"]
+    },
+    "Essence": {
+      "term": "Essence",
+      "short": "Quái mạnh bị nhốt trong tinh thể. Phá tinh thể, hạ quái thì nhận Essence để craft đồ.",
+      "notes": ["Quái mang thêm dòng Essence thì rơi thêm một Essence loại đó."],
+      "related": ["MonsterModifiers"]
+    },
+    "Rune": {
+      "term": "Rune",
+      "short": "Một loại Augment, do người Kalguuran làm ra.",
+      "notes": [],
+      "related": ["SoulCore", "Idol"]
+    },
+    "UncappedResist": {
+      "term": "Uncapped Resistance",
+      "short": "Mức kháng thật khi chưa tính trần. Xem ở số trong ngoặc phía trên bảng nhân vật.",
+      "notes": [],
+      "related": ["MaximumResistances", "Resistances"]
+    },
+    "Sword": {
+      "term": "Sword",
+      "short": "Kiếm: vũ khí Melee một tay hoặc hai tay, cần Strength và Dexterity.",
+      "notes": ["Cầm kiếm một tay ở tay phụ thì có Parry.", "Nhiều đòn kiếm nối được thành chuỗi."],
+      "related": ["Parry", "ReadyStance", "MartialWeapon"]
+    },
+    "LowMana": {
+      "term": "Low Mana",
+      "short": "Trạng thái còn từ 35% Mana tối đa trở xuống.",
+      "notes": [],
+      "related": ["LowLife"]
+    },
+    "Dagger": {
+      "term": "Dagger",
+      "short": "Dao găm: vũ khí Melee một tay, cần Dexterity và Intelligence.",
+      "notes": ["Thường mạnh khi kẻ địch chưa đề phòng hoặc không chống trả được. Một số đòn gây Poison."],
+      "related": ["Poison", "Stealth", "MartialWeapon"]
+    },
+    "Shield": {
+      "term": "Shield",
+      "short": "Khiên cầm ở tay phụ, thường cho Armour và cơ hội tự Block.",
+      "notes": ["Còn cho một kỹ năng để chủ động đỡ: giơ khiên hoặc Parry, tuỳ loại.", "Có bốn loại: Tower Shield, Crest Shield, Targe và Buckler."],
+      "related": ["Block", "ActiveBlocking", "Parry"]
+    },
+    "ChilledGround": {
+      "term": "Chilled Ground",
+      "short": "Mặt đất lạnh: ai đứng trên đó bị Chill. Mặc định kéo dài 6 giây.",
+      "notes": [],
+      "related": ["Chill", "ShockedGround"]
+    },
+    "AzmeriSpirit": {
+      "term": "Azmeri Spirit",
+      "short": "Linh hồn thú Azmeri, hiện ra như đốm sáng và chạy đi khi bạn tới gần.",
+      "notes": ["Chạm quái Normal hoặc Magic thì chúng bị ảnh hưởng; chạm Rare hoặc Unique thì nhập vào. Quái đó mạnh hơn và thưởng nhiều hơn.", "Đốm sáng ảnh hưởng càng nhiều quái thì con bị nhập càng được tăng nhiều."],
+      "related": ["PlayerPossessed", "MonsterModifiers"]
+    },
+    "Volatility": {
+      "term": "Volatility",
+      "short": "Tích trên người bạn, 4 giây sau nổ: mỗi tầng gây cho chính bạn 100 Physical Damage.",
+      "notes": ["Nổ xong, trong 10 giây mỗi tầng đã nổ cho nhận thêm 1% sát thương dưới dạng Chaos.", "Nhận thêm tầng thì đếm lại giờ nổ. Mặc định tối đa 200 tầng, 0,1 giây nhận được một lần."],
+      "related": ["Chaos", "Gain"]
+    },
+    "GruellingMadness": {
+      "term": "Gruelling Madness",
+      "short": "Tầng đầu làm mục tiêu di chuyển chậm 15%. Tối đa 10 tầng.",
+      "notes": ["Mỗi tầng sau tăng 10% độ mạnh của mọi Debuff gây chậm trên mục tiêu.", "Không bị gây thêm thì cứ 2 giây mất 1 tầng."],
+      "related": ["Slow", "Debuff"]
+    },
+    "CooldownRecovery": {
+      "term": "Cooldown Recovery Rate",
+      "short": "Tốc độ hồi chiêu. Tăng 100% thì thời gian chờ còn một nửa.",
+      "notes": ["Chỉ có tác dụng với hồi chiêu của kỹ năng."],
+      "related": ["Grenade", "Trap"]
+    },
+    "Corrupting": {
+      "term": "Corrupting",
+      "short": "Hit loại này gây Corrupted Blood bằng 100% sát thương đã gây.",
+      "notes": [],
+      "related": ["CorruptedBlood", "Hit"]
+    },
+    "Storm": {
+      "term": "Storm",
+      "short": "Nhóm kỹ năng bão tố, tồn tại lâu và có tương tác riêng với một số hiệu ứng khác.",
+      "notes": [],
+      "related": ["Plant"]
+    },
+    "Invoke": {
+      "term": "Invoke",
+      "short": "Kỹ năng Invoked là kỹ năng được Trigger bởi một kỹ năng Invocation.",
+      "notes": [],
+      "related": ["Trigger", "Energy"]
+    },
+    "Archon": {
+      "term": "Archon",
+      "short": "Nhóm Buff tăng mạnh một kiểu kỹ năng, ví dụ Elemental Spell hoặc Plant. Mặc định 10 giây.",
+      "notes": ["Đang có một Archon thì không nhận thêm được.", "Hết Archon phải chờ hồi, mặc định 20 giây, rồi mới nhận lại được."],
+      "related": ["Buff", "Plant", "Spell"]
+    },
+    "Idol": {
+      "term": "Idol",
+      "short": "Một loại Augment, do người Azmeri làm ra.",
+      "notes": [],
+      "related": ["Rune", "SoulCore"]
+    },
+    "Divinity": {
+      "term": "Divinity",
+      "short": "Nguồn lực để dùng kỹ năng, tương tự Mana. Tự hồi 8% mỗi giây.",
+      "notes": [],
+      "related": ["Spirit"]
+    },
+    "Jewel": {
+      "term": "Jewel",
+      "short": "Ngọc gắn vào ô Jewel Socket trên cây thiên phú để nhận các dòng trên nó.",
+      "notes": ["Loại đặc biệt có thể làm việc khác, ví dụ đổi các điểm thiên phú trong một bán kính."],
+      "related": ["SmallPassive"]
+    },
+    "Runic": {
+      "term": "Runic Monsters",
+      "short": "Quái mạnh gặp trong Expedition. Dễ gặp hơn khi cho nổ các cột mốc lớn.",
+      "notes": [],
+      "related": ["ContainsExpedition"]
+    },
+    "Tailwind": {
+      "term": "Tailwind",
+      "short": "Buff cộng tầng, tối đa 10. Trúng Hit thì mất hết.",
+      "notes": ["Mỗi tầng: tăng 1% tốc độ di chuyển, tăng 2% Skill Speed, tăng 10% Evasion Rating.", "Mỗi tầng còn chặn thêm 1% sát thương của Hit bị Deflect."],
+      "related": ["SkillSpeed", "Evasion", "Deflect"]
+    },
+    "BloodLoss": {
+      "term": "Blood Loss",
+      "short": "Tổng Physical Damage rút dần mà mục tiêu đã chịu, gồm cả Bleeding.",
+      "notes": ["Không bao giờ lớn hơn lượng Life mục tiêu đang thiếu."],
+      "related": ["Bleeding", "Physical"]
+    },
+    "PowerfulMapBoss": {
+      "term": "Powerful Map Boss",
+      "short": "Trùm map khó hơn trùm thường và rơi thưởng tốt hơn.",
+      "notes": ["Hay rơi Waystone cao hơn một bậc."],
+      "related": ["MapBoss"]
+    },
+    "RevealWeakness": {
+      "term": "Reveal Weakness",
+      "short": "Làm lộ điểm yếu có sẵn trên kẻ địch.",
+      "notes": ["Các điểm yếu chiếm tổng cộng 45% Life tối đa của nó, chia thành những đoạn ngẫu nhiên."],
+      "related": ["CriticalWeakness"]
+    },
+    "Quality": {
+      "term": "Quality",
+      "short": "Chất lượng món đồ, cho thêm chút lợi ích tuỳ loại đồ. Mặc định tối đa 20%.",
+      "notes": ["Mỗi 1%: vũ khí Martial nhân thêm 1% Physical; giáp nhân thêm 1% Armour, Evasion, Energy Shield, Runic Ward.", "Mỗi 1%: Flask nhân thêm 1% lượng hồi; Charm tăng 1% thời gian.", "Nhẫn, dây chuyền và Skill Gem có lợi ích riêng."],
+      "related": ["MartialWeapon", "ItemArmour", "Flask"]
+    },
+    "ChanceToBlock": {
+      "term": "Chance to Block",
+      "short": "Tỉ lệ tự Block. Chỉ tính các dòng ghi rõ là cơ hội.",
+      "notes": ["Block chắc chắn, như khi giơ Shield, không làm tăng tỉ lệ này."],
+      "related": ["Block", "ActiveBlocking", "Shield"]
+    },
+    "LightRadius": {
+      "term": "Light Radius",
+      "short": "Bán kính ánh sáng quanh nhân vật ở chỗ tối, cũng là tầm mở bản đồ.",
+      "notes": [],
+      "related": ["Presence"]
+    },
+    "OpeningBlow": {
+      "term": "Opening Blow",
+      "short": "Đòn mở màn: Hit trúng kẻ địch còn nhiều Life.",
+      "notes": ["Mức Life cần còn: Normal từ 65% trở lên, Magic 80%, Rare 90%, Unique 95%.", "Xét mức Life trước khi trừ sát thương của Hit đó."],
+      "related": ["Hit", "Rarity"]
+    },
+    "Quarterstaff": {
+      "term": "Quarterstaff",
+      "short": "Gậy: vũ khí Melee hai tay, cần Dexterity và Intelligence. Lối đánh thường rất cơ động.",
+      "notes": [],
+      "related": ["MartialWeapon", "Melee"]
+    },
+    "Spear": {
+      "term": "Spear",
+      "short": "Giáo: vũ khí Melee một tay, cần Strength và Dexterity. Không cầm hai giáo cùng lúc được.",
+      "notes": ["Vừa đánh gần vừa đánh xa, vì nhiều kỹ năng cho ném giáo."],
+      "related": ["MartialWeapon", "Melee", "Projectile"]
+    },
+    "Aura": {
+      "term": "Aura",
+      "short": "Hào quang: cho đồng minh trong một bán kính nhận Buff, hoặc làm kẻ địch trong bán kính đó chịu Debuff.",
+      "notes": [],
+      "related": ["Presence", "Allies", "Buff", "Debuff"]
+    },
+    "Persistent": {
+      "term": "Persistent",
+      "short": "Kỹ năng bật/tắt trong bảng Skills thay vì bấm dùng như thường.",
+      "notes": ["Thường phải chiếm một phần Spirit mới bật được."],
+      "related": ["Spirit", "Reservation"]
+    },
+    "WeaponSets": {
+      "term": "Weapon Sets",
+      "short": "Hai bộ vũ khí dùng riêng. Mặc định kỹ năng dùng bộ đang cầm, cần bộ kia thì tự đổi.",
+      "notes": ["Chọn được bộ vũ khí cho từng kỹ năng trong bảng thông tin của nó.", "Mỗi bộ có thể có điểm thiên phú riêng và lượng Spirit khác nhau."],
+      "related": ["Spirit", "Persistent"]
+    },
+    "IceCrystals": {
+      "term": "Ice Crystals",
+      "short": "Khối băng đặc, phá vỡ thì gây Cold Damage quanh đó. Chặn đường quái nhỏ; quái lớn đi qua thì làm vỡ.",
+      "notes": ["Kỹ năng Consume Freeze làm vỡ ngay Ice Crystals, khi đó chúng gây nhiều sát thương hơn trên vùng rộng hơn."],
+      "related": ["Cold", "Freeze", "Consume"]
+    },
+    "Darkness": {
+      "term": "Darkness",
+      "short": "Điểm bóng tối: đòn Ambushing dùng hết để nhân thêm 2% sát thương mỗi điểm. Mặc định tối đa 30.",
+      "notes": ["Chỉ bắt đầu mất khi 30 giây không nhận thêm.", "Tranh chỗ với Rage: nhận cái này khi hết chỗ thì mất cái kia."],
+      "related": ["Ambushing", "Rage"]
+    },
+    "DetonationTime": {
+      "term": "Detonation Time",
+      "short": "Thời gian chờ trước khi kỹ năng phát nổ.",
+      "notes": ["Dòng tăng giảm thời gian kéo dài (duration) không tác dụng lên nó."],
+      "related": ["Grenade", "Trap"]
+    },
+    "DualWield": {
+      "term": "Dual Wielding",
+      "short": "Cầm hai vũ khí Martial, mỗi tay một cái.",
+      "notes": ["Tự nó không cho lợi ích gì, nhưng nhiều Attack đổi cách đánh.", "Attack không ghi cách đánh riêng thì lần lượt đổi vũ khí mỗi đòn."],
+      "related": ["MartialWeapon", "Attack"]
+    },
+    "JaggedGround": {
+      "term": "Jagged Ground",
+      "short": "Mặt đất lởm chởm: kẻ địch trong vùng bị Slow 40% tốc độ di chuyển.",
+      "notes": ["Thời gian gốc 4 giây, trừ khi ghi khác."],
+      "related": ["Slow", "IgnitedGround"]
+    },
+    "KillingBlow": {
+      "term": "Killing Blow",
+      "short": "Hit kết liễu: Hit làm Life của mục tiêu về 0.",
+      "notes": ["Damage over Time không bao giờ tạo ra Killing Blow."],
+      "related": ["Hit", "CullingStrike"]
+    },
+    "Decay": {
+      "term": "Decay",
+      "short": "Debuff do một số kỹ năng Chaos gây ra. Tự nó không làm gì, để kỹ năng khác tiêu mà gây nhiều sát thương hơn.",
+      "notes": ["Vết nứt màu tím trên kẻ địch cho biết lượng Decay. Đầy nghĩa là đủ cho kỹ năng tiêu Decay dùng ít nhất 3 giây."],
+      "related": ["Chaos", "Debuff", "Consume"]
+    },
+    "Fragment": {
+      "term": "Fragment",
+      "short": "Mảnh bay ra từ kỹ năng Fragment, đi một quãng ngắn rồi nổ gây sát thương vùng.",
+      "notes": ["Bắn nhiều mảnh cùng lúc thì mỗi kẻ địch chỉ chịu một mảnh.", "Kỹ năng Fragment được kỹ năng khác Trigger. Trừ khi ghi khác, mỗi mảnh chỉ tương tác với một lần dùng kỹ năng."],
+      "related": ["Trigger", "Projectile"]
+    },
+    "Herald": {
+      "term": "Herald",
+      "short": "Nhóm Buff Persistent, cho hiệu ứng mạnh khi giết kẻ địch.",
+      "notes": [],
+      "related": ["Persistent", "Buff", "Spirit"]
+    },
+    "Seal": {
+      "term": "Seal",
+      "short": "Dấu ấn tích trên kỹ năng Sealed. Dùng kỹ năng thì phá hết Seal, càng nhiều Seal lợi ích càng lớn.",
+      "notes": ["Chỉ kỹ năng do bạn tự dùng mới có Seal."],
+      "related": ["Spell"]
+    },
+    "MonsterEffectiveness": {
+      "term": "Monster Effectiveness",
+      "short": "Độ mạnh chung của quái: càng cao quái càng khó, thưởng càng nhiều.",
+      "notes": ["Cứ tăng 2% thì quái nhân thêm 2% độ trâu, 1% kinh nghiệm và 1% số lượng đồ rơi."],
+      "related": ["MonsterModifiers", "Rarity"]
+    },
+    "BuriedBlade": {
+      "term": "Buried Blade",
+      "short": "Lưỡi kiếm trồi lên từ đất do một số kỹ năng Trigger, gây sát thương quanh đó rồi ở lại một lúc.",
+      "notes": ["Tia Lightning biết Chain chạm vào thì nạp điện cho nó, khiến nó tự phóng sét vào mục tiêu gần."],
+      "related": ["Trigger", "Lightning", "Chain"]
+    },
+    "Hinder": {
+      "term": "Hinder",
+      "short": "Debuff làm chậm 30% tốc độ di chuyển, trừ khi ghi khác. Mặc định 4 giây.",
+      "notes": [],
+      "related": ["Slow", "Debuff", "Maim"]
+    },
+    "HeavyStunPlayer": {
+      "term": "Heavy Stun (người chơi)",
+      "short": "Người chơi và Minion thường không bị Heavy Stun. Riêng người chơi tích thanh Stun khi giơ Shield, Parry hay cưỡi thú.",
+      "notes": ["Thanh chỉ cạn khi bạn không làm các việc đó và không đang bị Heavy Stun.", "Đang bị thì không Block, Deflect hay né được."],
+      "related": ["HeavyStun", "Block", "Parry"]
+    },
+    "Meta": {
+      "term": "Meta Gem",
+      "short": "Gem mà bạn gắn Skill Gem khác vào trong; nó sẽ dùng, Trigger hoặc áp hiệu ứng của gem đó.",
+      "notes": ["Gắn được cả Support Gem, nhưng phần lớn cần ít nhất một Skill Gem mới chạy.", "Không gắn Meta Gem vào Meta Gem khác."],
+      "related": ["Trigger", "Energy", "SupportGem"]
+    },
+    "NecroticPoison": {
+      "term": "Necrotic Poison",
+      "short": "Giống Poison, nhưng không tính vào số Poison tối đa trên mục tiêu, nên cộng được bao nhiêu cũng được.",
+      "notes": ["Không lan sang mục tiêu khác được.", "Loại đến từ đám mây khí thì mỗi lúc chỉ một cái tác dụng lên mục tiêu."],
+      "related": ["Poison", "AilmentSpread"]
+    },
+    "BloodGround": {
+      "term": "Blood Ground",
+      "short": "Mặt đất máu: kẻ địch đứng trên đó chịu Physical Damage liên tục. Mặc định kéo dài 4 giây.",
+      "notes": [],
+      "related": ["Physical", "Bleeding"]
+    },
+    "AilmentSpread": {
+      "term": "Spread",
+      "short": "Lan: gây một Ailment giống vậy lên mục tiêu khác, tính là cùng người gây. Ailment mới có thể lan tiếp.",
+      "notes": ["Không lan lại một mục tiêu hai lần, và không lan vào người đã gây ra nó, trừ khi do mặt đất làm lan.", "Necrotic Poison không lan được."],
+      "related": ["Ailments", "Ignite", "NecroticPoison"]
+    },
+    "WindBlades": {
+      "term": "Wind Blades",
+      "short": "Debuff do Hit gây ra, lưu 20% phần Physical của Hit đó, rồi nổ ra thành sát thương sau mặc định 2 giây.",
+      "notes": ["Phần Physical tính trước khi mục tiêu giảm trừ. Tối đa 10 trên một mục tiêu.", "Gây thêm thì đếm lại giờ. Sát thương nổ ra là Hit và không tăng thêm được."],
+      "related": ["Physical", "Hit", "Debuff"]
+    },
+    "ContainsExpedition2": {
+      "term": "Verisium Remnant",
+      "short": "Mảnh sao của người Kalguur trong map: chọn một Runeshape để nhận thưởng, đổi lại phải đánh nhiều đợt quái.",
+      "notes": ["Mỗi Inscription sau cái đầu thêm một đợt quái."],
+      "related": ["ContainsExpedition", "MonsterModifiers"]
+    },
+    "GainsStages": {
+      "term": "Stage",
+      "short": "Kỹ năng tích Stage theo thời gian hoặc khi đang đánh, niệm, tuỳ kỹ năng.",
+      "notes": ["Stage gắn với lần dùng đó, không mang sang khu vực khác."],
+      "related": ["Channelling"]
+    },
+    "Repeat": {
+      "term": "Repeat",
+      "short": "Lặp lại: một lần dùng nhưng phần bắn ra hay phần tác dụng xảy ra nhiều lần liên tiếp.",
+      "notes": ["Mỗi lần lặp làm kỹ năng tốn thêm 5% thời gian thực hiện.", "Kỹ năng Trigger, tức thời và Channelling không lặp được."],
+      "related": ["Trigger", "Channelling", "Cascadable"]
+    },
+    "Cascadable": {
+      "term": "Cascadable",
+      "short": "Kỹ năng có thể Cascade (tác dụng thêm ở chỗ khác) hoặc Echo (tác dụng lại ở chỗ cũ sau một lúc).",
+      "notes": ["Gồm Warcry và Spell không Channelling có vùng quanh bạn hoặc tại điểm chọn.", "Đang Repeat thì không Cascade hay Echo."],
+      "related": ["Warcry", "Spell", "Repeat"]
+    },
+    "Surge": {
+      "term": "Elemental Surge",
+      "short": "Điểm nạp vào vũ khí. Dùng Projectile Attack không phải Melee thì tiêu nó, làm Projectile nổ thêm ở cuối đường bay.",
+      "notes": ["Mặc định tối đa 6 mỗi loại, kéo dài 15 giây.", "Gắn với vũ khí đang cầm. Projectile đã Split hoặc Fork thì không được hưởng."],
+      "related": ["Projectile", "Attack", "Fork"]
+    },
+    "ContainsIncursion": {
+      "term": "Vaal Beacon",
+      "short": "Cột Vaal trong map: kích hoạt để nạp Crystal, mở đường vào Atziri's Temple.",
+      "notes": [],
+      "related": ["ContainsAbyss", "ContainsBreach"]
+    },
+    "Whirlwind": {
+      "term": "Whirlwind",
+      "short": "Lốc xoáy: làm kẻ địch bên trong bị Blind và Slow. Bạn đi qua mép lốc thì nó sập, gây sát thương và đẩy lùi.",
+      "notes": ["Tạo lốc chồng lên lốc cũ thì lốc cũ dời tới và lớn thêm một Stage.", "Chạm mặt đất nguyên tố thì lốc mang thêm loại sát thương và Debuff của mặt đất đó."],
+      "related": ["Blind", "Slow", "GainsStages", "Knockback"]
+    },
+    "Detonator": {
+      "term": "Detonator",
+      "short": "Nhóm kỹ năng làm nổ khí cháy, dầu, thuốc nổ và những thứ tương tự khi chạm vào.",
+      "notes": [],
+      "related": ["Grenade", "Fire"]
+    },
+    "LightStun": {
+      "term": "Light Stun",
+      "short": "Choáng nhẹ: ngắt hành động trong tích tắc. Hit nào cũng có cơ hội gây, đòn càng mạnh càng dễ.",
+      "notes": ["Physical, và Melee của người chơi, mỗi thứ nhân thêm 50% cơ hội."],
+      "related": ["Stun", "HeavyStun", "Hit"]
+    },
+    "ConsecratedGround": {
+      "term": "Consecrated Ground",
+      "short": "Đất thánh: bạn và đồng minh đứng trên đó hồi 5% Life tối đa mỗi giây, và Curse lên họ giảm 50% hiệu lực.",
+      "notes": [],
+      "related": ["Allies", "Curse"]
+    },
+    "MarkActivate": {
+      "term": "Mark kích hoạt",
+      "short": "Mỗi Mark có một điều kiện riêng. Đủ điều kiện thì cho thêm hiệu ứng rồi mất.",
+      "notes": [],
+      "related": ["Mark", "Consume"]
+    },
+    "Rearm": {
+      "term": "Rearm",
+      "short": "Nạp lại: Hazard đã bị kẻ địch làm nổ vẫn còn đó và nổ được lần nữa.",
+      "notes": [],
+      "related": ["Hazard", "Trap"]
+    },
+    "RogueExile": {
+      "term": "Rogue Exile",
+      "short": "Kẻ lưu đày thù địch đi lang thang, dùng cùng kỹ năng và đồ như người chơi. Hạ được thì rơi cả bộ đồ.",
+      "notes": ["Nó giết được bạn thì bỏ đi và mang theo đồ."],
+      "related": ["Rarity"]
+    },
+    "Leech": {
+      "term": "Leech",
+      "short": "Hút: hồi Life, Mana, Energy Shield hoặc Rage trong một giây, thường dựa trên sát thương của Hit.",
+      "notes": ["Mỗi loại tài nguyên chỉ một lần Leech có tác dụng cùng lúc."],
+      "related": ["LifeLeech", "ManaLeech", "Hit"]
+    },
+    "ItemEnergyShield": {
+      "term": "Item Energy Shield",
+      "short": "Số Energy Shield ghi trên chính món đồ.",
+      "notes": ["Đã gồm Quality và các dòng riêng của món. Không gồm phần tăng từ nơi khác."],
+      "related": ["EnergyShield", "ItemArmour", "Quality"]
+    },
+    "Valour": {
+      "term": "Valour",
+      "short": "Mỗi điểm nhân thêm 1% Armour và Evasion. Mặc định tối đa 40.",
+      "notes": ["Đang có Valour thì không nhận được Rage hay Darkness. Nhận Valour khi đang có một trong hai thì trừ bớt cái đó.", "20 giây không nhận hoặc không tiêu thì mất hết."],
+      "related": ["Armour", "Evasion", "Rage", "Darkness"]
+    },
+    "Delirious": {
+      "term": "Delirious",
+      "short": "Người chơi bị ảo giác quấy nhiễu: quái đánh đau và trâu hơn, đổi lại đồ rơi tốt hơn.",
+      "notes": ["Mức càng cao thì có thể có thêm quái hoặc thêm dòng cho quái."],
+      "related": ["ContainsDelirium", "MonsterModifiers"]
+    },
+    "StoneSummoningCircle": {
+      "term": "Summoning Circle",
+      "short": "Vòng triệu hồi trong map: kích hoạt để gọi một Boss.",
+      "notes": ["Khu vực có nhiều vòng thì thay bằng rune để kích hoạt lại cùng một vòng."],
+      "related": ["MapBoss"]
+    },
+    "Waystone": {
+      "term": "Waystone",
+      "short": "Món dùng để vào map trên Atlas. Bậc càng cao map càng khó và đồ rơi cấp càng cao.",
+      "notes": ["Có thể thêm dòng để map khó hơn và thưởng nhiều hơn."],
+      "related": ["MapBoss", "PowerfulMapBoss"]
+    },
+    "Earthen": {
+      "term": "Earthen Formation",
+      "short": "Khối đất trồi lên, thường do nện đất. Dùng Warcry gần đó thì nó vỡ, gây sát thương xung quanh.",
+      "notes": [],
+      "related": ["Slam", "Warcry"]
+    },
+    "Matching": {
+      "term": "Matching",
+      "short": "Bản cùng loại: kỹ năng được Support là Attack thì Trigger bản Attack, là Spell thì Trigger bản Spell.",
+      "notes": ["Không thuộc loại nào thì ra bản Attack nếu bạn đang cầm vũ khí Martial, ngược lại ra bản Spell."],
+      "related": ["Trigger", "SupportGem", "MartialWeapon"]
+    }
+  }
+}

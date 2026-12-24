@@ -39,6 +39,8 @@ pub struct NinjaPrice {
     pub exalted: f64,
     /// % thay đổi 7 ngày (sparkline.totalChange), nếu có.
     pub change7: Option<f64>,
+    /// Giá trị đã giao dịch, tính bằng Exalted; nhỏ thì giá dễ lệch.
+    pub volume: Option<f64>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -79,6 +81,7 @@ pub fn parse_overview(v: &Value) -> Overview {
             name: names.get(id).copied().unwrap_or(id).to_owned(),
             exalted: pv * ex_per,
             change7,
+            volume: l.get("volumePrimaryValue").and_then(Value::as_f64).filter(|x| x.is_finite() && *x >= 0.0).map(|x| x * ex_per),
         });
     }
     let divine_exalted = match div_per {

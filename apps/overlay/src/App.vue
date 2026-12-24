@@ -248,7 +248,7 @@ onMounted(async () => {
       // Currency không bao giờ tự cộng: cửa sổ Kiểm giá lo (spec 26 §2).
       if (!isCurrency(ev.payload.item)) handleCopied(ev.payload.text, ev.payload.item, ev.payload.error ?? null);
     }),
-    await listen<{ reason: string }>("item-copy-skipped", (ev) => onSkipped(trRust(ev.payload.reason))),
+    await listen<{ reason: string; mode?: string }>("item-copy-skipped", (ev) => { if (ev.payload.mode !== "translate") onSkipped(trRust(ev.payload.reason)); }),
     await getCurrentWebviewWindow().listen<{ tab: string }>("open-tab", (ev) => go(ev.payload.tab)),
     await listen("build-changed", () => { void onBuildChanged(); }),
     await listen<{ message: string }>("level-sync-error", (ev) => {

@@ -6,12 +6,13 @@ import { api, type BuildView, type LevelsFile, type Milestone, type TreeSpec } f
 import { MILESTONE_EVENT, MILESTONE_KEY, type MilestoneView } from "../tree/milestoneView";
 import { buildLevelPlan, nodeInfo, type LevelPlan, type NodeInfo } from "../tree/levelPlan";
 import { loadTreeJson, type TreeJson } from "../tree/treeData";
-import { cleanStat, statVi } from "../statVi";
+import { cleanStat } from "../statVi";
 import { applyPrefs, watchPrefs } from "../theme";
 import { charLevel, watchCharLevel } from "../charLevel";
 import { useSnapshot } from "../snapshot";
 import Icon from "./icons/Icon.vue";
 import Hint from "./ui/Hint.vue";
+import StatText from "./ui/StatText.vue";
 import PassiveTree from "./PassiveTree.vue";
 
 const build = ref<BuildView | null>(null);
@@ -86,7 +87,6 @@ function setLevel(v: number) {
 }
 function onSlide(e: Event) { setLevel(Number((e.target as HTMLInputElement).value)); }
 const tickPct = (l: number) => (plan.value && plan.value.last > 1 ? ((l - 1) / (plan.value.last - 1)) * 100 : 0);
-const statTip = (s: string) => statVi(s) ?? undefined;
 
 function loadStored() {
   try {
@@ -177,7 +177,7 @@ onUnmounted(() => unlisten.forEach((u) => u()));
             <div v-for="a in added" :key="a.id" class="lv-node" :class="a.kind">
               <div class="lv-name">{{ a.name }}</div>
               <div v-if="gainOf(a.id)" class="lv-gain">DPS {{ pct(gainOf(a.id)!.dpsPct) }} · EHP {{ pct(gainOf(a.id)!.ehpPct) }}</div>
-              <div v-for="(s, i) in a.stats" :key="i" class="lv-stat" :title="statTip(s)">{{ cleanStat(s) }}</div>
+              <div v-for="(s, i) in a.stats" :key="i" class="lv-stat"><StatText :text="cleanStat(s)" /></div>
             </div>
           </template>
           <div v-else class="dim small">Kéo thanh để xem cây theo level.</div>

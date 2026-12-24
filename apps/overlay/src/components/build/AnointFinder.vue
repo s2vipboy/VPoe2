@@ -4,10 +4,12 @@ import type { UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { api, fmtNum, type AnointFlag, type AnointResult } from "../../api";
 import { gdStatus } from "../../gamedata";
-import { statVi } from "../../statVi";
+import { statViParts } from "../../statVi";
 import Hint from "../ui/Hint.vue";
 import { nameColor } from "../../rarity";
+import KeywordText from "../ui/KeywordText.vue";
 import StatText from "../ui/StatText.vue";
+import Tip from "../ui/Tip.vue";
 import data from "../../data/anoints.json";
 
 interface Emotion { short: string; name: string }
@@ -17,12 +19,7 @@ const emotions = data.emotions as Emotion[];
 const list = data.list as Anoint[];
 const fullName = new Map(emotions.map((e) => [e.short, e.name]));
 const byNode = new Map(list.map((a) => [a.nodeId, a]));
-/** Tooltip tên anoint: các dòng stat (EN + Việt). */
-function statsTip(nodeId: number): string {
-  const a = byNode.get(nodeId);
-  if (!a) return "";
-  return a.stats.map((l) => (statVi(l) ? `${l}\n  ${statVi(l)}` : l)).join("\n");
-}
+const statsOf = (nodeId: number) => (byNode.get(nodeId)?.stats ?? []).map((en) => ({ en, vi: statViParts(en) }));
 
 // Spec 18: anoint mà ExileDB (bản đang dùng) không có hoặc ghi công thức khác → cờ ≠ cạnh tên.
 const flags = ref<Map<string, AnointFlag>>(new Map());
@@ -108,7 +105,16 @@ function cls(v: number | null): string {
         <thead><tr><th>Anoint</th><th>DPS%</th><th>EHP%</th><th>Công thức</th></tr></thead>
         <tbody>
           <tr v-for="r in top" :key="r.nodeId">
-            <td class="af-name" :title="statsTip(r.nodeId)">{{ r.name }}<span v-if="flagOf(r.name)" class="af-flag" :title="flagTip(flagOf(r.name)!)">≠</span></td>
+            <td>
+              <Tip interactive>
+                <span class="af-name">{{ r.name }}</span>
+                <template #tip="{ replace }">
+                  <template v-for="(s, i) in statsOf(r.nodeId)" :key="i">
+                    <div class="af-en">{{ s.en }}</div>
+                    <KeywordText v-if="s.vi" :parts="s.vi" @resized="replace" />
+                  </template>
+                </template>
+              </Tip><span v-if="flagOf(r.name)" class="af-flag" :title="flagTip(flagOf(r.name)!)">≠</span></td>
             <td :class="cls(r.dpsPct)">{{ pct(r.dpsPct) }}</td>
             <td :class="cls(r.ehpPct)">{{ pct(r.ehpPct) }}</td>
             <td><span v-for="(e, i) in r.recipe" :key="i" class="chip" :title="fullName.get(e)">{{ e }}</span></td>
@@ -145,5 +151,6 @@ function cls(v: number | null): string {
 .af-stat { font-size: var(--fs-s); opacity: 0.85; }
 .chip { display: inline-block; margin-left: 4px; padding: 0 6px; font-size: var(--fs-s); border: 1px solid rgba(200, 162, 74, 0.5); border-radius: 8px; }
 .af-name { cursor: help; }
+.af-en { color: var(--mod); }
 .af-flag { margin-left: 4px; color: var(--warn); font-weight: 600; cursor: help; }
 </style>

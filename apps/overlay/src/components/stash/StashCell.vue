@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { pageZoom } from "../../fitHeight";
 
 export interface GridCell {
   name: string;
@@ -20,8 +21,10 @@ const broken = ref(false);
 const TIP_W = 180;
 const tipPos = ref<{ left: number; top: number } | null>(null);
 function showTip(ev: Event) {
-  const r = (ev.currentTarget as HTMLElement).getBoundingClientRect();
-  const vw = window.innerWidth;
+  const b = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+  const z = pageZoom(); // rect là px đã phóng theo Cỡ chữ, left/top thì chưa
+  const r = { left: b.left / z, top: b.top / z, bottom: b.bottom / z, width: b.width / z };
+  const vw = window.innerWidth / z;
   const left = Math.min(Math.max(4, r.left + r.width / 2 - TIP_W / 2), vw - TIP_W - 4);
   // ưu tiên phía trên ô; không đủ chỗ (≈ 96 px) thì đặt phía dưới
   const top = r.top > 100 ? r.top - 4 : r.bottom + 4;
