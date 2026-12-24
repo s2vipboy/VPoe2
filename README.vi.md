@@ -39,6 +39,17 @@ Mọi phím đổi được ở Cài đặt → Bảng & phím tắt. Giao diệ
 
 Để nạp nhân vật của bạn: mở trang nhân vật trên poe.ninja, bấm **Copy PoB Code**, rồi dán ở Build → Chọn build → Tạo build mới.
 
+## Nhờ AI dựng build
+
+AI như Codex hay Antigravity (tài khoản miễn phí dùng được) có thể chạy pob2 trên máy bạn, thử từng thay đổi của build và đo DPS, EHP thật. VPoe2 soạn sẵn câu lệnh cho bạn, còn app không tự gọi AI nào.
+
+1. Trên [poe.ninja](https://poe.ninja/poe2/builds), tìm nhân vật gần với thứ bạn muốn chơi, bấm **Copy PoB Code**, lưu thành `build-in.txt` trong một thư mục trống.
+2. Trong VPoe2: **Build → Chọn build → Nhờ AI dựng build**. Chọn class, lối chơi, ngân sách rồi bấm **Chép câu lệnh**.
+3. Mở thư mục đó trong AI, dán câu lệnh, trả lời câu nó hỏi.
+4. Dán nội dung `build-out.txt` mà AI xuất ra vào **Tạo build mới**. VPoe2 đo lại cho bạn.
+
+**[Hướng dẫn đầy đủ](docs/ai-build.vi.md)**: cách cài Codex, Antigravity, Grok Build, Claude Code, Gemini CLI, nên cho quyền gì, và các lỗi hay gặp.
+
 ## Có vi phạm luật game không?
 
 VPoe2 được làm theo [quy định công cụ bên thứ ba của GGG](https://www.pathofexile.com/developer/docs), nhưng GGG chưa duyệt hay xác nhận app này. Bạn tự chịu trách nhiệm khi dùng.

@@ -39,6 +39,17 @@ Every hotkey can be changed in Settings → Panels & hotkeys. The interface is a
 
 To load your character, open your page on poe.ninja, click **Copy PoB Code**, then paste it in Build → Choose build → Create a new build.
 
+## Build with an AI
+
+An AI such as Codex or Antigravity (free accounts work) can run pob2 on your PC, try changes to a build and measure real DPS and EHP. VPoe2 writes the prompt for you; it does not call any AI itself.
+
+1. Find a character close to what you want on [poe.ninja](https://poe.ninja/poe2/builds), click **Copy PoB Code** and save it as `build-in.txt` in an empty folder.
+2. In VPoe2: **Build → Choose build → Get help from an AI**. Choose class, playstyle and budget, then click **Copy prompt**.
+3. Open that folder in the AI, paste the prompt and answer its questions.
+4. Paste the AI's `build-out.txt` into **Create a new build**. VPoe2 measures it again.
+
+**[Full guide](docs/ai-build.md)**: setup for Codex, Antigravity, Grok Build, Claude Code and Gemini CLI, which permissions to allow, and common errors.
+
 ## Is it allowed?
 
 VPoe2 is designed around [GGG's third-party policy](https://www.pathofexile.com/developer/docs), but GGG has not reviewed or approved it. Use it at your own risk.
