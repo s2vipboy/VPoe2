@@ -19,7 +19,7 @@ async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T
 
 export interface UpdateStep {
   id: "app" | "pob2" | "data" | "prices" | "filter";
-  state: "run" | "ok" | "done" | "new" | "skip" | "error";
+  state: "run" | "ok" | "done" | "new" | "wait" | "skip" | "error";
   note: string;
 }
 export interface Rect {

@@ -116,6 +116,7 @@ onMounted(reload);
     <div class="row status">
       <template v-if="gdStatus?.build">
         <b>Patch {{ gdStatus.patch }}</b>
+        <span class="dim">theo ExileDB</span>
         <span class="dim">build {{ gdStatus.build }}</span>
         <span v-if="gdStatus.fetchedAt" class="dim small">· tải <Ago :at="gdStatus.fetchedAt" /></span>
       </template>

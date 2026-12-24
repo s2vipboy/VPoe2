@@ -46,6 +46,7 @@ async function accept() {
         <li>Cập nhật giá Kho: poe.ninja (tối đa 4 lượt, cách nhau ≥ 2 giây); món không có thì tối đa 4 lượt tới chợ đổi currency của GGG.</li>
         <li>Cài item filter: tải filter NeverSink từ GitHub và giá từ poe.ninja (khoảng 21 lượt, cách nhau ≥ 2 giây, giữ 12 giờ). Đo giá một base: 1 lượt tìm + 1 lượt lấy tin trên chợ GGG.</li>
         <li>Dữ liệu game công khai từ ExileDB (tối đa 1 lần/ngày khi mở app, tắt được ở Cài đặt → Dữ liệu &amp; sự cố); icon gem từ repoe-fork lần đầu rồi lưu lại.</li>
+        <li>Chỉ khi bạn bấm Cài pob2 hoặc Cập nhật tất cả: tải pob2 từ GitHub của pob4agents, hỏi GitHub xem VPoe2 có bản mới, hỏi repoe-fork số bản của game.</li>
       </ul>
     </details>
     <p>Phím {{ panicKey || "Ẩn tất cả" }} ẩn mọi cửa sổ và tắt các phím đọc dữ liệu; bấm lại để hiện. Nên để game ở Windowed Fullscreen.</p>

@@ -1326,7 +1326,6 @@
  "Mở trang tải": "Open download page",
  "Chỉ kiểm. Có bản mới thì bạn tự tải và cài.": "Check only. If there is a new version, you download and install it yourself.",
  "Tính DPS và EHP. Chưa có thì cài mới, khoảng 60 MB, từ GitHub của pob4agents.": "Calculates DPS and EHP. Installed if missing, about 60 MB, from the pob4agents GitHub.",
- "Gem, unique, base, rune, anoint theo patch mới nhất.": "Gems, uniques, bases, runes and anoints of the latest patch.",
  "Currency và unique từ poe.ninja.": "Currency and uniques from poe.ninja.",
  "Chỉ cập nhật filter bạn đã cài từ app.": "Only updates a filter you installed from the app.",
  "Đang làm": "Working",
@@ -1350,5 +1349,9 @@
  "- Đừng dùng --autonomous hay --custom-mods.": "- Do not use --autonomous or --custom-mods.",
  "Codex, Antigravity và AI khác chỉnh build, đo DPS thật trên máy bạn. Dùng được tài khoản miễn phí.": "Codex, Antigravity and other AIs tune a build and measure real DPS on your PC. Free accounts work.",
  "Dán câu lệnh. AI xin quyền thì chỉ cho chạy": "Paste the prompt. When the AI asks for permission, only allow",
- "và ghi file trong thư mục đó.": "and writing files in that folder."
+ "và ghi file trong thư mục đó.": "and writing files in that folder.",
+ "Gem, unique, base, rune, anoint, lấy từ ExileDB. Trang này thường cập nhật chậm vài ngày sau patch.": "Gems, uniques, bases, runes and anoints from ExileDB. That site is usually a few days behind a patch.",
+ "Chờ nguồn": "Waiting for source",
+ "theo ExileDB": "from ExileDB",
+ "Chỉ khi bạn bấm Cài pob2 hoặc Cập nhật tất cả: tải pob2 từ GitHub của pob4agents, hỏi GitHub xem VPoe2 có bản mới, hỏi repoe-fork số bản của game.": "Only when you click Install pob2 or Update everything: downloads pob2 from the pob4agents GitHub, asks GitHub whether VPoe2 has a new version, and asks repoe-fork for the game's version number."
 }

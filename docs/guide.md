@@ -128,7 +128,7 @@ Type a boss, currency, gem, node, mod or a question about a mechanic. It works o
 
 **Settings → Data & troubleshooting → Update everything.** One button for pob2, game data, prices and the item filter. If one part fails, it says so and the rest continues. When there is a new VPoe2 version the app tells you, and you download it yourself.
 
-In the first days after a patch, Path of Building may lag behind, so numbers can be off.
+In the first days after a patch, Path of Building and ExileDB may lag behind, so numbers can be off. **Waiting for source** on the **Game data** line means ExileDB does not have the new patch yet; the app is fine, try again in a few days.
 
 ## Hotkeys
 

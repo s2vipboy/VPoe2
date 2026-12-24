@@ -16,6 +16,8 @@ const INSTALLER: &str = "https://raw.githubusercontent.com/Path-of-Agents/pob4ag
 /// Nơi pob2 công bố bản mới nhất (bộ cài cũng đọc file này).
 const POB2_LATEST: &str = "https://raw.githubusercontent.com/Path-of-Agents/pob4agents/main/bucket/pob2.json";
 const APP_LATEST: &str = "https://api.github.com/repos/s2vipboy/VPoe2/releases/latest";
+/// Số bản của game mà RePoE đã đọc được, ví dụ `1.0.1.2.2`.
+const GAME_VERSION: &str = "https://repoe-fork.github.io/poe2/version.txt";
 pub const APP_RELEASES: &str = "https://github.com/s2vipboy/VPoe2/releases/latest";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -28,6 +30,8 @@ pub enum State {
     Done,
     /// Có bản mới, người chơi tự tải (chỉ dùng cho chính app).
     New,
+    /// App đã có bản mới nhất của nguồn, nhưng nguồn chưa theo kịp game.
+    Wait,
     Skip,
     Error,
 }
@@ -197,8 +201,18 @@ fn data_step(app: &AppHandle) -> Res {
     if let Some(e) = s.last_error {
         return Err(e);
     }
-    let patch = s.patch.map(|p| format!("Patch {p}")).unwrap_or_default();
-    Ok((if s.build != before { State::Done } else { State::Ok }, patch))
+    let patch = s.patch.unwrap_or_default();
+    let game = get(GAME_VERSION).ok().and_then(|r| r.into_string().ok());
+    if let Some(game) = behind(&patch, game.as_deref()) {
+        return Ok((State::Wait, format!("ExileDB mới có Patch {patch}, game đã {game}. Vài ngày sau bấm lại.")));
+    }
+    Ok((if s.build != before { State::Done } else { State::Ok }, format!("Patch {patch}")))
+}
+
+/// Patch của game nếu nguồn dữ liệu còn ở patch cũ hơn; không biết chắc thì None.
+fn behind(source: &str, game: Option<&str>) -> Option<String> {
+    let (s, g) = (version_of(source)?, version_of(game?.trim())?);
+    (s < g).then(|| format!("{}.{}.{}", g.0, g.1, g.2))
 }
 
 fn prices_step(app: &AppHandle) -> Res {
@@ -294,6 +308,14 @@ mod tests {
         assert_eq!(version_of("pob2"), None);
         assert_eq!(version_of(""), None);
         assert!(version_of("0.2.9") < version_of("0.2.24") && None < version_of("0.0.1"));
+    }
+
+    #[test]
+    fn source_behind_the_game() {
+        assert_eq!(behind("1.0.0", Some("1.0.1.2.2\n")).as_deref(), Some("1.0.1"));
+        for (s, g) in [("1.0.1", Some("1.0.1.2.2")), ("1.0.2", Some("1.0.1.2.2")), ("1.0.0", None), ("", Some("1.0.1")), ("1.0.0", Some("<html>"))] {
+            assert_eq!(behind(s, g), None, "{s} {g:?}");
+        }
     }
 
     #[test]

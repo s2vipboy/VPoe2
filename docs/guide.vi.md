@@ -128,7 +128,7 @@ Gõ tên boss, currency, gem, node, mod hoặc câu hỏi về cơ chế. Gõ kh
 
 **Cài đặt → Dữ liệu & sự cố → Cập nhật tất cả.** Một nút cho pob2, dữ liệu game, giá và item filter. Việc nào lỗi thì ghi rõ, các việc khác vẫn chạy tiếp. Có bản VPoe2 mới thì app báo, bạn tự tải.
 
-Vài ngày đầu sau patch, Path of Building có thể chưa theo kịp, nên số có thể lệch.
+Vài ngày đầu sau patch, Path of Building và ExileDB có thể chưa theo kịp, nên số có thể lệch. Dòng **Dữ liệu game** ghi **Chờ nguồn** nghĩa là ExileDB chưa có patch mới; không phải app lỗi, vài ngày sau bấm lại.
 
 ## Bảng phím
 

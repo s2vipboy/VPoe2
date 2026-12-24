@@ -10,12 +10,12 @@ const { steps, busy, err, run } = useUpdates();
 const ROWS: [UpdateStep["id"], string, string][] = [
   ["app", "VPoe2", "Chỉ kiểm. Có bản mới thì bạn tự tải và cài."],
   ["pob2", "pob2", "Tính DPS và EHP. Chưa có thì cài mới, khoảng 60 MB, từ GitHub của pob4agents."],
-  ["data", "Dữ liệu game", "Gem, unique, base, rune, anoint theo patch mới nhất."],
+  ["data", "Dữ liệu game", "Gem, unique, base, rune, anoint, lấy từ ExileDB. Trang này thường cập nhật chậm vài ngày sau patch."],
   ["prices", "Giá", "Currency và unique từ poe.ninja."],
   ["filter", "Item filter", "Chỉ cập nhật filter bạn đã cài từ app."],
 ];
 const WORD: Record<UpdateStep["state"], string> = {
-  run: "Đang làm", ok: "Mới nhất", done: "Đã cập nhật", new: "Có bản mới", skip: "Bỏ qua", error: "Lỗi",
+  run: "Đang làm", ok: "Mới nhất", done: "Đã cập nhật", new: "Có bản mới", wait: "Chờ nguồn", skip: "Bỏ qua", error: "Lỗi",
 };
 // Theo `busy` chứ không theo cú bấm: trang có thể đã dựng lại giữa chừng.
 watch(busy, (b) => { if (!b) emit("done"); });
@@ -50,7 +50,7 @@ const openRelease = () => api.openAppRelease().catch((e) => (err.value = String(
 .note { min-width: 0; overflow-wrap: anywhere; }
 .st { flex: none; }
 .st.ok, .st.done { color: var(--ok); }
-.st.new, .st.run { color: var(--amber); }
+.st.new, .st.run, .st.wait { color: var(--amber); }
 .st.skip { color: var(--dim); }
 .st.error { color: var(--warn); }
 </style>
