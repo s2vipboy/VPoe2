@@ -4,7 +4,7 @@
 
 An in-game overlay for **Path of Exile 2** that knows your build: check an item and see whether to wear it or sell it, trade in a few clicks, and **let an AI tune your build on your own PC, measured with real numbers**.
 
-[**Download the latest version**](../../releases/latest) · [User guide](docs/guide.md) · [Build with an AI](docs/ai-build.md) · Windows 10/11 · free and open source
+[**Download the latest version**](../../releases/latest) · [Guide website](https://s2vipboy.github.io/VPoe2/#en) · [Build with an AI](docs/ai-build.md) · Windows 10/11 · free and open source
 
 <p>
   <img src="docs/images/price-en.png" width="300" alt="Price check window: verdict, mods to chase and the effect on your build">
@@ -63,7 +63,7 @@ The app tests every slot on your build, ranks them, then finds the best value it
 | **Item filter** | NeverSink's filter plus a part that keeps valuable drops visible at today's prices |
 | **Update everything** | After a patch, one button updates pob2, game data, prices and the item filter |
 
-Every hotkey can be changed. The interface comes in English and Vietnamese. **[Illustrated guide to every feature](docs/guide.md)**.
+Every hotkey can be changed. The interface comes in English and Vietnamese. **[Illustrated guide to every feature](https://s2vipboy.github.io/VPoe2/#en)** (or [read it on GitHub](docs/guide.md)).
 
 ## Install
 

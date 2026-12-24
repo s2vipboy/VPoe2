@@ -4,7 +4,7 @@
 
 Overlay trong game cho **Path of Exile 2** biết build của bạn: soi một món là biết nên mặc hay bán, trade bằng vài lần bấm, và **nhờ AI chỉnh build ngay trên máy bạn, đo bằng số thật**.
 
-[**Tải bản mới nhất**](../../releases/latest) · [Hướng dẫn sử dụng](docs/guide.vi.md) · [Nhờ AI dựng build](docs/ai-build.vi.md) · Windows 10/11 · miễn phí, mã nguồn mở
+[**Tải bản mới nhất**](../../releases/latest) · [Trang hướng dẫn](https://s2vipboy.github.io/VPoe2/#vi) · [Nhờ AI dựng build](docs/ai-build.vi.md) · Windows 10/11 · miễn phí, mã nguồn mở
 
 <p>
   <img src="docs/images/price-vi.png" width="300" alt="Cửa sổ Kiểm giá: kết luận, mod nên săn và tác động lên build">
@@ -63,7 +63,7 @@ App thử từng ô đồ trên build của bạn rồi xếp hạng, sau đó t
 | **Item filter** | Filter của NeverSink, thêm phần giữ lại món đáng giá theo giá hôm nay |
 | **Cập nhật tất cả** | Có patch mới thì bấm một nút: pob2, dữ liệu game, giá, item filter |
 
-Mọi phím đổi được. Giao diện có tiếng Việt và tiếng Anh; tên món và chỉ số giữ tiếng Anh như trong game. **[Hướng dẫn từng tính năng, có hình](docs/guide.vi.md)**.
+Mọi phím đổi được. Giao diện có tiếng Việt và tiếng Anh; tên món và chỉ số giữ tiếng Anh như trong game. **[Hướng dẫn từng tính năng, có hình](https://s2vipboy.github.io/VPoe2/#vi)** (hoặc [đọc ngay trên GitHub](docs/guide.vi.md)).
 
 ## Cài đặt
 
