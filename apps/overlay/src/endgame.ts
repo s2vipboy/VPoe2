@@ -1,5 +1,7 @@
 // Dữ liệu và hàm thuần của bảng Endgame (spec 28 §4).
 import type { AtlasPlan, Boss, Farm, Maps, ProgressGroup, Sources, Tablets, TrialRatings, Trials, Waystones } from "./data/endgame/types.ts";
+import type { JournalRun } from "./api.ts";
+import { GLANCE_SECONDS, median } from "./journal.ts";
 import { fold, search, type Entry } from "./search/match.ts";
 import atlasPlansJson from "./data/endgame/atlas-plans.json" with { type: "json" };
 import bossesJson from "./data/endgame/bosses.json" with { type: "json" };
@@ -23,34 +25,94 @@ export const ratings = ratingsJson as unknown as TrialRatings;
 export const trials = trialsJson as unknown as Trials;
 export const waystones = waystonesJson as unknown as Waystones;
 
-export const TABS = [
+export const SECTIONS = [
   { id: "progress", label: "Tiến trình" },
-  { id: "farm", label: "Farm" },
-  { id: "trial", label: "Trial" },
+  { id: "farm", label: "Cách farm" },
+  { id: "waystone", label: "Waystone" },
+  { id: "tablet", label: "Tablet" },
+  { id: "map", label: "Map" },
+  { id: "sekhemas", label: "Sekhemas" },
+  { id: "chaos", label: "Chaos" },
   { id: "boss", label: "Boss" },
 ] as const;
-export type Tab = (typeof TABS)[number]["id"];
+export type Section = (typeof SECTIONS)[number]["id"];
 export type TrialKind = "sekhemas" | "chaos";
-export interface Target { tab: Tab; id?: string }
+export interface Target { section: Section; id?: string }
 
-/** `boss:arbiter_of_ash` → {tab: "boss", id: "arbiter-of-ash"}; tab lạ → null. */
+const isSection = (s: string): s is Section => SECTIONS.some((x) => x.id === s);
+
+/** `boss:arbiter_of_ash` → mục Boss, mở đúng boss; `farm:map` → mục Map; tên lạ → null. */
 export function parseView(view: string | null | undefined): Target | null {
   if (!view) return null;
-  const [tab, id] = view.split(":");
-  if (!TABS.some((t) => t.id === tab)) return null;
-  return id ? { tab: tab as Tab, id: id.replace(/_/g, "-") } : { tab: tab as Tab };
+  const [head, id] = view.split(":");
+  if (id && (head === "farm" || head === "trial") && isSection(id)) return { section: id };
+  const section = head === "trial" ? "sekhemas" : head;
+  if (!isSection(section)) return null;
+  return id ? { section, id: id.replace(/_/g, "-") } : { section };
 }
 
-const zoneKey = (s: string) => fold(s).replace(/^the /, "");
+// ---- Nơi đang đứng (spec 38 §3.2) ----
+export type Place =
+  | { kind: "sekhemas"; floor: number | null }
+  | { kind: "chaos" }
+  | { kind: "boss"; id: string }
+  /** `map` = false: vùng endgame khác (Conquerors, Expedition, hang phụ), không vào bằng Waystone */
+  | { kind: "map"; map: boolean }
+  | { kind: "home" };
 
-/** Vùng đang đứng → tab/mục. Dữ liệu không có mã vùng nên chỉ khớp nguyên tên vùng. */
-export function zoneTarget(zone: string | null | undefined): Target | null {
-  if (!zone) return null;
-  const z = zoneKey(zone);
-  if (z === "trial of the sekhemas") return { tab: "trial", id: "sekhemas" };
-  if (z === "trial of chaos") return { tab: "trial", id: "chaos" };
-  const boss = bosses.find((b) => zoneKey(b.area) === z);
-  return boss ? { tab: "boss", id: boss.id } : null;
+const ENDGAME_LEVEL = 65;
+const HOME = /^(Hideout|G_Endgame_Town$|ChayulaLeague$|IncursionHub|Abyss_Hub$)/;
+const zoneKey = (s: string) => fold(s).replace(/^the /, "");
+const sameZone = (a: string, b: string) => zoneKey(a) === zoneKey(b);
+
+/** Theo mã vùng trong Client.txt; tên vùng chỉ dùng khi mã chưa biết. null = campaign hoặc chưa biết đang ở đâu. */
+export function placeOf(st: { zone?: string | null; areaCode?: string | null; areaLevel?: number | null } | null | undefined): Place | null {
+  if (!st) return null;
+  const code = (st.areaCode ?? "").replace(/_Quest$/, "");
+  const zone = st.zone ?? "";
+  const floor = /^Sanctum_(\d)/.exec(code);
+  if (floor) return { kind: "sekhemas", floor: Number(floor[1]) };
+  if (code === "G2_13" || sameZone(zone, "Trial of the Sekhemas")) return { kind: "sekhemas", floor: null };
+  // G3_10: đấu trường (cả lúc campaign lẫn endgame), G3_10_Airlock: The Temple of Chaos, phòng chờ của nó.
+  if (code.startsWith("G3_10") || sameZone(zone, "Trial of Chaos")) return { kind: "chaos" };
+  if (HOME.test(code)) return { kind: "home" };
+  const boss = bosses.find((b) => b.codes.includes(code)) ?? (zone ? bosses.find((b) => sameZone(b.area, zone)) : undefined);
+  if (boss) return { kind: "boss", id: boss.id };
+  if (code.startsWith("Map")) return { kind: "map", map: true };
+  if (code && !/^(G\d|C_G|P\d)/.test(code) && (st.areaLevel ?? 0) >= ENDGAME_LEVEL) return { kind: "map", map: false };
+  return null;
+}
+
+// ---- Map đang chạy ----
+export interface MapFact { text: string; warn: boolean; low: boolean }
+export function mapFacts(zone: string): MapFact[] {
+  return [...maps.oneTry.map((m) => ({ m, warn: true })), ...[...maps.noLeagueDrops, ...maps.good, ...maps.weak].map((m) => ({ m, warn: false }))]
+    .filter(({ m }) => sameZone(m.name, zone))
+    .map(({ m, warn }) => ({ text: m.why, warn, low: m.conf === "low" }));
+}
+
+export interface MapHistory { runs: number; typical: number; deaths: number }
+/** Các lượt trước của đúng map này; lượt đang chạy (mới nhất) không tính. */
+export function mapHistory(runs: JournalRun[], code: string): MapHistory {
+  const before = runs.filter((r) => r.code === code).slice(1).filter((r) => r.seconds >= GLANCE_SECONDS || r.deaths > 0);
+  return { runs: before.length, typical: median(before.map((r) => r.seconds)) ?? 0, deaths: before.reduce((a, r) => a + r.deaths, 0) };
+}
+
+// ---- Bước tiến trình kế, đoán theo các vùng đã vào trong log ----
+const T15_LEVEL = 79;
+export function topMapLevel(runs: JournalRun[]): number | null {
+  const l = runs.filter((r) => r.map).map((r) => r.level);
+  return l.length ? Math.max(...l) : null;
+}
+export function nextStep(runs: JournalRun[]): ProgressGroup {
+  const been = (...codes: string[]) => codes.every((c) => runs.some((r) => r.code.replace(/_Quest$/, "") === c));
+  const top = topMapLevel(runs);
+  const id = top == null ? "open-atlas"
+    : top < T15_LEVEL ? "waystone-tiers"
+      : !been("MapUberBoss_Monolith") ? "fortress"
+        : !been("MapMothersoul_Male", "MapMothersoul_Female") ? "halls-origin"
+          : !been("MapUberBoss_Divinity") ? "arbiter-divinity" : "league-trees";
+  return progress.find((g) => g.id === id)!;
 }
 
 export function filterBosses(query: string): Boss[] {
@@ -98,8 +160,9 @@ export function trialEntries(effects: Effects | null): TrialEntry[] {
       if (old) old.stats.push(...stats.filter((s) => !old.stats.includes(s)));
       else byName.set(name, { name, kind, trial, stats: [...stats], rating: (rated as Record<string, TrialEntry["rating"]>)[name] ?? null });
     };
+    // Mục đã chấm đứng trước, đúng thứ tự trong bảng chấm (quan trọng nhất ở đầu).
+    for (const name of Object.keys(rated)) add(name, []);
     for (const e of all ?? []) add(e.name, e.stats);
-    for (const name of Object.keys(rated)) if (!byName.has(name)) add(name, []);
     return [...byName.values()];
   });
 }

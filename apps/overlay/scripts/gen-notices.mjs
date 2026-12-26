@@ -35,6 +35,12 @@ for (const [name, repo, file] of REPOS) {
   if (!r.ok) throw new Error(`${repo}/${file}: HTTP ${r.status}`);
   add(name, await r.text());
 }
+add("Gontserrat (font, src/assets/fonts)", readFileSync(join(app, "src/assets/fonts/OFL.txt"), "utf8"));
+add("PoE2 Wiki (game mechanics, new items and Atlas node choices; files public/wiki/poe2wiki.json, public/atlas-tree/choices.json, src/data/mechanics-vi.json)", `Text from PoE2 Wiki, https://www.poe2wiki.net, by its contributors.
+Licensed under Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported (CC BY-NC-SA 3.0):
+https://creativecommons.org/licenses/by-nc-sa/3.0/
+Changes: shortened, wiki markup removed, translated to Vietnamese.
+These data files keep this licence and are not covered by VPoe2's GPL-3.0-or-later.`);
 for (const p of ["vue", "@tauri-apps/api"]) {
   const dir = join(app, "node_modules", p);
   add(`${p} ${JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).version} (npm)`, licenseIn(dir) ?? "MIT OR Apache-2.0");

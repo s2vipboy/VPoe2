@@ -202,7 +202,7 @@ pub fn parse_mods(v: &Value) -> ModsView {
     out
 }
 
-fn check_base(base: &str) -> Result<(), String> {
+pub(crate) fn check_base(base: &str) -> Result<(), String> {
     let b = base.trim();
     if b.is_empty() || b.len() > 80 || b.starts_with('-') || b.chars().any(|c| c.is_control()) {
         return Err("tên base không hợp lệ".into());
@@ -217,7 +217,7 @@ pub fn mods_blocking(base: &str, ilvl: u32) -> Result<ModsView, String> {
         pob.run(&["craft", "inspect", "--base", base.trim(), "--ilvl", &ilvl_s], Duration::from_secs(60))
             .map_err(pob2_err)
     })?;
-    let m = parse_mods(&v);
+    let m = parse_mods(&crate::patch101::fixed(v));
     if m.prefixes.is_empty() && m.suffixes.is_empty() {
         return Err(format!("pob2 không có mod cho base '{}'", base.trim()));
     }
@@ -256,7 +256,7 @@ pub struct FreeSpec {
     pub auto: bool,
 }
 
-fn pick_arg(p: &ModPick) -> Result<String, String> {
+pub(crate) fn pick_arg(p: &ModPick) -> Result<String, String> {
     if p.family.is_empty() || !p.family.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
         return Err(format!("mod '{}' không hợp lệ", p.family));
     }
@@ -363,7 +363,7 @@ fn strings(v: Option<&Value>) -> Vec<String> {
 }
 
 /// pob2 viết một số câu bằng tiếng Trung: bỏ, không đưa ra giao diện.
-fn no_cjk(s: &str) -> String {
+pub(crate) fn no_cjk(s: &str) -> String {
     if s.chars().any(|c| ('\u{3400}'..='\u{9fff}').contains(&c)) {
         String::new()
     } else {

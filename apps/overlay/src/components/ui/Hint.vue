@@ -14,7 +14,7 @@ defineProps<{ text?: string }>();
 <style scoped>
 .hint-i {
   display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%;
-  border: 1px solid var(--dim, #888); color: var(--dim, #888); font-size: var(--fs-s); font-style: italic; font-family: serif;
+  border: 1px solid var(--dim); color: var(--dim); font-size: var(--fs); font-style: italic; font-family: serif;
   line-height: 1; cursor: help; vertical-align: middle;
 }
 .hint-i:hover, .hint-i:focus { color: var(--gold); border-color: var(--gold); outline: none; }

@@ -190,16 +190,16 @@ const gemTip = computed(() => [
     <template v-else>
       <section v-if="progress">
         <div class="sp-hd">
-          <h3>Passive: cộng tiếp</h3>
+          <h2>Cộng tiếp</h2>
           <span class="dim">{{ progress.fromLog ? "theo log" : "Log chưa đủ, tính theo level" }}</span>
         </div>
         <ol v-if="next.length" class="nx">
           <li v-for="n in next" :key="n.id" :class="{ key: n.key }" :title="n.tip">
-            <span class="nx-l">L{{ n.level }}</span><span>{{ n.name }}</span>
+            <span class="nx-l">{{ n.level }}</span><span>{{ n.name }}</span>
           </li>
         </ol>
         <div v-else class="dim">Đã cộng hết kế hoạch.</div>
-        <div v-if="!plan?.real && next.length" class="dim">{{ miles.length ? "Thứ tự giữa các mốc là ước tính." : "Thứ tự ước tính, đi theo đường nối trên cây của build." }}</div>
+        <div v-if="!plan?.real && next.length" class="dim">Thứ tự là ước tính.</div>
         <div v-if="extra.length" class="off">
           <span :title="extra.map((e) => e.name).join(', ')">Lệch kế hoạch: {{ extra.slice(0, 3).map((e) => e.name).join(", ") }}</span>
           <button type="button" @click="openTree">Xem trên cây</button>
@@ -208,7 +208,7 @@ const gemTip = computed(() => [
       <div v-else-if="stops.length" class="dim">{{ treeErr ? "Thiếu dữ liệu cây passive (public/tree)." : "Đang tải cây passive…" }}</div>
       <div v-else class="dim">Build này không có cây passive.</div>
       <section v-if="skills.length || gems?.add.length || gems?.del.length">
-        <h3>Gem</h3>
+        <h2>Gem</h2>
         <div v-for="(s, i) in skills" :key="i" class="sg-row">
           <button type="button" class="gb ms-skrow" :aria-expanded="isOpen(i, s.main)" @click="openGem(i, s.main)">
             <GemIcon v-if="gemInfo(s.main)" :name="s.main" :size="18" />
@@ -278,47 +278,35 @@ const gemTip = computed(() => [
 </template>
 
 <style scoped>
-/* 2 cột dọc cạnh nhau: Passive | Skill */
-.ms { margin: 8px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: var(--fs-m); }
-.ms-col { min-width: 0; padding: 8px 10px; background: #1c1b19; border: 1px solid var(--border-soft); border-radius: 10px; }
+/* Chế độ chữ: hai cột Passive, Skill */
+.ms { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.ms-col { min-width: 0; padding: var(--s2) var(--s3); background: var(--cut); border: 1px solid var(--border-soft); border-radius: var(--radius); }
 .ms-col:empty { display: none; }
-.ms-head { display: flex; align-items: baseline; gap: 8px; }
-.ms-lv { color: var(--text); font-weight: 600; }
-.ms-n { color: var(--dim); }
+.ms-head { display: flex; align-items: baseline; gap: var(--s2); }
+.ms-lv { font-weight: 600; }
+.ms-n, .ms-title, .ms-l, .ms-sup { color: var(--dim); }
 .ms-far { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ms-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
-.chip { padding: 1px 7px; border: 1px solid var(--border-soft); border-radius: 999px; color: var(--text); font-size: var(--fs-s); }
-.chip.key { color: var(--k-ascendancy); border-color: var(--k-ascendancy); }
-.ms-gems { margin-top: 6px; color: var(--dim); }
-.ms-title { color: var(--dim); font-size: var(--fs-s); margin: 6px 0 2px; }
-.ms-title:first-child { margin-top: 0; }
-.ms-row { display: flex; gap: 8px; line-height: 1.45; }
+.ms-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+.chip.key, .ms-nodes .key, .nx li.key { color: var(--k-ascendancy); }
+.ms-gems { margin-top: var(--s1); color: var(--dim); }
+.ms-row { display: flex; gap: var(--s2); }
 .ms-row.now .ms-l { color: var(--ok); }
-.ms-l { flex: none; width: 20px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
-.ms-nodes { color: var(--text); }
-.ms-nodes .key { color: var(--k-ascendancy); }
-.ms-sk { flex: none; color: var(--text); font-weight: 600; }
-.ms-sg { margin: 3px 0; }
-.ms-skrow { display: flex; align-items: center; gap: 6px; }
-.ms-sup { display: flex; flex-direction: column; gap: 1px; margin: 1px 0 0 22px; color: var(--dim); font-size: var(--fs-s); }
-.ms-g { display: inline-flex; align-items: center; gap: 3px; }
+.ms-l { flex: none; width: 24px; }
+.ms-sk { font-weight: 600; color: var(--text); }
+.ms-skrow { display: flex; align-items: center; gap: var(--s2); }
+.ms-sup { display: flex; flex-direction: column; margin-left: 26px; }
+.ms-g { display: inline-flex; align-items: center; gap: var(--s1); }
 .add { color: var(--ok); }
 .del { color: var(--warn); }
-.small { font-size: var(--fs-s); }
-.sp { display: flex; flex-direction: column; gap: var(--s3); font-size: var(--fs-m); }
+.sp { display: flex; flex-direction: column; gap: var(--s3); }
 .sp section + section { border-top: 1px solid var(--border-faint); padding-top: var(--s2); }
-.sp h3 { margin: 0; color: var(--text); }
 .sp-hd { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); }
-.sp-hd .dim { font-size: var(--fs-s); }
 .nx { list-style: none; margin: var(--s1) 0; padding: 0; }
 .nx li { display: flex; gap: var(--s2); padding: 2px 0; }
-.nx li:first-child { font-size: var(--fs-l); font-weight: 600; }
-.nx li.key { color: var(--k-ascendancy); }
-.nx-l { flex: none; width: 34px; color: var(--dim); font-variant-numeric: tabular-nums; }
-.off { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s1); }
-.off button { min-height: 28px; }
-.gb { min-height: 28px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.nx li:first-child { font-weight: 600; }
+.nx-l { flex: none; width: 28px; color: var(--dim); font-weight: 400; }
+.off { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); }
+.gb { padding: 0; border: 0; background: none; color: inherit; text-align: left; font-weight: 400; }
 .gb:hover, .gb[aria-expanded="true"] { color: var(--text); text-decoration: underline dotted; text-underline-offset: 3px; }
-.sg-row { margin: var(--s1) 0; }
-.sup { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-left: 24px; color: var(--dim); font-size: var(--fs-s); }
+.sup { display: flex; flex-wrap: wrap; gap: 0 var(--s3); margin-left: 26px; color: var(--dim); }
 </style>

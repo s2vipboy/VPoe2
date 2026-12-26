@@ -3,6 +3,7 @@
 import { computed, ref } from "vue";
 import { api } from "../../api";
 import { gate } from "../../gate";
+import Icon from "../icons/Icon.vue";
 
 const props = defineProps<{ err: string | null }>();
 const emit = defineEmits<{ (e: "ok"): void }>();
@@ -24,8 +25,8 @@ async function accept() {
 </script>
 
 <template>
-  <div v-if="mine" class="card gate">
-    <div>pob2 bỏ qua các hiệu ứng này, nên DPS và EHP thật có thể khác:</div>
+  <div v-if="mine" class="gate">
+    <div><Icon name="warning" :size="15" /> <b>pob2 bỏ qua các hiệu ứng này, nên DPS và EHP thật có thể khác:</b></div>
     <ul>
       <li v-for="(x, i) in mine.effects" :key="i">{{ x }}</li>
     </ul>
@@ -37,7 +38,7 @@ async function accept() {
 </template>
 
 <style scoped>
-.gate { border-color: var(--amber); margin: 6px 0; }
-.gate ul { margin: 4px 0 8px 18px; padding: 0; overflow-wrap: anywhere; }
+.gate svg { color: var(--warn); vertical-align: -2px; }
+.gate ul { margin: 4px 0 8px 36px; color: var(--dim); padding: 0; overflow-wrap: anywhere; }
 .gate button { margin-right: 8px; }
 </style>

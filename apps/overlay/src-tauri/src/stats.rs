@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Đo build bằng `pob2 diagnose` → `StatSheet` cho thẻ chỉ số.
 
-use crate::check::{current_xml, pob2_err, SLOT};
+use crate::check::{current_xml, goal_xml, pob2_err, SLOT};
 use crate::pob2svc;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -216,15 +216,22 @@ fn rfc3339(secs: i64) -> String {
     format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60)
 }
 
-pub fn measure_blocking(build_dir: &Path, cache_dir: &Path) -> Result<StatSheet, String> {
+/// File lưu số đo: của nhân vật đang chơi, hoặc của build mẫu (`goal`).
+fn cache_file(goal: bool) -> &'static str {
+    if goal { "stats-goal.json" } else { "stats-cache.json" }
+}
+
+pub fn measure_blocking(build_dir: &Path, cache_dir: &Path, goal: bool) -> Result<StatSheet, String> {
     let t = Duration::from_secs(120);
-    let (v, (xml, mtime)) = pob2svc::with_build(build_dir, SLOT, |pob, key| {
-        let v = match pob.run(&["diagnose", "--target", SLOT, "--fields", "summary"], t) {
+    let slot = if goal { "ovlgoal" } else { SLOT };
+    let run = |pob: &pob2_client::Pob2, key: &pob2svc::Key| {
+        let v = match pob.run(&["diagnose", "--target", slot, "--fields", "summary"], t) {
             Ok(v) => v,
-            Err(_) => pob.run(&["diagnose", "--target", SLOT], t).map_err(pob2_err)?,
+            Err(_) => pob.run(&["diagnose", "--target", slot], t).map_err(pob2_err)?,
         };
         Ok((v, key.clone()))
-    })?;
+    };
+    let (v, (xml, mtime)) = if goal { pob2svc::with_goal(build_dir, slot, run)? } else { pob2svc::with_build(build_dir, slot, run)? };
     let mut sheet = parse_sheet(&v);
     let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
     sheet.measured_at = Some(rfc3339(now));
@@ -232,15 +239,15 @@ pub fn measure_blocking(build_dir: &Path, cache_dir: &Path) -> Result<StatSheet,
     sheet.xml_mtime = Some(mtime_ms(mtime));
     if std::fs::create_dir_all(cache_dir).is_ok() {
         if let Ok(text) = serde_json::to_string(&sheet) {
-            let _ = std::fs::write(cache_dir.join("stats-cache.json"), text);
+            let _ = std::fs::write(cache_dir.join(cache_file(goal)), text);
         }
     }
     Ok(sheet)
 }
 
-pub fn cached_blocking(build_dir: &Path, cache_dir: &Path) -> Option<StatSheet> {
-    let (xml, mtime) = current_xml(build_dir).ok()?;
-    let text = std::fs::read_to_string(cache_dir.join("stats-cache.json")).ok()?;
+pub fn cached_blocking(build_dir: &Path, cache_dir: &Path, goal: bool) -> Option<StatSheet> {
+    let (xml, mtime) = if goal { goal_xml(build_dir) } else { current_xml(build_dir) }.ok()?;
+    let text = std::fs::read_to_string(cache_dir.join(cache_file(goal))).ok()?;
     let sheet: StatSheet = serde_json::from_str(&text).ok()?;
     let same = sheet.xml_path.as_deref() == Some(xml.to_string_lossy().as_ref())
         && sheet.xml_mtime == Some(mtime_ms(mtime));
@@ -277,11 +284,11 @@ mod tests {
     fn live_measure() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../builds/knight_cs");
         let cache = std::env::temp_dir().join("poe2-stats-live");
-        let s = measure_blocking(&dir, &cache).unwrap();
+        let s = measure_blocking(&dir, &cache, false).unwrap();
         let mh = &s.max_hit;
         let low = [mh.phys, mh.fire, mh.cold, mh.lightning, mh.chaos].into_iter().flatten().fold(f64::INFINITY, f64::min);
         println!("life={:?} spirit={:?} spiritUnres={:?} lowestMaxHit={low} dps={:?}", s.life, s.spirit, s.spirit_unreserved, s.dps);
-        assert!(cached_blocking(&dir, &cache).is_some());
+        assert!(cached_blocking(&dir, &cache, false).is_some());
     }
 
     #[test]

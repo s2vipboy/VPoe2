@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from "vue";
-import { api, fmtNum } from "../../api";
-import { countListings, shortCur } from "../../price";
+import { api } from "../../api";
+import PriceCard from "../item/PriceCard.vue";
 import type { Price } from "../item/usePrice";
 import Empty from "../ui/Empty.vue";
 import Notice from "../ui/Notice.vue";
@@ -26,22 +26,17 @@ async function save() {
     props.p.fail(e);
   }
 }
-const fmt = (x: { amount: number; currency: string }) => `${fmtNum(x.amount, 2)} ${shortCur(x.currency)}`;
 </script>
 
 <template>
-  <div>
+  <div class="rs">
     <Notice v-if="p.err" kind="error">{{ p.wait > 0 ? `Chợ yêu cầu chờ ${p.wait} giây` : p.err }}</Notice>
     <div v-if="p.busy" class="dim state" role="status">Đang tìm…</div>
     <template v-else-if="p.result">
+      <PriceCard class="pane" :p="p" />
       <div class="sum">
-        <span v-if="p.result.cheapest">Rẻ nhất <b>{{ fmt(p.result.cheapest) }}</b></span>
-        <span v-if="p.result.median" class="dim">Trung vị {{ fmt(p.result.median) }}</span>
-        <span class="dim" :title="p.result.league">{{ countListings(p.result.total) }}</span>
-        <span class="right">
-          <button type="button" :disabled="saved" @click="save">{{ saved ? "Đã lưu" : "Lưu tìm kiếm" }}</button>
-          <button type="button" @click="p.openMarket()">Mở trên chợ</button>
-        </span>
+        <button type="button" :disabled="saved" @click="save">{{ saved ? "Đã lưu" : "Lưu tìm kiếm" }}</button>
+        <button type="button" @click="p.openMarket()">Mở trên chợ</button>
       </div>
       <Empty v-if="!p.listings.length" text="Không có tin nào khớp. Bỏ bớt bộ lọc rồi tìm lại."><span /></Empty>
       <ListingCard v-for="l in p.listings" :key="l.id" :l="l" :p="p" :now="now" />
@@ -54,9 +49,8 @@ const fmt = (x: { amount: number; currency: string }) => `${fmtNum(x.amount, 2)}
 </template>
 
 <style scoped>
+.rs { display: flex; flex-direction: column; gap: var(--s2); }
+.rs > .pane { padding: var(--s2) var(--s3); }
 .state { padding: var(--s4); text-align: center; }
-.sum { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); }
-.sum button, .more { min-height: var(--ctl); }
-.right { margin-left: auto; display: flex; gap: var(--s2); }
-.more { width: 100%; margin-top: var(--s2); }
+.sum { display: flex; flex-wrap: wrap; gap: var(--s2); }
 </style>

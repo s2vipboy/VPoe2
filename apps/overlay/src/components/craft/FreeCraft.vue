@@ -3,15 +3,17 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { api, type FreeBases, type FreeFamily, type FreeMods, type FreePlan, type FreeSlot, type FreeSpec } from "../../api";
 import { familyChance, pct, weightsNote } from "../../chance";
-import Panel from "../ui/Panel.vue";
 import Pill from "../ui/Pill.vue";
 import Hint from "../ui/Hint.vue";
-import Term from "../ui/Term.vue";
 import Empty from "../ui/Empty.vue";
+import ItemIcon from "../ui/ItemIcon.vue";
+import IconBtn from "../ui/IconBtn.vue";
+import { itemArt } from "../../itemArt";
+import ChancePanel from "./ChancePanel.vue";
 import ReadyPrice from "../item/ReadyPrice.vue";
 import RouteList from "./RouteList.vue";
 
-const emit = defineEmits<{ (e: "saved", id: string): void; (e: "close"): void }>();
+const emit = defineEmits<{ (e: "saved", id: string): void }>();
 
 const slots = ref<FreeSlot[]>([]);
 const slotKey = ref(localStorage.getItem("freeCraftSlot") ?? "Rings");
@@ -35,6 +37,10 @@ const autoOff = ref(sessionStorage.getItem("freeCraftAutoOff") === "1");
 const plan = ref<FreePlan | null>(null);
 const saveName = ref("");
 const savedId = ref<string | null>(null);
+const baseEx = ref(1);
+/** Phần chọn ô/base/ilvl và danh sách mod để thêm: gập được. */
+const showBase = ref(false);
+const showAdd = ref(true);
 
 const slot = computed(() => slots.value.find((s) => s.key === slotKey.value) ?? null);
 const groups = computed(() => {
@@ -44,6 +50,9 @@ const groups = computed(() => {
 });
 const nWant = computed(() => Object.values(picks.value).filter((p) => p.mode === "want").length);
 const nFlex = computed(() => Object.values(picks.value).filter((p) => p.mode === "flex").length);
+/** Mod đã chọn, tiền tố trước. */
+const chosen = computed(() => (["prefixes", "suffixes"] as const).flatMap((side) =>
+  (mods.value?.[side] ?? []).filter((f) => picks.value[f.id]).map((f) => ({ f, side }))));
 const canPlan = computed(() => !!base.value.trim() && !!mods.value && (nWant.value > 0 || nFlex.value >= 2 || auto.value) && nFlex.value !== 1);
 
 /** Dòng mod của các mod "phải có" ở tier đã chọn, để tìm món mua sẵn. */
@@ -85,6 +94,7 @@ async function loadMods() {
   mods.value = null;
   picks.value = {};
   plan.value = null;
+  showAdd.value = true;
   if (!base.value.trim()) return;
   const my = ++modSeq;
   busy.value = "mods";
@@ -108,6 +118,7 @@ onMounted(async () => {
     return;
   }
   await loadBases();
+  showBase.value = !base.value.trim();
   await loadMods();
 });
 watch(slotKey, async (v) => {
@@ -221,133 +232,161 @@ async function save() {
 
 <template>
   <div class="free">
-    <div class="head">
-      <b>Craft tự do</b>
-      <button @click="emit('close')">Về danh sách</button>
-    </div>
     <div v-if="err" class="error">{{ err }}</div>
 
-    <Panel title="Đồ cần craft">
-      <div class="row">
-        <label>Ô
-          <select v-model="slotKey">
-            <optgroup v-for="[g, list] in groups" :key="g" :label="g">
-              <option v-for="s in list" :key="s.key" :value="s.key">{{ s.label }}</option>
-            </optgroup>
-          </select>
-        </label>
-        <label class="grow">Base
-          <input v-model="base" list="free-bases" :placeholder="busy === 'bases' ? 'Đang tải…' : 'Tên base'" @change="commitBase" />
-          <datalist id="free-bases"><option v-for="b in bases.bases" :key="b" :value="b" /></datalist>
-        </label>
-        <label>ilvl
-          <input v-model.number="ilvl" class="ilvl" type="number" min="1" max="100" @change="commitBase" />
-        </label>
-      </div>
-      <div v-if="bases.truncated" class="dim small">
-        Danh sách base có thể thiếu (pob2 chỉ trả 100 dòng) — gõ tên base nếu không thấy.
-      </div>
-      <div class="row foot">
-        <button :disabled="busy === 'clip'" @click="fromHeld">
-          Lấy món đang cầm <Hint text="Đọc clipboard 1 lần (Ctrl+C món đồ trong game trước): lấy ô, base và ilvl." />
-        </button>
-      </div>
-    </Panel>
-
-    <Panel title="Mod cần có">
-      <template #head>
-        <button class="mini" :class="{ on: auto }" :disabled="!slot || autoOff" @click="auto = !auto; plan = null">
-          Lấy từ build
-        </button>
-        <Hint :text="autoOff
-          ? 'Tạm khoá: engine PoB2 đang dùng không tính được trọng số trade nên không lấy được mục tiêu từ build. Hãy chọn mod tay.'
-          : 'Điền mục tiêu từ trọng số trade của build đang nạp (--auto-target) cho ô này.'" />
-      </template>
-      <div v-if="busy === 'mods'" class="dim">Đang tải mod…</div>
-      <Empty v-else-if="!mods" icon="hammer" text="Chọn base để xem mod" />
-      <template v-else>
-        <div class="dim small tip">
-          <b>%</b> = cơ hội một Exalted Orb ra mod đó. Bấm = phải có (chọn tier tối thiểu). Nút <b>N</b> = vào nhóm "ít nhất k trong các mod này".
-          <Hint text="pob2 plan-v2 chưa có cách loại trừ mod nên chưa có 'không được có'." />
-        </div>
-        <template v-for="side in ['prefixes', 'suffixes'] as const" :key="side">
-          <div class="side">
-            <Term v-if="side === 'prefixes'" en="Prefix" vi="Tiền tố" /><Term v-else en="Suffix" vi="Hậu tố" />
-            <span class="dim small"> · tối đa {{ side === "prefixes" ? mods.maxPrefixes : mods.maxSuffixes }}</span>
+    <div class="cr">
+      <div class="want pane">
+        <div class="basecard">
+          <span class="art"><ItemIcon :path="itemArt(null, base.trim())" :size="50" /></span>
+          <div class="bname">
+            <b>{{ base.trim() || "Chưa chọn base" }}</b>
+            <div class="dim">{{ slot?.label }}, ilvl {{ ilvl }}</div>
           </div>
-          <div v-for="f in mods[side]" :key="f.id" class="mod" :class="{ on: picks[f.id], flex: picks[f.id]?.mode === 'flex' }">
-            <button class="name" :title="f.tiers[0]?.text" @click="toggle(f)">{{ f.name }}</button>
-            <span v-if="odds(f) != null" class="odds" :title="oddsTip(f)">{{ pct(odds(f)!) }}</span>
-            <button class="n" :class="{ on: picks[f.id]?.mode === 'flex' }" title="Vào nhóm 'ít nhất k'" @click="toggleFlex(f)">N</button>
-            <select v-if="picks[f.id]" :value="picks[f.id].tier" class="tier" @change="setTier(f, $event)">
+        </div>
+        <div class="btns">
+          <button type="button" :aria-expanded="showBase" @click="showBase = !showBase">Đổi base</button>
+          <button type="button" :disabled="busy === 'clip'" title="Đọc clipboard 1 lần (Ctrl+C món đồ trong game trước): lấy ô, base và ilvl." @click="fromHeld">Lấy món đang cầm</button>
+        </div>
+        <div v-if="showBase" class="basepick">
+          <label class="wide">Ô
+            <select v-model="slotKey">
+              <optgroup v-for="[g, list] in groups" :key="g" :label="g">
+                <option v-for="s in list" :key="s.key" :value="s.key">{{ s.label }}</option>
+              </optgroup>
+            </select>
+          </label>
+          <label>Base
+            <input v-model="base" list="free-bases" :placeholder="busy === 'bases' ? 'Đang tải…' : 'Tên base'" @change="commitBase" />
+            <datalist id="free-bases"><option v-for="b in bases.bases" :key="b" :value="b" /></datalist>
+          </label>
+          <label>ilvl
+            <input v-model.number="ilvl" type="number" min="1" max="100" @change="commitBase" />
+          </label>
+          <div v-if="bases.truncated" class="wide dim small">
+            Danh sách base có thể thiếu (pob2 chỉ trả 100 dòng) — gõ tên base nếu không thấy.
+          </div>
+        </div>
+
+        <div class="mhead">
+          <h3>Mod phải có</h3>
+          <span>
+            <button type="button" class="lk" :aria-pressed="auto" :disabled="!slot || autoOff" @click="auto = !auto; plan = null">Lấy từ build</button>
+            <Hint :text="autoOff
+              ? 'Tạm khoá: engine PoB2 đang dùng không tính được trọng số trade nên không lấy được mục tiêu từ build. Hãy chọn mod tay.'
+              : 'Điền mục tiêu từ trọng số trade của build đang nạp (--auto-target) cho ô này.'" />
+          </span>
+        </div>
+        <div v-if="busy === 'mods'" class="dim">Đang tải mod…</div>
+        <Empty v-else-if="!mods" icon="hammer" text="Chọn base để xem mod" />
+        <template v-else>
+          <div v-for="{ f, side } in chosen" :key="f.id" class="pick">
+            <div class="pline">
+              <span class="modtag" :class="side === 'prefixes' ? 'prefix' : 'suffix'" :title="side === 'prefixes' ? 'Prefix' : 'Suffix'">{{ side === "prefixes" ? "P" : "S" }}</span>
+              <span class="pname" :title="f.tiers[0]?.text">{{ f.name }}</span>
+              <span v-if="odds(f) != null" class="dim small" :title="oddsTip(f)">{{ pct(odds(f)!) }}</span>
+              <button type="button" class="n" :aria-pressed="picks[f.id].mode === 'flex'" title="Vào nhóm 'ít nhất k'" @click="toggleFlex(f)">N</button>
+              <IconBtn icon="close" :tip="`Bỏ ${f.name}`" @click="toggle(f)" />
+            </div>
+            <select :value="picks[f.id].tier" class="tier" :aria-label="`Tier của ${f.name}`" @change="setTier(f, $event)">
               <option v-for="t in f.tiers" :key="t.tier" :value="t.tier">T{{ t.tier }} · {{ t.text }}{{ t.chance != null ? ` · ${pct(t.chance)}` : "" }}</option>
             </select>
           </div>
+          <div v-if="nFlex" class="flexrow small">
+            <span>Nhóm: cần ít nhất</span>
+            <input v-model.number="flexK" type="number" min="1" :max="Math.max(nFlex, 1)" @change="plan = null" />
+            <span>trong {{ nFlex }} mod đã đánh N</span>
+            <span v-if="nFlex === 1" class="warn">cần từ 2 mod</span>
+          </div>
+          <button type="button" class="add" :aria-expanded="showAdd" @click="showAdd = !showAdd">Thêm mod</button>
+          <div v-if="showAdd" class="list">
+            <div class="dim">Bấm mod để thêm vào "phải có", bấm N để thêm vào nhóm "ít nhất vài mod". Số %: cơ hội một Exalted Orb ra mod đó.</div>
+            <template v-for="side in ['prefixes', 'suffixes'] as const" :key="side">
+              <div class="side">
+                {{ side === "prefixes" ? "Prefix" : "Suffix" }}
+                <span class="dim"> {{ `(tối đa ${side === "prefixes" ? mods.maxPrefixes : mods.maxSuffixes})` }}</span>
+              </div>
+              <div v-for="f in mods[side]" :key="f.id" class="mod" :class="{ on: picks[f.id], flex: picks[f.id]?.mode === 'flex' }">
+                <button type="button" class="name" :title="f.tiers[0]?.text" :aria-pressed="!!picks[f.id]" @click="toggle(f)">{{ f.name }}</button>
+                <span v-if="odds(f) != null" class="odds" :title="oddsTip(f)">{{ pct(odds(f)!) }}</span>
+                <button type="button" class="n" :aria-pressed="picks[f.id]?.mode === 'flex'" title="Vào nhóm 'ít nhất k'" @click="toggleFlex(f)">N</button>
+              </div>
+            </template>
+          </div>
+          <div class="dim small">{{ weightsNote(mods.weights) }}</div>
         </template>
-        <div class="dim small tip">{{ weightsNote(mods.weights) }}</div>
-        <div v-if="nFlex" class="row flexrow">
-          <span class="small">Nhóm: cần ít nhất</span>
-          <input v-model.number="flexK" class="ilvl" type="number" min="1" :max="Math.max(nFlex, 1)" @change="plan = null" />
-          <span class="small">trong {{ nFlex }} mod đã đánh N</span>
-          <span v-if="nFlex === 1" class="warn small">cần từ 2 mod</span>
+
+        <label class="price">Base trắng giá <span><input v-model.number="baseEx" type="number" min="0" step="0.5" /> Ex</span></label>
+      </div>
+
+      <div class="res">
+        <ChancePanel :spec="spec()" :base-ex="baseEx" :weights="mods?.weights ?? null" :ready="!!mods && !!base.trim()" />
+        <div class="actions">
+          <button type="button" :disabled="!canPlan || busy === 'plan'" @click="findPlan">
+            {{ busy === "plan" ? "Đang tính…" : plan ? "Tính lại" : "Tìm lộ trình" }}
+          </button>
+          <ReadyPrice v-if="wantLines.length" :item-class="slotKey.replace(/_/g, ' ')" :base="base.trim()" :ilvl="ilvl" :lines="wantLines" />
         </div>
-      </template>
-    </Panel>
 
-    <div class="actions">
-      <button :class="{ primary: !plan }" :disabled="!canPlan || busy === 'plan'" @click="findPlan">
-        {{ busy === "plan" ? "Đang tính…" : plan ? "Tính lại" : "Tìm lộ trình" }}
-      </button>
-      <ReadyPrice v-if="wantLines.length" :item-class="slotKey.replace(/_/g, ' ')" :base="base.trim()" :ilvl="ilvl" :lines="wantLines" />
+        <section v-if="plan" class="pane">
+          <h3>Lộ trình</h3>
+          <div class="goals">
+            <Pill v-for="(m, i) in plan.mustHave" :key="'m' + i">{{ m }}</Pill>
+            <Pill v-if="plan.flex.length && nFlex >= 2">≥ {{ Math.min(flexK, nFlex) }} / {{ nFlex }} mod</Pill>
+          </div>
+          <div v-if="!plan.feasible" class="error">{{ plan.infeasibleReason && noCjk(plan.infeasibleReason) ? plan.infeasibleReason : "Không có lộ trình khả thi." }}</div>
+          <div v-for="w in plan.warnings.filter(noCjk)" :key="w" class="dim small">{{ w }}</div>
+          <RouteList :routes="plan.routes" />
+          <div v-if="plan.routes.length" class="savebar">
+            <input v-model="saveName" placeholder="Tên (vd. ring-mana-res)" />
+            <button type="button" :disabled="busy === 'save' || !saveName.trim()" @click="save">Lưu</button>
+          </div>
+          <div v-if="savedId" class="ok small">Đã lưu "{{ savedId }}" vào thư mục craft của build.</div>
+        </section>
+      </div>
     </div>
-
-    <Panel v-if="plan" title="Lộ trình">
-      <div class="goals">
-        <Pill v-for="(m, i) in plan.mustHave" :key="'m' + i">{{ m }}</Pill>
-        <Pill v-if="plan.flex.length && nFlex >= 2">≥ {{ Math.min(flexK, nFlex) }} / {{ nFlex }} mod</Pill>
-      </div>
-      <div v-if="!plan.feasible" class="error">{{ plan.infeasibleReason && noCjk(plan.infeasibleReason) ? plan.infeasibleReason : "Không có lộ trình khả thi." }}</div>
-      <div v-for="w in plan.warnings.filter(noCjk)" :key="w" class="dim small">{{ w }}</div>
-      <RouteList :routes="plan.routes" />
-      <div v-if="plan.routes.length" class="row savebar">
-        <input v-model="saveName" class="grow" placeholder="Tên (vd. ring-mana-res)" />
-        <button class="primary" :disabled="busy === 'save' || !saveName.trim()" @click="save">Lưu</button>
-      </div>
-      <div v-if="savedId" class="ok small">Đã lưu "{{ savedId }}" vào thư mục craft của build.</div>
-    </Panel>
   </div>
 </template>
 
 <style scoped>
-.head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-.row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
-.row label { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-s); color: var(--dim); }
-.row .grow, .row label.grow { flex: 1; min-width: 120px; }
-.row select, .row input { min-width: 0; }
-.ilvl { width: 64px; }
-.foot { margin-top: 8px; }
-.small { font-size: var(--fs-s); }
-.tip { margin-bottom: 6px; }
-.side { margin: 8px 0 3px; font-weight: 600; }
-.mod { display: flex; gap: 4px; align-items: center; margin: 2px 0; flex-wrap: wrap; }
-.mod .name { flex: 1; min-width: 140px; text-align: left; background: #262522; border: 1px solid var(--border-soft); border-radius: 6px; padding: 3px 8px; color: var(--text); }
+.free { width: 100%; }
+.cr { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--s3); align-items: start; }
+@container (max-width: 780px) { .cr { grid-template-columns: minmax(0, 1fr); } }
+.want, .res { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+h3 { margin: 0; }
+.small { font-size: var(--fs); }
+.basecard { display: flex; align-items: center; gap: var(--s3); }
+.art { flex: none; width: 60px; height: 60px; display: grid; place-items: center; border: 1px solid var(--border-soft); border-radius: var(--radius); background: var(--well); }
+.bname { min-width: 0; }
+.btns { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.basepick { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: var(--s2); }
+.basepick label { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; font-size: var(--fs); color: var(--dim); }
+.basepick input { width: 100%; min-width: 0; }
+.wide { grid-column: 1 / -1; }
+.mhead, .price { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s2); }
+.lk[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; }
+.pick { display: flex; flex-direction: column; gap: var(--s1); border-top: 1px solid var(--border-soft); padding-top: var(--s2); }
+.pline { display: flex; align-items: center; gap: var(--s2); }
+.pname { flex: 1; min-width: 0; color: var(--mod); overflow-wrap: anywhere; }
+.tier { width: 100%; font-size: var(--fs); }
+.n { flex: none; width: 28px; padding: 0; background: transparent; color: var(--dim); }
+.n[aria-pressed="true"] { color: var(--amber); border-color: var(--amber); }
+.flexrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); }
+.flexrow input { width: 56px; }
+.list { max-height: 260px; overflow-y: auto; padding: 0 var(--s1) var(--s4) 0; mask-image: linear-gradient(#000 calc(100% - var(--s4)), transparent); }
+.side { margin: var(--s2) 0 var(--s1); }
+.mod { display: flex; gap: var(--s1); align-items: center; margin: 2px 0; }
+.mod .name { flex: 1; min-width: 0; text-align: left; font-weight: 400; padding: 3px var(--s2); }
 .mod.on .name { border-color: var(--ok); }
 .mod.flex .name { border-color: var(--amber); }
-.mod .odds { min-width: 52px; text-align: right; font-size: var(--fs-s); color: var(--dim); }
+.odds { min-width: 44px; text-align: right; font-size: var(--fs); color: var(--dim); }
 .mod.on .odds { color: var(--text); font-weight: 600; }
-.mod .n { width: 24px; padding: 2px 0; border: 1px solid var(--border-soft); border-radius: 6px; background: transparent; color: var(--dim); }
-.mod .n.on { color: var(--amber); border-color: var(--amber); }
-.mod .tier { flex-basis: 100%; min-width: 0; font-size: var(--fs-s); }
-.flexrow { margin-top: 8px; align-items: center; }
+.price { margin-top: var(--s1); }
+.price input { width: 72px; }
 .warn { color: var(--warn); }
-.ok { color: var(--ok); margin-top: 6px; }
-.mini { font-size: var(--fs-s); padding: 2px 8px; }
-.mini.on { border-color: var(--gold); color: var(--gold); }
-.actions { margin: 8px 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
-.goals { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
-.savebar { margin-top: 8px; align-items: center; }
-.free :deep(.pnl) { background: #1c1b19; border-radius: 10px; margin: 8px 0; }
-.free :deep(.pnl header) { background: transparent; border-bottom: 0; color: var(--text); font-size: var(--fs-m); font-weight: 600; padding: 8px 12px 0; }
-.free :deep(.pnl .pbody) { padding: 6px 12px 10px; }
-.goals :deep(.pill) { color: var(--text); border-color: var(--border-soft); background: #262522; }
+.ok { color: var(--ok); margin-top: var(--s1); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.goals { display: flex; flex-wrap: wrap; gap: var(--s1); margin: var(--s1) 0; }
+.goals :deep(.pill) { color: var(--text); border-color: var(--border-soft); background: var(--up); }
+.savebar { display: flex; gap: var(--s2); margin-top: var(--s2); }
+.savebar input { flex: 1; min-width: 0; }
 </style>

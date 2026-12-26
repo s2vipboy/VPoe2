@@ -4,7 +4,6 @@ import { ref } from "vue";
 import { api } from "../../api";
 import credits from "../../data/credits.json";
 import { sources } from "../../endgame";
-import Icon from "../icons/Icon.vue";
 
 const err = ref<string | null>(null);
 const notices = ref<string | null>(null);
@@ -31,28 +30,27 @@ async function loadNotices(ev: Event) {
 </script>
 
 <template>
-  <div>
-    <h3>Path of Exile 2</h3>
+  <section class="pane">
+    <h2>Path of Exile 2</h2>
     <p>VPoe2 do người chơi làm, không phải sản phẩm của Grinding Gear Games và không được GGG tài trợ hay xác nhận.</p>
     <p>Path of Exile 2, tên, hình ảnh và dữ liệu trong game thuộc về Grinding Gear Games.</p>
 
-    <h3>VPoe2</h3>
+    <h2>VPoe2</h2>
     <p>Phần mềm tự do theo giấy phép GPL-3.0-or-later: bạn được dùng, sửa và chia sẻ lại theo giấy phép đó. App không kèm bảo hành nào.</p>
 
     <template v-for="g in credits" :key="g.group">
-      <h3>{{ g.group }}</h3>
+      <h2>{{ g.group }}</h2>
       <div v-for="c in g.items" :key="c.name" class="c">
-        <div class="t"><b>{{ c.name }}</b> <span class="dim">{{ c.by }}</span><div class="dim u">{{ c.use }}</div></div>
-        <span class="lic">{{ c.license }}</span>
-        <button type="button" class="ibtn" title="Mở trong trình duyệt" :aria-label="`Mở trang ${c.name}`" @click="go(c.url)"><Icon name="external" :size="14" /></button>
+        <div class="t"><button type="button" class="lk" title="Mở trong trình duyệt" @click="go(c.url)">{{ c.name }}</button> <span class="dim">{{ c.by }}</span><div class="dim">{{ c.use }}</div></div>
+        <span class="lic dim">{{ c.license }}</span>
       </div>
     </template>
 
     <details>
       <summary>Nguồn của phần hướng dẫn endgame ({{ guides.length }})</summary>
       <div v-for="s in guides" :key="s.title" class="c">
-        <div class="t">{{ s.title }}<div class="dim u">{{ [s.patch && `bản ${s.patch}`, s.date && `xem ngày ${s.date}`].filter(Boolean).join(", ") }}</div></div>
-        <button v-if="s.url" type="button" class="ibtn" title="Mở trong trình duyệt" :aria-label="`Mở ${s.title}`" @click="go(s.url)"><Icon name="external" :size="14" /></button>
+        <div class="t"><button v-if="s.url" type="button" class="lk" title="Mở trong trình duyệt" @click="go(s.url)">{{ s.title }}</button><template v-else>{{ s.title }}</template></div>
+        <span class="lic dim">{{ [s.patch && `bản ${s.patch}`, s.date && `xem ngày ${s.date}`].filter(Boolean).join(", ") }}</span>
       </div>
     </details>
     <details @toggle="loadNotices">
@@ -60,15 +58,16 @@ async function loadNotices(ev: Event) {
       <pre>{{ notices ?? "Đang tải…" }}</pre>
     </details>
     <div v-if="err" class="error">{{ err }}</div>
-  </div>
+  </section>
 </template>
 
 <style scoped>
 p { margin: 0 0 var(--s2); max-width: 65ch; }
-.c { display: flex; align-items: center; gap: var(--s3); padding: var(--s1) 0; border-bottom: 1px solid var(--border-faint); }
+h2:not(:first-child) { margin-top: var(--s4); }
+.c { display: flex; align-items: center; gap: var(--s3); padding: var(--s1) 0; border-top: 1px solid var(--border-faint); }
 .t { flex: 1; min-width: 0; }
-.u { font-size: var(--fs-s); }
-.lic { flex: none; font-size: var(--fs-s); color: var(--dim); }
+.t .lk { text-align: left; }
+.lic { flex: none; }
 details { margin-top: var(--s4); }
-pre { max-height: 320px; overflow: auto; white-space: pre-wrap; font-size: var(--fs-s); }
+pre { max-height: 320px; overflow: auto; white-space: pre-wrap; font-size: var(--fs); }
 </style>

@@ -161,5 +161,5 @@ onUnmounted(() => {
 <style scoped>
 .none { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 28px; }
 .ibtn.arm { border-color: var(--warn); color: var(--warn); }
-.sure { font-size: var(--fs-s); white-space: nowrap; }
+.sure { font-size: var(--fs); white-space: nowrap; }
 </style>

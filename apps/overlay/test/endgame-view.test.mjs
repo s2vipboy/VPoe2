@@ -1,20 +1,72 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { atlasPlans, farms, filterBosses, parseView, planFor, searchTrial, trialEntries, zoneTarget } from "../src/endgame.ts";
+import { atlasPlans, farms, filterBosses, mapFacts, mapHistory, nextStep, parseView, placeOf, planFor, searchTrial, trialEntries } from "../src/endgame.ts";
 
 test("panel-nav view", () => {
-  assert.deepEqual(parseView("boss:arbiter_of_ash"), { tab: "boss", id: "arbiter-of-ash" });
-  assert.deepEqual(parseView("farm"), { tab: "farm" });
+  assert.deepEqual(parseView("boss:arbiter_of_ash"), { section: "boss", id: "arbiter-of-ash" });
+  assert.deepEqual(parseView("farm"), { section: "farm" });
+  assert.deepEqual(parseView("farm:breach-rares"), { section: "farm", id: "breach-rares" });
+  assert.deepEqual(parseView("farm:map"), { section: "map" });
+  assert.deepEqual(parseView("trial:chaos"), { section: "chaos" });
+  assert.deepEqual(parseView("trial"), { section: "sekhemas" });
   assert.equal(parseView("atlas"), null);
   assert.equal(parseView(null), null);
 });
 
-test("nhận vùng chỉ khi trùng nguyên tên", () => {
-  assert.deepEqual(zoneTarget("The Trial of the Sekhemas"), { tab: "trial", id: "sekhemas" });
-  assert.deepEqual(zoneTarget("Trial of Chaos"), { tab: "trial", id: "chaos" });
-  assert.deepEqual(zoneTarget("The Burning Monolith"), { tab: "boss", id: "arbiter-of-ash" });
-  assert.deepEqual(zoneTarget("Iron Citadel"), { tab: "boss", id: "count-geonor" });
-  for (const z of ["Clearfell", "Citadel", "Trial", "", null]) assert.equal(zoneTarget(z), null, String(z));
+/** Mã, tên và level lấy từ Client.txt thật (12/2026). */
+const at = (areaCode, zone, areaLevel) => placeOf({ areaCode, zone, areaLevel });
+test("mã vùng thật → đúng mục", () => {
+  assert.deepEqual(at("Sanctum_1_Foyer_1", "Trial of the Sekhemas", 76), { kind: "sekhemas", floor: 1 });
+  assert.deepEqual(at("Sanctum_4_Foyer_3", "Trial of the Sekhemas", 79), { kind: "sekhemas", floor: 4 });
+  assert.deepEqual(at("G2_13", "Trial of the Sekhemas", 22), { kind: "sekhemas", floor: null });
+  assert.deepEqual(at("G3_10", "The Trial of Chaos", 79), { kind: "chaos" });
+  assert.deepEqual(at("G3_10_Airlock", "The Temple of Chaos", 38), { kind: "chaos" });
+  for (const [code, zone, id] of [
+    ["MapUberBoss_Ritual", "Caer Tarth", "bodach"], ["MapUberBoss_Delirium", "The Withered Willow", "tangmazu"], ["MapUberBoss_Monolith", "The Burning Monolith", "arbiter-of-ash"],
+    ["MapUberBoss_FallenStar", "Ruins of Kingsmarch", "aberration"], ["RitualLeagueBoss", "Crux of Nothingness", "king-in-the-mists"], ["BreachDomain_01", "Twisted Domain", "xesht"],
+    ["Abyss_Pinnacle", "The Well of Souls", "kulemak"], ["IncursionTemple", "Atziri's Temple", "atziri"], ["Conquerors_Castle_Vampire_Arena", "The Sanguar Sanctuary", "sevira"],
+  ]) {
+    assert.deepEqual(at(code, zone, 79), { kind: "boss", id }, code);
+    assert.deepEqual(at(code, null, 79), { kind: "boss", id }, `${code} chưa có tên`);
+  }
+  assert.deepEqual(at("MapUberBoss_IronCitadel_Quest", "Western Enigma Chamber", 72), { kind: "boss", id: "count-geonor" });
+  assert.deepEqual(at("MapCreek", "Creek", 80), { kind: "map", map: true });
+  assert.deepEqual(at("MapUberBoss_JadeCitadel", "The Jade Isles", 79), { kind: "map", map: true }); // boss này chưa có dữ liệu
+  assert.deepEqual(at("Abyss_Depths2", "Abyssal Depths", 77), { kind: "map", map: false });
+  assert.deepEqual(at("Conquerors_Castle_Ezomyte", "Rathmire Castle", 70), { kind: "map", map: false });
+  for (const c of ["HideoutCanal", "G_Endgame_Town", "ChayulaLeague", "IncursionHubEndgame"]) assert.deepEqual(at(c, "x", 65), { kind: "home" }, c);
+  for (const [c, z, l] of [["G1_2", "Clearfell", 2], ["Conquerors_Prison", "Ogham Prison", 15], ["P1_1", "x", 66], ["G4_8", "x", 66]]) assert.equal(at(c, z, l), null, c);
+  assert.equal(placeOf(null), null);
+  assert.equal(placeOf({}), null);
+});
+
+test("vùng không có mã thì khớp nguyên tên", () => {
+  assert.deepEqual(placeOf({ zone: "Trial of Chaos" }), { kind: "chaos" });
+  assert.deepEqual(placeOf({ zone: "Iron Citadel" }), { kind: "boss", id: "count-geonor" });
+  for (const zone of ["Clearfell", "Citadel", "Trial", ""]) assert.equal(placeOf({ zone }), null, zone);
+});
+
+const run = (code, level, o = {}) => ({ name: code, code, level, map: code.startsWith("Map"), at: "", seconds: 300, deaths: 0, ...o });
+test("map: lưu ý và các lượt trước, không tính lượt đang chạy", () => {
+  assert.deepEqual(mapFacts("The Jade Isles").map((f) => f.warn), [true]);
+  assert.equal(mapFacts("Creek").length, 1);
+  assert.equal(mapFacts("Septic").length, 0);
+  const runs = [run("MapCreek", 80, { seconds: 9999 }), run("MapPit", 80), run("MapCreek", 79, { seconds: 200, deaths: 1 }), run("MapCreek", 79, { seconds: 400 }), run("MapCreek", 79, { seconds: 5 })];
+  assert.deepEqual(mapHistory(runs, "MapCreek"), { runs: 2, typical: 300, deaths: 1 });
+  assert.equal(mapHistory(runs, "MapPit").runs, 0);
+});
+
+test("bước kế theo các vùng đã vào", () => {
+  const runs = [];
+  const step = (code, level) => { if (code) runs.push(run(code, level)); return nextStep(runs).id; };
+  assert.equal(step(), "open-atlas");
+  assert.equal(step("Sanctum_1_Foyer_1", 76), "open-atlas"); // Trial không phải map
+  assert.equal(step("MapCreek", 70), "waystone-tiers");
+  assert.equal(step("MapPit", 79), "fortress");
+  assert.equal(step("MapUberBoss_Monolith", 74), "halls-origin");
+  assert.equal(step("MapMothersoul_Male", 79), "halls-origin");
+  assert.equal(step("MapMothersoul_Female_Quest", 79), "arbiter-divinity");
+  assert.equal(step("MapUberBoss_Divinity", 79), "league-trees");
 });
 
 test("lọc boss theo tên và arena", () => {

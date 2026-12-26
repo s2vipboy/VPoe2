@@ -192,14 +192,14 @@ function splitLabel(label: string): { name: string; note: string | null } {
 <style scoped>
 .rx { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); }
 .what { margin: 0; line-height: 1.45; }
-h3 { margin: var(--s2) 0 0; font-size: var(--fs-m); }
+h3 { margin: var(--s2) 0 0; font-size: var(--fs); }
 .go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .go .primary { display: inline-flex; align-items: center; gap: var(--s1); }
 .rx-row { display: flex; align-items: center; gap: 6px; }
 .rx-code { min-width: 0; word-break: break-all; color: var(--dim); }
 .rx-label { display: flex; align-items: center; gap: 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
-.chip { min-height: 28px; padding: 2px 10px; border-radius: 999px; background: transparent; color: var(--dim); }
+.chip { min-height: 28px; padding: 2px 10px; border-radius: var(--rs); background: transparent; color: var(--dim); }
 .chip.on { color: var(--text); border-color: var(--gold); }
 .field { display: inline-flex; align-items: center; gap: 6px; }
 .field input { width: 64px; }

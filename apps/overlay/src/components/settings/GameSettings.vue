@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import Hint from "../ui/Hint.vue";
-import IconBtn from "../ui/IconBtn.vue";
+import Row from "../ui/Row.vue";
+import Switch from "../ui/Switch.vue";
 import { api, prefsOf, type AppState, type Config, type TradePrefs, type UiPrefs } from "../../api";
-import { goTo } from "../../nav";
 import { panelOf } from "../../panels";
 
 const props = defineProps<{ state: AppState }>();
@@ -24,10 +23,15 @@ async function find() {
   ok.value = null;
   try {
     candidates.value = await api.findClientLogs();
-    if (candidates.value.length === 1) logPath.value = candidates.value[0];
+    if (candidates.value.length === 1) await use(candidates.value[0]);
   } catch (e) {
     err.value = String(e);
   }
+}
+
+async function use(p: string) {
+  logPath.value = p;
+  await saveLog();
 }
 
 async function browse() {
@@ -36,8 +40,7 @@ async function browse() {
   try {
     const p = await api.pickClientLog();
     if (p) {
-      logPath.value = p;
-      await saveLog();
+      await use(p);
     }
   } catch (e) {
     err.value = String(e);
@@ -50,6 +53,7 @@ async function saveLog() {
   try {
     if (logPath.value.trim()) await api.setClientLogPath(logPath.value.trim());
     ok.value = "Đã lưu đường dẫn.";
+    candidates.value = null;
     emit("refresh");
   } catch (e) {
     err.value = String(e);
@@ -106,78 +110,74 @@ async function saveTrade() {
 </script>
 
 <template>
-  <div>
-    <h3>Game</h3>
-    <div class="dim">Client.txt</div>
-    <div class="row">
-      <input v-model="logPath" type="text" placeholder="C:\Program Files (x86)\...\Path of Exile 2\logs\Client.txt" />
-      <button title="Chọn file bằng hộp thoại" @click="browse">Duyệt…</button>
-      <IconBtn icon="search" tip="Tự tìm" @click="find" />
-      <button class="primary" @click="saveLog">Lưu</button>
+  <div class="stack">
+    <section class="pane">
+      <h2>Client.txt</h2>
+      <div class="ln">
+        <input v-model="logPath" type="text" aria-label="Đường dẫn Client.txt" placeholder="C:\Program Files (x86)\...\Path of Exile 2\logs\Client.txt" @change="saveLog" />
+        <button type="button" @click="browse">Chọn file</button>
+        <button type="button" @click="find">Tự tìm</button>
+      </div>
+      <div v-if="err" class="error" role="alert">{{ err }}</div>
+      <div v-else-if="ok" class="ok" role="status">{{ ok }}</div>
+      <div v-if="candidates && candidates.length === 0" class="dim">Không thấy Client.txt</div>
+      <button v-for="p in candidates ?? []" :key="p" type="button" class="lk cand" @click="use(p)">{{ p }}</button>
+      <Row label="Tự theo dõi Client.txt" hint="Đọc phần mới của file log mỗi giây. Tắt thì chỉ đọc khi bạn bấm phím đồng bộ.">
+        <Switch v-model="autoFollow" label="Tự theo dõi Client.txt" @update:model-value="savePrefs" />
+      </Row>
+      <Row label="Tự mở bảng Nhiệm vụ theo vùng" :hint="autoFollow ? 'Mở ở vùng campaign, đóng ở hideout và map. Bảng đã ghim không bị đóng.' : 'Cần bật Tự theo dõi Client.txt.'">
+        <Switch v-model="guideAutoShow" label="Tự mở bảng Nhiệm vụ theo vùng" :disabled="!autoFollow" @update:model-value="savePrefs" />
+      </Row>
+    </section>
+    <div class="two">
+      <section class="pane">
+        <h2>Trade</h2>
+        <Row label="Bảng Trade tự hiện" hint="Khi có khách hoặc khi bạn hỏi mua. Cần Tự theo dõi Client.txt.">
+          <Switch :model-value="!!panelOf('trade')?.open" label="Bảng Trade tự hiện" @update:model-value="api.panelToggle('trade').catch((e) => (tradeErr = String(e)))" />
+        </Row>
+        <Row label="Gửi lệnh chat khi bấm nút" hint="Mỗi lần bấm đúng 1 dòng. Tắt thì nút chỉ chép câu để bạn tự dán.">
+          <Switch v-model="chatEnabled" label="Gửi lệnh chat khi bấm nút" @update:model-value="saveTrade" />
+        </Row>
+        <Row label="Nhắn bằng ngôn ngữ của người kia" hint="Khách mua thì đoán qua tên và câu họ gõ. Đổi tay được trên từng thẻ.">
+          <Switch v-model="autoLang" label="Nhắn bằng ngôn ngữ của người kia" @update:model-value="saveTrade" />
+        </Row>
+        <Row label="Kêu một tiếng khi có khách mới">
+          <Switch v-model="sound" label="Kêu một tiếng khi có khách mới" @update:model-value="saveTrade" />
+        </Row>
+        <Row v-if="sound" :label="`Âm lượng ${volume}%`">
+          <input v-model.number="volume" type="range" min="5" max="100" step="5" aria-label="Âm lượng tiếng báo khách" @change="saveTrade(); testSound()" />
+          <button type="button" @click="testSound">Nghe thử</button>
+        </Row>
+        <div v-if="tradeErr" class="error" role="alert">{{ tradeErr }}</div>
+      </section>
+        <section class="pane">
+          <h2>Kiểm giá, chợ</h2>
+          <Row label="Copy nâng cao" hint="Có tier và % roll. Vẫn chỉ 1 lần copy mỗi lần bấm.">
+            <Switch v-model="advancedCopy" label="Copy nâng cao" @update:model-value="savePrefs" />
+          </Row>
+          <Row label="League"><input v-model="marketLeague" class="lg" type="text" placeholder="Theo trang chợ" aria-label="League chợ" @change="savePrefs" /></Row>
+          <Row label="Trang chợ của GGG" hint="Bạn tự đăng nhập, app không đọc trang này. Google bị chặn thì dùng email hoặc Steam.">
+            <button type="button" @click="openMarket">Mở</button>
+          </Row>
+        </section>
     </div>
-    <div v-if="candidates && candidates.length === 0" class="dim">Không thấy Client.txt</div>
-    <div v-for="p in candidates ?? []" :key="p" class="card" role="button" tabindex="0" @click="logPath = p">{{ p }}</div>
-
-    <label class="check">
-      <input v-model="advancedCopy" type="checkbox" @change="savePrefs" /> Copy nâng cao
-      <Hint text="Ctrl+Alt+C: có tier và % roll; vẫn chỉ 1 lần copy mỗi lần bấm." />
-    </label>
-    <label class="check">
-      <input v-model="autoFollow" type="checkbox" @change="savePrefs" /> Tự theo dõi Client.txt
-      <Hint text="Đọc phần mới của file log mỗi giây (không đọc bộ nhớ game). Tắt sẵn; khi tắt, Client.txt chỉ đọc lúc bạn bấm phím đồng bộ." />
-    </label>
-    <label class="check" :style="{ opacity: autoFollow ? 1 : 0.5 }">
-      <input v-model="guideAutoShow" type="checkbox" :disabled="!autoFollow" @change="savePrefs" /> Tự mở bảng Nhiệm vụ theo vùng
-      <Hint text="Mở ở vùng campaign, đóng ở hideout/map. Bảng đã ghim không bị đóng." />
-    </label>
-    <div class="dim">
-      League chợ
-      <Hint text="Để trống = trang chợ mặc định. Cửa sổ Chợ là trang chính thức của GGG: bạn tự đăng nhập và tự mua; app không đọc trang, không dùng phiên đăng nhập. Nếu đăng nhập Google bị chặn, dùng email/mật khẩu hoặc Steam." />
-    </div>
-    <div class="row">
-      <input v-model="marketLeague" type="text" placeholder="vd: Standard" @change="savePrefs" />
-      <button type="button" @click="openMarket">Mở trang chợ</button>
-    </div>
-    <div v-if="err" class="error">{{ err }}</div>
-    <div v-if="ok" class="ok">{{ ok }}</div>
-
-    <h3>Trade</h3>
-    <label class="check">
-      <input v-model="chatEnabled" type="checkbox" @change="saveTrade" /> Gửi lệnh chat khi bấm nút
-      <Hint text="Mỗi lần bấm gửi đúng 1 dòng. Tắt: nút chỉ chép câu vào clipboard để bạn tự dán." />
-    </label>
-    <label class="check">
-      <input :checked="panelOf('trade')?.open" type="checkbox" @change="api.panelToggle('trade').catch((e) => (tradeErr = String(e)))" /> Bật Trade: tự hiện khi có khách hoặc khi bạn hỏi mua
-      <Hint :text="`Bật/tắt nhanh bằng ${panelOf('trade')?.hotkey ?? 'nút Trade'}. Cần bật Tự theo dõi Client.txt. Bảng không lấy focus của game.`" />
-    </label>
-    <label class="check">
-      <input v-model="sound" type="checkbox" @change="saveTrade" /> Kêu một tiếng khi có khách mới
-      <Hint text="Chỉ kêu khi có người hỏi mua món mới, kể cả lúc bảng Trade đang tắt. Cần bật Tự theo dõi Client.txt." />
-    </label>
-    <div v-if="sound" class="row vol">
-      <span>Âm lượng {{ volume }}%</span>
-      <input v-model.number="volume" type="range" min="5" max="100" step="5" aria-label="Âm lượng tiếng báo khách" @change="saveTrade(); testSound()" />
-      <button type="button" @click="testSound">Nghe thử</button>
-    </div>
-    <label class="check">
-      <input v-model="autoLang" type="checkbox" @change="saveTrade" /> Nhắn bằng ngôn ngữ của người kia
-      <Hint text="Người bán: biết chắc, vì chợ viết câu hỏi mua theo ngôn ngữ của họ. Khách mua: đoán qua chữ trong tên và câu họ gõ, chưa rõ thì dùng tiếng Anh. Đổi tay được trên từng thẻ. Câu của các thứ tiếng khác do app soạn sẵn." />
-    </label>
-    <div class="dim">Câu tiếng Anh:</div>
-    <label v-for="[k, label] in MESSAGES" :key="k" class="msg">
-      <span class="dim">{{ label }}</span>
-      <input v-model="messages[k]" type="text" maxlength="200" @change="saveTrade" />
-    </label>
-    <div class="dim"><code>{item}</code> và <code>{price}</code> được thay theo món đang trade.</div>
-    <div v-if="tradeErr" class="error">{{ tradeErr }}</div>
-
-    <h3>Item Filter</h3>
-    <button type="button" @click="goTo('gear:filter')">Mở trang Filter</button>
+    <section class="pane">
+      <h2>Câu nhắn tiếng Anh</h2>
+      <label v-for="[k, label] in MESSAGES" :key="k" class="msg">
+        <span>{{ label }}</span>
+        <input v-model="messages[k]" type="text" maxlength="200" @change="saveTrade" />
+      </label>
+      <div class="dim">{{ "{item} và {price} được thay theo món đang trade." }}</div>
+    </section>
   </div>
 </template>
 
 <style scoped>
-.vol { align-items: center; margin-left: 24px; }
-.vol input { flex: none; width: 160px; }
-.msg { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: var(--s2); margin: var(--s1) 0; }
+.ln { display: flex; gap: var(--s2); margin-bottom: var(--s2); }
+.ln input { flex: 1; min-width: 0; }
+.ln button { flex: none; }
+.cand { display: block; max-width: 100%; text-align: left; overflow-wrap: anywhere; font-weight: 400; }
+.lg { width: 150px; }
+input[type="range"] { width: 90px; }
+.msg { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: var(--s2); margin-bottom: var(--s1); }
 </style>

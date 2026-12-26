@@ -108,6 +108,8 @@ function priceText(v: CurrencyQuote): string {
 /** Trang PoE2DB theo tên tiếng Anh; mục tiếng Việt thì không có. */
 const DB_KINDS = new Set(["Currency", "Omen", "Essence", "Rune", "Unique", "Skill gem", "Support gem"]);
 const dbUrl = (h: Hit) => (DB_KINDS.has(h.kind) ? `https://poe2db.tw/us/${encodeURIComponent(h.title.replace(/['’]/g, "").replace(/ /g, "_"))}` : null);
+/** `h.wiki` là tên bài: mở đúng bài gốc để đọc tiếp. */
+const wikiUrl = (title: string) => `https://www.poe2wiki.net/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`;
 function link(url: string) {
   api.openLink(url).catch((e) => { err.value = String(e); });
 }
@@ -174,6 +176,7 @@ onUnmounted(() => window.removeEventListener("focus", focusInput));
                 <button v-else type="button" :disabled="quote?.id === h.id && quote.busy" @click="price(h)">Xem giá</button>
               </template>
               <button v-if="dbUrl(h)" type="button" @click="link(dbUrl(h)!)">PoE2DB</button>
+              <button v-if="h.wiki" type="button" @click="link(wikiUrl(h.wiki))">PoE2 Wiki</button>
             </div>
           </div>
         </li>
@@ -184,20 +187,18 @@ onUnmounted(() => window.removeEventListener("focus", focusInput));
 
 <style scoped>
 .sp { display: flex; flex-direction: column; gap: var(--s2); }
-.box { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s3); background: #1f1e1b; border: 1px solid var(--border); border-radius: var(--radius); color: var(--dim); }
+.box { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s3); background: var(--pop); border: 1px solid var(--border); border-radius: var(--radius); color: var(--dim); }
 .box:focus-within { border-color: var(--gold); }
-.box input { flex: 1; min-width: 0; height: 38px; padding: 0; background: transparent; border: 0; outline: 0; color: var(--text); font-size: var(--fs-l); }
+.box input { flex: 1; min-width: 0; height: 38px; padding: 0; background: transparent; border: 0; outline: 0; color: var(--text); font-size: var(--fs-h); }
 .pad { padding: var(--s2) var(--s1); }
-.cap { font-size: var(--fs-s); }
 ul { list-style: none; margin: 0; padding: 0; }
-li { border-radius: var(--radius); scroll-margin: 50px 0 var(--s2); } /* chừa ô tìm dính trên cùng */
-li.at { background: var(--hover); }
-.r { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; column-gap: var(--s2); padding: 6px var(--s2); cursor: pointer; }
+li { border-radius: var(--radius); scroll-margin: 48px 0 var(--s2); } /* chừa ô tìm dính trên cùng */
+li.at { background: var(--raise); }
+.r { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; column-gap: var(--s2); padding: var(--s1) var(--s2); cursor: pointer; }
 .ic { color: var(--gold); }
 .t { font-weight: 600; overflow-wrap: anywhere; }
-.k { font-size: var(--fs-s); }
 .l { grid-column: 2 / 4; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.d { padding: 0 var(--s2) var(--s2) 32px; line-height: 1.5; user-select: text; }
+.d { padding: 0 var(--s2) var(--s2) 32px; user-select: text; }
 .sec + .sec { margin-top: var(--s2); }
 .d p { margin: 0; overflow-wrap: anywhere; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s2); }

@@ -3,10 +3,10 @@ import { test } from "node:test";
 import { cleanRun, familyChance, hitText, pct, tries, weightsNote } from "../src/chance.ts";
 
 test("viết xác suất gọn, không làm tròn về 0", () => {
-  assert.deepEqual([1, 0.5, 0.0455, 0.001078, 0.00001, 0.1].map(pct), ["100%", "50%", "4,55%", "0,11%", "<0,01%", "10%"]);
+  assert.deepEqual([1, 0.5, 0.0455, 0.001078, 0.00001, 0.1].map(pct), ["100%", "50%", "4.55%", "0.11%", "<0.01%", "10%"]);
   assert.equal(tries(0.0455), 22);
   assert.equal(hitText(1), "chắc chắn");
-  assert.equal(hitText(0.0455), "trúng 4,55%, trung bình 22 lần");
+  assert.equal(hitText(0.0455), "trúng 4.55%, trung bình 22 lần");
   assert.equal(hitText(0), "không rõ xác suất");
 });
 

@@ -2,10 +2,10 @@
 //! Overlay: cửa sổ, hotkey, config, đọc thư mục build, kiểm đồ (clipboard 1 lần/hotkey), Client.txt (chỉ khi bấm đồng bộ),
 //! kho và craft. Không đọc bộ nhớ game, không ghi vào thư mục game.
 
-pub mod advisor;
 pub mod autostart;
 pub mod anoint;
 pub mod power;
+pub mod character;
 pub mod chat;
 pub mod check;
 pub mod clientlog;
@@ -13,9 +13,14 @@ pub mod config;
 pub mod copy;
 pub mod craft;
 pub mod craftbase;
+mod craftbench;
+pub mod craftsim;
+pub mod effects;
+pub mod autostrict;
 pub mod fitbuilds;
 pub mod freecraft;
 pub mod gamedata;
+pub mod gains;
 pub mod gear;
 pub mod icons;
 pub mod filterextra;
@@ -31,6 +36,9 @@ pub mod milestones;
 pub mod newbuild;
 pub mod ninja;
 pub mod panels;
+mod itemtip;
+mod itemwin;
+mod patch101;
 pub mod plan;
 pub mod pob2svc;
 pub mod pobimport;
@@ -44,7 +52,6 @@ pub mod tradelog;
 pub mod watchlist;
 pub mod regexgen;
 pub mod shop;
-pub mod uniques;
 mod update;
 pub mod valuables;
 pub mod upgrade;
@@ -164,6 +171,7 @@ struct UiPrefs {
     zoom: f32,
     advanced_copy: bool,
     close_item_on_blur: bool,
+    item_keeps_focus: bool,
     close_to_tray: bool,
     auto_follow: bool,
     guide_auto_show: bool,
@@ -189,6 +197,7 @@ fn set_ui_prefs(prefs: UiPrefs, app: AppHandle, state: State<AppState>) -> Resul
         c.zoom = config::clamp_zoom(prefs.zoom);
         c.advanced_copy = prefs.advanced_copy;
         c.close_item_on_blur = prefs.close_item_on_blur;
+        c.item_keeps_focus = prefs.item_keeps_focus;
         c.close_to_tray = prefs.close_to_tray;
         c.auto_follow = prefs.auto_follow;
         c.guide_auto_show = prefs.guide_auto_show;
@@ -307,10 +316,13 @@ async fn show_window(label: String, app: AppHandle) -> Result<(), String> {
     if !window_labels().any(|l| l == label) {
         return Err(format!("cửa sổ '{label}' không tồn tại"));
     }
-    if let Some(w) = app.get_webview_window(&label) {
-        w.show().map_err(|e| e.to_string())?;
-        let _ = w.set_focus();
+    let Some(w) = app.get_webview_window(&label) else { return Ok(()) };
+    if label == itemwin::LABEL {
+        itemwin::show(&app, &w);
+        return Ok(());
     }
+    w.show().map_err(|e| e.to_string())?;
+    let _ = w.set_focus();
     Ok(())
 }
 
@@ -484,13 +496,13 @@ fn open_exiledb(url: String) -> Result<(), String> {
     shell_open(&url).map_err(|e| format!("không mở được link: {e}"))
 }
 
-/// Link được phép mở: đúng một link trong `sources.json` hoặc `credits.json` (trang Bản quyền), hoặc trang PoE2DB.
+/// Link được phép mở: đúng một link trong `sources.json` hoặc `credits.json` (trang Bản quyền), hoặc một bài của PoE2DB, PoE2 Wiki.
 fn link_allowed(url: &str) -> bool {
     const LISTS: [&str; 2] = [include_str!("../../src/data/endgame/sources.json"), include_str!("../../src/data/credits.json")];
     if url.contains('"') || url.chars().any(|c| c.is_whitespace() || c.is_control()) {
         return false;
     }
-    url.starts_with("https://poe2db.tw/us/") || (url.starts_with("https://") && LISTS.iter().any(|l| l.contains(&format!("\"{url}\""))))
+    ["https://poe2db.tw/us/", "https://www.poe2wiki.net/wiki/"].iter().any(|p| url.starts_with(p)) || (url.starts_with("https://") && LISTS.iter().any(|l| l.contains(&format!("\"{url}\""))))
 }
 
 /// Mở trang nguồn bằng trình duyệt mặc định.
@@ -509,7 +521,7 @@ mod link_tests {
     #[test]
     fn links_only_from_sources() {
         assert!(link_allowed("https://pathofexile2.com/community/post/683"));
-        assert!(link_allowed("https://poe2db.tw/us/Orb_of_Annulment"));
+        assert!(link_allowed("https://poe2db.tw/us/Orb_of_Annulment") && link_allowed("https://www.poe2wiki.net/wiki/Heavy_Stun"));
         assert!(link_allowed("https://github.com/tabler/tabler-icons") && !link_allowed("https://github.com/tabler"));
         for u in ["https://pathofexile2.com/community/post/6", "https://poe2db.tw.evil.test/us/", "http://poe2db.tw/us/", "https://", "file:///c:/x", "https://poe2db.tw/us/a b", "https://poe2db.tw/us/\"x"] {
             assert!(!link_allowed(u), "{u}");
@@ -1040,19 +1052,19 @@ async fn currency_quote(
 }
 
 #[tauri::command]
-async fn measure_build(app: AppHandle, state: State<'_, AppState>) -> Result<stats::StatSheet, String> {
-    let dir = current_build_dir(&state)?;
+async fn measure_build(goal: bool, app: AppHandle, state: State<'_, AppState>) -> Result<stats::StatSheet, String> {
+    let dir = if goal { current_build_dir(&state)? } else { character::dir_of(&state) };
     let cache = cache_dir(&app)?;
-    tauri::async_runtime::spawn_blocking(move || stats::measure_blocking(&dir, &cache))
+    tauri::async_runtime::spawn_blocking(move || stats::measure_blocking(&dir, &cache, goal))
         .await
         .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-fn get_cached_stats(app: AppHandle, state: State<'_, AppState>) -> Result<Option<stats::StatSheet>, String> {
-    let dir = current_build_dir(&state)?;
+fn get_cached_stats(goal: bool, app: AppHandle, state: State<'_, AppState>) -> Result<Option<stats::StatSheet>, String> {
+    let dir = character::dir_of(&state);
     let cache = cache_dir(&app)?;
-    Ok(stats::cached_blocking(&dir, &cache))
+    Ok(stats::cached_blocking(&dir, &cache, goal))
 }
 
 #[tauri::command]
@@ -1230,44 +1242,6 @@ fn set_client_log_path(path: String, app: AppHandle, state: State<AppState>) -> 
     }
     watcher::restart(&app); // đường dẫn đổi → watcher đọc lại từ đầu
     Ok(())
-}
-
-#[tauri::command]
-fn set_advisor_prefs(sell_threshold_ex: f64, keep_gain_pct: f64, state: State<AppState>) -> Result<(), String> {
-    if !sell_threshold_ex.is_finite() || !keep_gain_pct.is_finite() {
-        return Err("giá trị không hợp lệ".into());
-    }
-    let mut c = state.config.lock().unwrap();
-    c.advisor.sell_threshold_ex = sell_threshold_ex.clamp(0.0, 1000.0);
-    c.advisor.keep_gain_pct = keep_gain_pct.clamp(0.0, 100.0);
-    c.save(&state.config_path)
-}
-
-/// Cố vấn tầng 0: luật cứng, không LLM, không request mạng.
-#[tauri::command]
-fn advise_item(input: advisor::AdviceInput, app: AppHandle, state: State<AppState>) -> Result<advisor::Advice, String> {
-    let prefs = state.config.lock().unwrap().advisor.clone();
-    let char_level = state.snapshot.lock().unwrap().as_ref().and_then(|s| s.state.char_level);
-    prices::ensure_rates(&app);
-    let league = state.config.lock().unwrap().market_league.clone().unwrap_or_default();
-    let cache = prices_path(&app).map(|p| prices::load_cache(&p)).unwrap_or_default();
-    let age = prices::rates_age(&cache, &league, trade::now_secs());
-    // Khác league thì tỉ giá không dùng được.
-    let same = league.trim().is_empty() || cache.league == league.trim();
-    let mut rates: std::collections::HashMap<String, f64> =
-        cache.rates.into_iter().filter(|_| same).map(|(id, r)| (id, r.exalted)).collect();
-    rates.insert("exalted".into(), 1.0);
-    let rates_days = age.map(|a| a / 86_400).filter(|d| *d > 0);
-    // Unique: so dòng explicit với ExileDB (uniques.json nhỏ, tra có cache). Chưa có dữ liệu → bỏ qua.
-    let unique = match (input.rarity.as_deref(), input.name.as_deref()) {
-        (Some(r), Some(n)) if r.eq_ignore_ascii_case("unique") => gamedata_root(&app).ok().and_then(|root| {
-            let st = gamedata::load_state(&root);
-            gamedata::lookup(&root, &st, "uniques", n).map(|rec| uniques::analyze(&rec, &input.explicits))
-        }),
-        _ => None,
-    };
-    let ctx = advisor::Ctx { char_level, sell_threshold_ex: prefs.sell_threshold_ex, keep_gain_pct: prefs.keep_gain_pct, rates, rates_days, unique };
-    Ok(advisor::advise(&input, &ctx))
 }
 
 fn load_inventory(state: &AppState) -> Result<(PathBuf, Inventory), String> {
@@ -1450,6 +1424,16 @@ pub fn log_line(app: &AppHandle, msg: &str) {
     }
 }
 
+/// Lỗi làm sập một luồng: ghi vào overlay.log rồi mới để trình xử lý cũ chạy, để còn biết vì sao app tắt hay một nút đứng im.
+fn log_panics(app: &AppHandle) {
+    let (app, before) = (app.clone(), std::panic::take_hook());
+    std::panic::set_hook(Box::new(move |info| {
+        let at = info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default();
+        log_line(&app, &format!(" panic {at}: {}", info.payload_as_str().unwrap_or("?")));
+        before(info);
+    }));
+}
+
 fn tray_menu(app: &impl Manager<tauri::Wry>) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
     use tauri::menu::{Menu, MenuItem};
     let item = |id: &str, text| MenuItem::with_id(app, id, lang::t(text), true, None::<&str>);
@@ -1521,10 +1505,12 @@ pub fn run() {
         .plugin(webguard::app_plugin())
         .setup(|app| {
             let dir = app.path().app_config_dir()?;
+            log_panics(app.handle());
             let config_path = dir.join("config.json");
             let mut config = Config::load(&config_path);
             lang::set(&config.lang);
             pob2svc::set_accepted(config.red_text_ok.clone());
+            pobimport::init(dir.join("character.xml"), config.build_dir.as_deref().map(std::path::Path::new));
             panels::reset_open_on_start(&mut config.panels);
             app.manage(AppState {
                 config: Mutex::new(config),
@@ -1586,6 +1572,7 @@ pub fn run() {
             }
             if matches!(event, tauri::WindowEvent::Focused(false)) {
                 panels::keyboard_lost(window.app_handle(), window.label());
+                itemwin::blurred(window.app_handle(), window.label());
             }
             if matches!(event, tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_)) {
                 panels::schedule_save_rect(window.app_handle(), window.label());
@@ -1630,7 +1617,8 @@ pub fn run() {
             panels::panel_hit_rects,
             panels::panel_keyboard,
             panels::panel_take_nav,
-            pobimport::character_current,
+            character::character_view,
+            character::character_import,
             regex_make,
             builds_that_use,
             craft_base,
@@ -1664,6 +1652,8 @@ pub fn run() {
             upgrade_slots,
             upgrade_draft,
             upgrade_room,
+            gains::slot_gains,
+            gains::slot_gain,
             trade_sound_test,
             gear::wear_slots,
             gear::wear_item,
@@ -1696,7 +1686,6 @@ pub fn run() {
             itemfilter::filter_base_measure,
             pick_client_log,
             pobimport::pob_current_status,
-            pobimport::pob_import_code,
             pobimport::pob_import_file,
             pobimport::pob_current_clear,
             pobimport::pick_pob_xml,
@@ -1714,6 +1703,14 @@ pub fn run() {
             craft_mods,
             craft_plan_free,
             craft_save,
+            craftbench::craft_read,
+            craftbench::craft_look,
+            craftbench::craft_prices,
+            craftsim::craft_methods,
+            craftsim::craft_try,
+            effects::effect_catalog,
+            effects::effect_prices,
+            itemfilter::filter_preview,
             hotkeys::hotkey_actions,
             hotkeys::set_hotkey,
             hotkeys::reset_hotkeys,
@@ -1721,8 +1718,6 @@ pub fn run() {
             set_setup_done,
             get_log_snapshot,
             journal::map_journal,
-            set_advisor_prefs,
-            advise_item,
             diagnostics,
             read_log_tail,
             copy_text,
@@ -1730,6 +1725,11 @@ pub fn run() {
             hide_window,
             show_window,
             set_item_pinned,
+            itemtip::item_tip_warm,
+            itemtip::item_tip_show,
+            itemtip::item_tip_take,
+            itemtip::item_tip_hide,
+            itemtip::item_tip_place,
             show_main_tab,
             set_route_craft,
             open_market,

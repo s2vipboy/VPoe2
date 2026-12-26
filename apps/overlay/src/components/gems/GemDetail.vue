@@ -58,11 +58,11 @@ const rows = computed(() => (lv.value?.lines ?? [])
 </template>
 
 <style scoped>
-.gd { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: #171614; border: 1px solid var(--border); border-radius: 10px; font-size: var(--fs-s); }
-.gd-h { display: flex; align-items: center; gap: 8px; font-size: var(--fs-m); }
+.gd { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: var(--pop); border: 1px solid var(--border); border-radius: var(--radius); font-size: var(--fs); }
+.gd-h { display: flex; align-items: center; gap: 8px; font-size: var(--fs); }
 .gd-x { margin-left: auto; }
 .gd-part { margin-top: 4px; color: var(--gold); font-weight: 600; }
 .gd-en { color: var(--mod); }
 .gd-f { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.gd-src { min-height: 28px; font-size: var(--fs-s); }
+.gd-src { min-height: 28px; font-size: var(--fs); }
 </style>

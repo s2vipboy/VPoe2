@@ -2,7 +2,7 @@
 // Cột bộ lọc của tab Tìm món. Sửa thẳng draft; chỉ tìm khi bấm Tìm hoặc Enter trong ô số.
 import { computed, ref } from "vue";
 import type { ExtraFilter, FilterRow, MiscFilter, ShopStat } from "../../api";
-import { LISTED, num } from "../../price";
+import { LISTED, num, STATUS } from "../../price";
 import { search, type Entry } from "../../search/match";
 import {
   addStat, applyPick, chipOn, chipsFor, EXTRA_LABELS, getExtra, GROUPS, groupOf, newDraft, removeExtra, setExtra,
@@ -106,14 +106,22 @@ const MONEY = [
       <button v-for="x in types" :key="x.id" type="button" class="chip" :class="{ on: d.category === x.id }" :aria-pressed="d.category === x.id" :title="x.vi" @click="setCategory(x.id)">{{ x.label }}</button>
     </div>
 
+    <div v-if="!d.name" class="pair">
+      <select v-model="d.rarity" aria-label="Rarity">
+        <option :value="null">Rarity: bất kỳ</option><option value="normal">Normal (base trắng)</option><option value="magic">Magic</option>
+        <option value="rare">Rare</option><option value="unique">Unique</option><option value="nonunique">Không phải Unique</option>
+      </select>
+      <input type="number" min="0" max="100" placeholder="Item Level từ" aria-label="Item Level từ" :value="d.ilvl.min ?? ''" @input="setMisc(d.ilvl, 'min', read($event))" @keydown.enter="go" />
+    </div>
+
     <template v-if="chips.length">
-      <div class="h">Hay dùng</div>
+      <h3>Hay dùng</h3>
       <div class="wrap">
         <button v-for="c in chips" :key="c.label" type="button" class="chip" :class="{ on: chipOn(d, c) }" :aria-pressed="chipOn(d, c)" @click="toggleChip(d, c)">{{ c.label }}</button>
       </div>
     </template>
 
-    <div class="h">Chỉ số</div>
+    <h3>Chỉ số</h3>
     <div v-for="x in extraLines" :key="x.id" class="line">
       <span class="name">{{ EXTRA_LABELS[x.id] ?? x.id }}</span>
       <input class="n" type="number" placeholder="min" aria-label="min" :value="x.min ?? ''" @input="put(x, 'min', $event)" @keydown.enter="go" />
@@ -135,7 +143,7 @@ const MONEY = [
       <input v-if="d.statMode === 'count'" class="n" type="number" min="1" aria-label="Số dòng tối thiểu" :value="d.statMin ?? ''" @input="d.statMin = read($event)" @keydown.enter="go" />
     </div>
 
-    <div class="h">Giá và tin đăng</div>
+    <h3>Giá và tin đăng</h3>
     <div class="pair">
       <input type="number" min="0" placeholder="Giá tối đa" aria-label="Giá tối đa" :value="d.price.max ?? ''" @input="setMisc(d.price, 'max', read($event))" @keydown.enter="go" />
       <select v-model="d.priceCurrency" aria-label="Loại tiền">
@@ -145,9 +153,7 @@ const MONEY = [
     </div>
     <div class="pair">
       <select v-model="d.status" aria-label="Loại tin">
-        <option value="available">Tất cả</option>
-        <option value="securable">Mua ngay</option>
-        <option value="onlineleague">Hẹn gặp</option>
+        <option v-for="[v, l] in STATUS" :key="v" :value="v">{{ l }}</option>
       </select>
       <select v-model="d.listed" aria-label="Đăng trong">
         <option :value="null">Đăng: bất kỳ</option>
@@ -158,18 +164,11 @@ const MONEY = [
     <details>
       <summary>Thêm</summary>
       <div class="more">
-        <label>Item Level từ <input class="n" type="number" :value="d.ilvl.min ?? ''" @input="setMisc(d.ilvl, 'min', read($event))" @keydown.enter="go" /></label>
         <label>Requires Level tối đa <input class="n" type="number" :value="extraValue('lvl', 'max')" @input="setExtra(d, 'req_filters', 'lvl', 'max', read($event))" @keydown.enter="go" /></label>
         <label>Quality từ <input class="n" type="number" :value="d.quality.min ?? ''" @input="setMisc(d.quality, 'min', read($event))" @keydown.enter="go" /></label>
         <label>Rune Sockets từ <input class="n" type="number" :value="extraValue('rune_sockets', 'min')" @input="setExtra(d, 'equipment_filters', 'rune_sockets', 'min', read($event))" @keydown.enter="go" /></label>
         <label>Corrupted
           <select v-model="corrupted"><option value="any">Bất kỳ</option><option value="yes">Có</option><option value="no">Không</option></select>
-        </label>
-        <label>Rarity
-          <select v-model="d.rarity">
-            <option :value="null">Bất kỳ</option><option value="normal">Normal</option><option value="magic">Magic</option>
-            <option value="rare">Rare</option><option value="unique">Unique</option><option value="nonunique">Không phải Unique</option>
-          </select>
         </label>
       </div>
     </details>
@@ -189,9 +188,9 @@ const MONEY = [
 .item > .sg { flex: 1; min-width: 0; }
 .wrap { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .sub { padding-left: var(--s2); border-left: 2px solid var(--border-soft); }
-.chip { min-height: var(--ctl); padding: 0 var(--s2); }
-.chip.on { background: var(--active); border-color: var(--gold); color: var(--gold); }
-.h { margin-top: var(--s1); padding-top: var(--s2); border-top: 1px solid var(--border-faint); color: var(--dim); font-weight: 600; }
+.chip { min-height: var(--ctl); padding: 0 var(--s2); font-weight: 400; }
+.chip.on { background: var(--up); border-color: var(--gold); color: var(--gold); }
+h3 { margin-top: var(--s1); padding-top: var(--s2); border-top: 1px solid var(--border-faint); }
 .line { padding: 2px 0; border-bottom: 1px solid var(--border-faint); display: grid; grid-template-columns: minmax(0, 1fr) 4em 4em 28px; align-items: center; gap: var(--s1); }
 .line.off .name { color: var(--dim); }
 .name { display: flex; align-items: center; gap: var(--s2); min-height: var(--ctl); overflow-wrap: anywhere; }
@@ -202,6 +201,6 @@ input.n { width: 4em; min-height: var(--ctl); padding: 2px 4px; }
 .more { display: flex; flex-direction: column; gap: var(--s1); }
 .more label { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--ctl); }
 .more select { width: 150px; }
-.go { position: sticky; bottom: 0; z-index: 1; display: flex; gap: var(--s2); padding: var(--s2) 0; background: var(--bg-solid); }
+.go { position: sticky; bottom: 0; z-index: 1; display: flex; gap: var(--s2); padding: var(--s2) 0; background: var(--slab); background-attachment: fixed; }
 .find { flex: 1; }
 </style>

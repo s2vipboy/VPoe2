@@ -2,13 +2,19 @@
 //! Phần VPoe2 thêm vào filter NeverSink (spec 30): món từ N Ex trở lên mà NeverSink ẩn hoặc làm quá mờ.
 //! Thuần, không I/O. Cách làm: đọc các khối của filter, hỏi "món này rơi vào khối nào", chỉ thêm khi khối đó
 //! ẩn hoặc nổi kém hơn mức giá đáng được. Nhờ vậy phần đẹp sẵn của NeverSink giữ nguyên.
+//! Hai luật ẩn thêm ở endgame: base trắng dưới ngưỡng và Uncut Skill Gem level thấp.
 
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 
 /// Từ mức này (× ngưỡng) thì dùng kiểu nổi nhất.
 const TOP: f64 = 20.0;
+/// Map tier thấp và cao: filter tự chặt dần có thể ẩn món ở một nơi mà hiện ở nơi kia, lấy nơi chìm hơn.
+const AREAS: [u32; 2] = [70, 80];
 const MARK: &str = "# [VPoe2]";
+pub const SKILL_GEM: &str = "Uncut Skill Gem";
+/// Khối base trắng đầu tiên của NeverSink (tên phần sau đổi theo bản). Đồ hiếm lạ, đồ thừa socket/quality và base để chance nằm trước nó.
+const WHITE_AT: &str = "$type->endgame->normalcraft->";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -102,7 +108,7 @@ fn known_bases<'a>(bs: &[Block<'a>]) -> HashSet<&'a str> {
 }
 
 /// "Uncut Spirit Gem (Level 15)" → ("Uncut Spirit Gem", 15).
-fn gem_level(name: &str) -> Option<(&str, u32)> {
+pub fn gem_level(name: &str) -> Option<(&str, u32)> {
     let (base, rest) = name.split_once(" (Level ")?;
     base.starts_with("Uncut ").then_some(())?;
     Some((base, rest.strip_suffix(')')?.parse().ok()?))
@@ -119,35 +125,92 @@ fn cmp(op: &str, have: u32, want: &str) -> bool {
     }
 }
 
-/// Khối đầu tiên bắt món ở vùng endgame (bỏ khối `Continue`); None = không khối nào nêu đích danh.
-fn caught<'a, 'b>(bs: &'b [Block<'a>], v: &Valued, rarity: &str) -> Option<&'b Block<'a>> {
+/// Một món đem hỏi filter.
+pub struct Probe<'a> {
+    pub base: &'a str,
+    /// None = không biết Class.
+    pub class: Option<&'a str>,
+    pub rarity: &'a str,
+    pub ilvl: u32,
+    pub area: u32,
+    pub gem: u32,
+    pub stack: u32,
+    pub waystone: u32,
+    pub size: (u32, u32),
+    /// Có Armour, Evasion, Energy Shield.
+    pub defence: [u32; 3],
+}
+
+/// Mọi điều kiện của khối có đúng với món không.
+fn holds(b: &Block, p: &Probe) -> bool {
+    let named = b.conds.iter().any(|c| c.0 == "BaseType");
+    b.conds.iter().all(|(k, op, vals)| {
+        let first = vals.first().copied().unwrap_or("");
+        match *k {
+            "BaseType" if *op == "==" => vals.contains(&p.base),
+            "BaseType" => vals.iter().any(|x| p.base.contains(x)),
+            "Rarity" => vals.contains(&p.rarity),
+            "ItemLevel" => cmp(op, p.ilvl, first),
+            "AreaLevel" => cmp(op, p.area, first),
+            "GemLevel" => cmp(op, p.gem, first),
+            "StackSize" => cmp(op, p.stack, first),
+            "WaystoneTier" => cmp(op, p.waystone, first),
+            "Width" => cmp(op, p.size.0, first),
+            "Height" => cmp(op, p.size.1, first),
+            "BaseArmour" => cmp(op, p.defence[0], first),
+            "BaseEvasion" => cmp(op, p.defence[1], first),
+            "BaseEnergyShield" => cmp(op, p.defence[2], first),
+            "Class" => match p.class {
+                Some(c) if *op == "==" => vals.contains(&c),
+                Some(c) => vals.iter().any(|x| c.contains(x)),
+                // Khối chỉ nêu Class: là lớp ẩn/hiện chung cho mọi trang bị; khối có nêu base thì Class đi kèm.
+                // (Khối ngoại lệ theo Class như "Rings" cho Unique cũng rơi vào đây nhưng không ẩn gì.)
+                None => named || vals.len() > 10,
+            },
+            // Không biết DropLevel của món mẫu: coi là hợp để `look_at` nhận ra và bỏ món.
+            "DropLevel" if p.class.is_some() => true,
+            "Mirrored" | "Corrupted" | "Identified" | "TwiceCorrupted" | "AnyEnchantment" | "IsVaalUnique" | "HasVaalUniqueMod"
+            | "AlwaysShow" => first == "False",
+            "HasExplicitMod" => false,
+            // Sockets, Quality, UnidentifiedItemTier…: món thường, giá trị 0.
+            _ => cmp(op, 0, first),
+        }
+    })
+}
+
+/// Khối đầu tiên bắt món ở `area` (bỏ khối `Continue`); None = không khối nào nêu đích danh.
+fn caught<'a, 'b>(bs: &'b [Block<'a>], v: &Valued, rarity: &str, area: u32) -> Option<&'b Block<'a>> {
     let (base, gem) = gem_level(&v.base).map_or((v.base.as_str(), 0), |(b, l)| (b, l));
     // Món không phải trang bị: không biết Class nên chỉ tin khối có nêu tên base.
     let gear = v.kind != Kind::Currency;
-    bs.iter().filter(|b| !b.cont).find(|b| {
-        let named = b.conds.iter().any(|c| c.0 == "BaseType");
-        (named || gear)
-            && b.conds.iter().all(|(k, op, vals)| {
-                let first = vals.first().copied().unwrap_or("");
-                match *k {
-                    "BaseType" if *op == "==" => vals.contains(&base),
-                    "BaseType" => vals.iter().any(|x| base.contains(x)),
-                    "Rarity" => vals.contains(&rarity),
-                    "ItemLevel" => cmp(op, v.ilvl.max(65), first),
-                    "AreaLevel" => cmp(op, 80, first),
-                    "GemLevel" => cmp(op, gem, first),
-                    "StackSize" => cmp(op, 1, first),
-                    // Khối chỉ nêu Class: là lớp ẩn/hiện chung cho mọi trang bị; khối có nêu base thì Class đi kèm.
-                    // (Khối ngoại lệ theo Class như "Rings" cho Unique cũng rơi vào đây nhưng không ẩn gì.)
-                    "Class" => named || vals.len() > 10,
-                    "Mirrored" | "Corrupted" | "Identified" | "TwiceCorrupted" | "AnyEnchantment" | "IsVaalUnique" | "HasVaalUniqueMod"
-                    | "AlwaysShow" => first == "False",
-                    "HasExplicitMod" => false,
-                    // Sockets, Quality, UnidentifiedItemTier, Width…: món thường, giá trị 0.
-                    _ => cmp(op, 0, first),
-                }
-            })
-    })
+    // Cỡ ô, giáp và waystone để 0: món định giá không cần tới.
+    let p = Probe { base, class: None, rarity, ilvl: v.ilvl.max(65), area, gem, stack: 1, waystone: 0, size: (0, 0), defence: [0; 3] };
+    bs.iter().filter(|b| !b.cont).find(|b| (gear || b.conds.iter().any(|c| c.0 == "BaseType")) && holds(b, &p))
+}
+
+/// Filter đã đọc, để hỏi nhiều món.
+pub struct Filter<'a>(Vec<Block<'a>>);
+
+impl<'a> Filter<'a> {
+    pub fn read(src: &'a str) -> Self {
+        Filter(blocks(src))
+    }
+
+    /// (hiện hay ẩn, các dòng màu theo thứ tự áp: dòng sau đè dòng trước). Khối `Continue` cộng dồn như trong game.
+    /// None = gặp điều kiện DropLevel nên không chắc.
+    pub fn look_at(&self, p: &Probe) -> Option<(bool, Vec<&'a str>)> {
+        let mut look = Vec::new();
+        for b in self.0.iter().filter(|b| holds(b, p)) {
+            if b.conds.iter().any(|c| c.0 == "DropLevel") {
+                return None;
+            }
+            look.extend_from_slice(&b.look);
+            if !b.cont {
+                return Some((b.show, look));
+            }
+        }
+        Some((true, look))
+    }
 }
 
 /// Mức nổi theo tên kiểu (cỡ chữ không dùng được: style MYTHIC để gần hết ở 45). 0 = ẩn hoặc chìm, 1 = rõ, 2 = nổi nhất.
@@ -177,6 +240,9 @@ pub struct Report {
     pub raised: Vec<Valued>,
     /// Base không có trong filter gốc nên không dám ghi.
     pub skipped: Vec<String>,
+    /// Đã ẩn base trắng ngoài danh sách.
+    #[serde(default)]
+    pub white_only: bool,
     /// Khối "Magic/Rare chưa nhận dạng, mod tier cao" đã được bật.
     pub high_tier: bool,
 }
@@ -200,6 +266,8 @@ fn style(kind: Kind, top: bool) -> &'static str {
 }
 
 const GEAR: &str = r#""Body Armours" "Boots" "Bows" "Bucklers" "Crest Shields" "Crossbows" "Daggers" "Foci" "Gloves" "Helmets" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Quivers" "Sceptres" "Spears" "Staves" "Talismans" "Targes" "Tower Shields" "Traps" "Two Hand Maces" "Two Hand Swords" "Wands""#;
+const WHITE_HIDE: &str = "Hide # [VPoe2] white bases not in the list above";
+const GEM_HIDE: &str = "Hide # [VPoe2] low level skill gems";
 const JEWELLERY: &str = r#""Amulets" "Belts" "Rings""#;
 
 fn block(out: &mut String, bs: &[Block], tag: &str, conds: &[String]) {
@@ -212,12 +280,41 @@ fn block(out: &mut String, bs: &[Block], tag: &str, conds: &[String]) {
     out.push('\n');
 }
 
-/// Chèn phần của VPoe2 lên trước khối đầu tiên của `src`. `high_tier`: hiện Magic/Rare chưa nhận dạng có mod tier cao.
-pub fn inject(src: &str, items: &[Valued], min_ex: f64, high_tier: bool) -> (String, Report) {
+#[derive(Debug, Clone, Default)]
+pub struct Rules {
+    pub min_ex: f64,
+    /// Hiện Magic/Rare chưa nhận dạng có mod tier cao.
+    pub high_tier: bool,
+    /// Ẩn mọi trang bị trắng ở endgame trừ base trong danh sách.
+    pub white_only: bool,
+    /// Ẩn Uncut Skill Gem dưới level này ở endgame; 0 = không ẩn.
+    pub skill_gem_min: u32,
+}
+impl From<&crate::config::FilterExtra> for Rules {
+    fn from(e: &crate::config::FilterExtra) -> Self {
+        Rules { min_ex: e.min_ex, high_tier: e.high_tier, white_only: e.base, skill_gem_min: e.skill_gem_min }
+    }
+}
+
+/// Vị trí đầu dòng của khối `Show`/`Hide` đầu tiên có `tag` (rỗng = khối đầu tiên).
+fn block_at(src: &str, tag: &str) -> Option<usize> {
+    let mut at = 0;
+    src.split_inclusive('\n').find_map(|l| {
+        let here = at;
+        at += l.len();
+        ((l.starts_with("Show") || l.starts_with("Hide")) && l.contains(tag)).then_some(here)
+    })
+}
+
+/// Chèn phần của VPoe2 lên trước khối đầu tiên của `src`.
+pub fn inject(src: &str, items: &[Valued], rules: &Rules) -> (String, Report) {
+    let min_ex = rules.min_ex;
     let nl = if src.contains("\r\n") { "\r\n" } else { "\n" };
     let bs = blocks(src);
     let known = known_bases(&bs);
-    let mut rep = Report::default();
+    // Đã có luật ẩn của lần chèn trước thì thôi.
+    let white_at = if rules.white_only && !src.contains(WHITE_HIDE) { block_at(src, WHITE_AT) } else { None };
+    let mut rep = Report { white_only: rules.white_only && src.contains(WHITE_AT), ..Default::default() };
     // (loại, chưa phải nhóm đắt nhất, ilvl, gem level) → base
     let mut groups: BTreeMap<(Kind, bool, u32, u32), Vec<&str>> = BTreeMap::new();
     for v in items {
@@ -232,12 +329,16 @@ pub fn inject(src: &str, items: &[Valued], min_ex: f64, high_tier: bool) -> (Str
             Kind::Keep => &["Normal", "Magic"],
             Kind::Currency | Kind::Base => &["Normal"],
         };
-        let Some(hit) = rarities.iter().map(|r| caught(&bs, v, r)).min_by_key(|b| loud(*b)) else { continue };
+        let Some(hit) = rarities.iter().flat_map(|r| AREAS.map(|a| caught(&bs, v, r, a))).min_by_key(|b| (loud(*b), b.is_none_or(|b| b.show))) else { continue };
         let top = v.ex.is_some_and(|x| x >= min_ex * TOP) && !v.mixed && v.kind != Kind::Keep;
-        if loud(hit) >= if top { 2 } else { 1 } {
+        let fine = loud(hit) >= if top { 2 } else { 1 };
+        // Base trắng NeverSink đã hiện rõ vẫn phải ghi: luật ẩn bên dưới đứng trước khối của NeverSink.
+        if fine && !(white_at.is_some() && matches!(v.kind, Kind::Base | Kind::Keep)) {
             continue;
         }
-        if hit.is_some_and(|b| !b.show) { &mut rep.hidden } else { &mut rep.raised }.push(v.clone());
+        if !fine {
+            if hit.is_some_and(|b| !b.show) { &mut rep.hidden } else { &mut rep.raised }.push(v.clone());
+        }
         let names = groups.entry((v.kind, !top, v.ilvl, gem)).or_default();
         if !names.contains(&base) {
             names.push(base);
@@ -245,6 +346,9 @@ pub fn inject(src: &str, items: &[Valued], min_ex: f64, high_tier: bool) -> (Str
     }
 
     let mut add = String::new();
+    if rules.skill_gem_min > 1 && !src.contains(GEM_HIDE) {
+        add += &format!("{GEM_HIDE}\n\tBaseType == \"{SKILL_GEM}\"\n\tGemLevel <= {}\n\tAreaLevel >= 65\n\tSetFontSize 18\n\n", rules.skill_gem_min - 1);
+    }
     for ((kind, not_top, ilvl, gem), mut names) in groups {
         names.sort_unstable();
         let mut c = vec![format!("BaseType == \"{}\"", names.join("\" \""))];
@@ -262,7 +366,7 @@ pub fn inject(src: &str, items: &[Valued], min_ex: f64, high_tier: bool) -> (Str
         }
         block(&mut add, &bs, style(kind, !not_top), &c);
     }
-    if high_tier && !shows_high_tier(&bs) {
+    if rules.high_tier && !shows_high_tier(&bs) {
         rep.high_tier = true;
         for (tier, class) in [(5, GEAR), (4, JEWELLERY)] {
             let c = [
@@ -271,22 +375,22 @@ pub fn inject(src: &str, items: &[Valued], min_ex: f64, high_tier: bool) -> (Str
             block(&mut add, &bs, "exotics_ctier", &c);
         }
     }
-    if add.is_empty() {
+    if add.is_empty() && white_at.is_none() {
         return (src.to_owned(), rep);
     }
-    let at = src
-        .match_indices('\n')
-        .map(|(i, _)| i + 1)
-        .chain([0])
-        .filter(|&i| src[i..].starts_with("Show") || src[i..].starts_with("Hide"))
-        .min()
-        .unwrap_or(src.len());
+    let at = block_at(src, "").unwrap_or(src.len());
+    let white_at = white_at.unwrap_or(at);
+    let hide = if white_at > at {
+        format!("{WHITE_HIDE}\n\tRarity Normal\n\tClass == {GEAR} {JEWELLERY}\n\tAreaLevel >= 65\n\tSetFontSize 18\n\n").replace('\n', nl)
+    } else {
+        String::new()
+    };
     let head = format!(
-        "{MARK} Added by VPoe2: items worth {min_ex} Exalted or more that the rules below hide or make small.\n\
-         {MARK} Prices: poe.ninja and the official trade site. Everything else is NeverSink's filter, unchanged.\n\n"
+        "{MARK} Added by VPoe2: items worth {min_ex} Exalted or more that the rules below hide or make small, and a few extra Hide rules.\n\
+         {MARK} Prices: poe.ninja and the official trade site. Everything without this mark is NeverSink's filter, unchanged.\n\n"
     );
     let add = format!("{head}{add}{MARK} End\n\n").replace('\n', nl);
-    (format!("{}{add}{}", &src[..at], &src[at..]), rep)
+    (format!("{}{add}{}{hide}{}", &src[..at], &src[at..white_at], &src[white_at..]), rep)
 }
 
 /// Filter gốc có đang hiện Magic/Rare mod tier cao của mọi loại đồ không (mức lọc 6 thì ẩn).
@@ -327,6 +431,31 @@ Hide # layer\n\tRarity Normal Magic Rare\n\tClass == \"A\" \"B\" \"C\" \"D\" \"E
         Valued { kind, base: base.into(), label: base.into(), ex: Some(ex), ilvl, mixed: false }
     }
 
+    fn only(min_ex: f64) -> Rules {
+        Rules { min_ex, ..Default::default() }
+    }
+    fn high(min_ex: f64) -> Rules {
+        Rules { high_tier: true, ..only(min_ex) }
+    }
+
+    #[test]
+    fn hides_cheap_white_bases_and_low_gems() {
+        let src = SRC.replace("Show # eco !gear_unstyled", "Show # $type->endgame->normalcraft->economy $tier->t1 !itemproperty_aecocraft");
+        let rules = Rules { white_only: true, skill_gem_min: 19, ..only(5.0) };
+        let (out, rep) = inject(&src, &[v(Kind::Base, "Ancestral Tiara", 60.0, 82)], &rules);
+        // Heavy Belt không có trong danh sách: luật ẩn đứng trước khối economy của NeverSink, sau khối Show của Tiara.
+        let at = |s: &str| out.find(s).unwrap_or_else(|| panic!("thiếu {s}"));
+        assert!(at("Rarity Normal\n\tBaseType == \"Ancestral Tiara\"\n\tItemLevel >= 82") < at(WHITE_HIDE) && at(WHITE_HIDE) < at(WHITE_AT));
+        // Khối đứng trước (unique) không bị chặn, và luật ẩn chỉ đụng đồ trắng ở endgame.
+        assert!(at("!uniques_a") < at(WHITE_HIDE));
+        assert!(out.contains("Rarity Normal\n\tClass == \"Body Armours\"") && out.contains("\"Rings\"\n\tAreaLevel >= 65"));
+        assert!(out.contains("BaseType == \"Uncut Skill Gem\"\n\tGemLevel <= 18\n\tAreaLevel >= 65"));
+        assert!(at(GEM_HIDE) < at("Show # [VPoe2]"));
+        assert!(rep.white_only && rep.hidden.is_empty() && rep.raised.is_empty(), "NeverSink đã hiện rõ: {rep:?}");
+        // Tắt cả hai thì giữ nguyên file.
+        assert_eq!(inject(&src, &[v(Kind::Base, "Ancestral Tiara", 60.0, 82)], &only(5.0)).0, src);
+    }
+
     #[test]
     fn adds_only_what_is_hidden_or_small() {
         let items = [
@@ -339,7 +468,7 @@ Hide # layer\n\tRarity Normal Magic Rare\n\tClass == \"A\" \"B\" \"C\" \"D\" \"E
             v(Kind::Currency, "Uncut Spirit Gem (Level 15)", 53.0, 0),
             v(Kind::Unique, "Maji Platemail", 8000.0, 0),
         ];
-        let (out, rep) = inject(SRC, &items, 5.0, true);
+        let (out, rep) = inject(SRC, &items, &high(5.0));
         let names = |l: &[Valued]| l.iter().map(|x| x.base.clone()).collect::<Vec<_>>();
         assert_eq!(names(&rep.hidden), ["Leather Vest", "Fur Plate", "Iron Rune", "Uncut Spirit Gem (Level 15)"]);
         assert_eq!(names(&rep.raised), ["Ancestral Tiara"]);
@@ -354,7 +483,7 @@ Hide # layer\n\tRarity Normal Magic Rare\n\tClass == \"A\" \"B\" \"C\" \"D\" \"E
         assert!(out.contains("BaseType == \"Uncut Spirit Gem\"\n\tGemLevel 15\n"));
         assert!(!out.contains("Maji Platemail"));
         // Chèn xong thì không còn gì phải thêm.
-        let (again, rep2) = inject(&out, &items, 5.0, true);
+        let (again, rep2) = inject(&out, &items, &high(5.0));
         assert!(rep2.hidden.is_empty() && rep2.raised.is_empty() && !rep2.high_tier, "{rep2:?}");
         assert_eq!(again, out);
     }
@@ -363,7 +492,7 @@ Hide # layer\n\tRarity Normal Magic Rare\n\tClass == \"A\" \"B\" \"C\" \"D\" \"E
     fn keep_covers_magic_when_only_normal_is_shown() {
         // Heavy Belt trắng đã nổi sẵn, Heavy Belt Magic rơi vào lớp ẩn.
         let src = SRC.replace("eco !gear_unstyled", "eco !itemproperty_achancing");
-        let (out, rep) = inject(&src, &[v(Kind::Keep, "Heavy Belt", 0.0, 82)], 5.0, false);
+        let (out, rep) = inject(&src, &[v(Kind::Keep, "Heavy Belt", 0.0, 82)], &only(5.0));
         assert_eq!(rep.hidden.len(), 1);
         assert!(out.contains("Rarity Normal Magic\n\tBaseType == \"Heavy Belt\"\n\tItemLevel >= 82"));
     }
@@ -371,15 +500,28 @@ Hide # layer\n\tRarity Normal Magic Rare\n\tClass == \"A\" \"B\" \"C\" \"D\" \"E
     #[test]
     fn keeps_line_endings() {
         let crlf = SRC.replace('\n', "\r\n");
-        let (out, _) = inject(&crlf, &[v(Kind::Unique, "Fur Plate", 22.0, 0)], 5.0, false);
+        let (out, _) = inject(&crlf, &[v(Kind::Unique, "Fur Plate", 22.0, 0)], &only(5.0));
         assert_eq!(out.matches('\n').count(), out.matches("\r\n").count());
+    }
+
+    #[test]
+    fn every_area_line_counts() {
+        let src = "Hide # map\n\tAreaLevel >= 65\n\tAreaLevel <= 74\n\tBaseType == \"Iron Rune\"\n\nShow # top !currency_b\n\tAreaLevel >= 75\n\tBaseType == \"Iron Rune\"\n";
+        let bs = blocks(src);
+        let x = v(Kind::Currency, "Iron Rune", 9.0, 0);
+        assert!(!caught(&bs, &x, "Normal", 70).unwrap().show);
+        assert!(caught(&bs, &x, "Normal", 80).unwrap().show);
+        assert!(caught(&bs, &x, "Normal", 40).is_none());
+        // Chỉ bị ẩn ở map tier thấp cũng phải được giữ lại.
+        let rules = Rules { min_ex: 5.0, ..Default::default() };
+        assert_eq!(inject(src, &[x], &rules).1.hidden.len(), 1);
     }
 
     #[test]
     fn mixed_unique_never_uses_top_style() {
         let mut x = v(Kind::Unique, "Leather Vest", 9000.0, 0);
         x.mixed = true;
-        let (out, _) = inject(SRC, &[x], 5.0, false);
+        let (out, _) = inject(SRC, &[x], &only(5.0));
         assert!(out.contains("[VPoe2] !uniques_a") && !out.contains("[VPoe2] !apex_stier"));
     }
 
@@ -400,10 +542,10 @@ Hide # layer\n\tRarity Normal Magic Rare\n\tClass == \"A\" \"B\" \"C\" \"D\" \"E
                 v(Kind::Base, "Ancestral Tiara", 60.0, 82),
                 v(Kind::Keep, "Anvil Maul", 6.0, 75),
             ];
-            let (out, rep) = inject(&src, &items, 5.0, true);
+            let (out, rep) = inject(&src, &items, &high(5.0));
             println!("{n}: ẩn {:?} | mờ {:?} | tier cao {}", rep.hidden.iter().map(|x| &x.base).collect::<Vec<_>>(), rep.raised.iter().map(|x| &x.base).collect::<Vec<_>>(), rep.high_tier);
             assert!(rep.skipped.is_empty(), "{:?}", rep.skipped);
-            assert!(inject(&out, &items, 5.0, true).1.hidden.is_empty());
+            assert!(inject(&out, &items, &high(5.0)).1.hidden.is_empty());
             let words = |s: &str, k: &str| -> HashSet<String> {
                 s.lines().map(|l| l.trim().trim_start_matches('#').trim()).filter(|l| l.starts_with(k)).map(str::to_owned).collect()
             };
@@ -411,6 +553,10 @@ Hide # layer\n\tRarity Normal Magic Rare\n\tClass == \"A\" \"B\" \"C\" \"D\" \"E
                 let extra: Vec<_> = words(&out, k).difference(&words(&src, k)).cloned().collect();
                 assert!(extra.is_empty(), "{extra:?}");
             }
+            let strict = Rules { white_only: true, skill_gem_min: 19, ..high(5.0) };
+            let (out, rep) = inject(&src, &items, &strict);
+            assert!(rep.white_only && out.matches(WHITE_HIDE).count() == 1 && out.matches(GEM_HIDE).count() == 1);
+            assert_eq!(inject(&out, &items, &strict).0.matches("Hide # [VPoe2]").count(), 2);
         }
     }
 }

@@ -1,69 +1,48 @@
 <script setup lang="ts">
 import { trRust } from "../i18n";
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { currentMonitor, getCurrentWindow, LogicalSize, PhysicalPosition } from "@tauri-apps/api/window";
-import { api, isCurrency, type AppState, type ModLine, type ParsedItem, type UniqueInfo } from "../api";
+import { api, isCurrency, type AppState, type ModLine, type ParsedItem } from "../api";
+import { handOver } from "../craft/saved";
 import { pageZoom, wantHeight } from "../fitHeight";
+import { useKeyboardLoan } from "../keyboardLoan";
 import { applyPrefs, watchPrefs } from "../theme";
 import { loadCurrencyIcons } from "../currencyIcons";
 import Empty from "./ui/Empty.vue";
-import IconBtn from "./ui/IconBtn.vue";
-import ItemHeader from "./item/ItemHeader.vue";
-import PriceFilters from "./item/PriceFilters.vue";
-import PriceResults from "./item/PriceResults.vue";
-import BuildImpact from "./item/BuildImpact.vue";
 import CraftBaseCard from "./item/CraftBaseCard.vue";
 import CurrencyQuote from "./item/CurrencyQuote.vue";
+import ImpactLine from "./item/ImpactLine.vue";
+import ItemHeader, { type MenuItem } from "./item/ItemHeader.vue";
+import ItemTranslate from "./item/ItemTranslate.vue";
+import PriceCard from "./item/PriceCard.vue";
+import PriceResults from "./item/PriceResults.vue";
+import SearchBar from "./item/SearchBar.vue";
+import StatLines from "./item/StatLines.vue";
 import UniquePrice from "./item/UniquePrice.vue";
 import WaystoneInfo from "./item/WaystoneInfo.vue";
-import ItemTranslate from "./item/ItemTranslate.vue";
 import { loadSheet } from "../statsStore";
 import { usePrice } from "./item/usePrice";
 
 void loadCurrencyIcons();
 
 const state = ref<AppState | null>(null);
-/** "translate" (phím Dịch món): chỉ hiện bản dịch, không nạp giá, không gọi pob2. */
-type Mode = "price" | "translate";
-const mode = ref<Mode>("price");
 const text = ref("");
 const item = ref<ParsedItem | null>(null);
 const itemError = ref<string | null>(null);
 const skipNotice = ref<string | null>(null);
 const pinned = ref(false);
 const msg = ref<string | null>(null);
-const wantWords = ref<string[]>([]);
-const unique = ref<UniqueInfo | null>(null);
-const stackEx = ref<number | null>(null);
-/** Giá poe.ninja của món Unique; có kết quả chợ thì dùng kết quả chợ. */
-const uniqueEx = ref<{ ex: number; listings: number } | null>(null);
 /** Tăng mỗi món mới. */
 const itemSeq = ref(0);
 /** Tăng thêm cả khi đổi build: tính lại pob2. */
 const checkSeq = ref(0);
 const price = usePrice();
+/** Đã có kết quả: danh sách chỉ số thu lại, bấm Sửa mới mở. */
+const editing = ref(false);
+const impact = ref<InstanceType<typeof ImpactLine> | null>(null);
 let unlisten: UnlistenFn[] = [];
-
-const STOP = new Set([
-  "maximum", "increased", "reduced", "more", "less", "adds", "with", "your", "that", "from", "per",
-  "while", "when", "have", "gain", "also", "grants", "taken", "other", "enemies", "yours",
-  "damage", "attack", "attacks", "skills", "level", "chance", "rate", "total",
-]);
-async function loadWantWords() {
-  try {
-    const words = new Set<string>();
-    for (const c of await api.listCrafts()) {
-      for (const s of [...(c.target?.want ?? []), ...(c.target?.flex ?? [])]) {
-        for (const w of s.toLowerCase().match(/[a-z]{4,}/g) ?? []) if (!STOP.has(w)) words.add(w);
-      }
-    }
-    wantWords.value = [...words];
-  } catch {
-    wantWords.value = [];
-  }
-}
 
 const mods = computed<ModLine[]>(() => item.value?.mods ?? []);
 const currency = computed(() => !!item.value && isCurrency(item.value));
@@ -75,20 +54,18 @@ const waystoneLines = computed(() => {
   return [...it.enchants, ...it.runes, ...it.implicits, ...it.explicits, ...it.crafted];
 });
 
-function setItem(t: string, it: ParsedItem | null, err: string | null, m: Mode = "price") {
-  mode.value = m;
+function setItem(t: string, it: ParsedItem | null, err: string | null) {
   text.value = t;
   item.value = it;
-  itemError.value = err;
+  itemError.value = err && trRust(err);
   skipNotice.value = null;
   msg.value = null;
-  unique.value = null;
-  stackEx.value = uniqueEx.value = null;
+  editing.value = false;
   itemSeq.value++;
   checkSeq.value++;
-  price.reset(m === "price" && it && !isCurrency(it) ? t : "");
-  if (m === "price") void loadWantWords();
+  price.reset(it && !isCurrency(it) ? t : "");
 }
+watch(() => price.result, (r) => { if (r) editing.value = false; });
 
 function onSkipped(reason: string) {
   if (reason === "not-game") skipNotice.value = "Game không ở phía trước. Bấm vào game, rê chuột vào món rồi bấm lại.";
@@ -99,7 +76,7 @@ function onSkipped(reason: string) {
 async function paste() {
   try {
     const c = await api.readClipboardOnce();
-    setItem(c.text, c.item, c.error, mode.value);
+    setItem(c.text, c.item, c.error);
   } catch (e) {
     itemError.value = String(e);
   }
@@ -116,28 +93,42 @@ const isBase = computed(() => {
   return !!it && !currency.value && !isWaystone.value && !it.corrupted && !it.unidentified && ["Normal", "Magic"].includes(it.rarity ?? "")
     && !/flask|charm|jewel|tablet|relic|gem/i.test(it.itemClass);
 });
-const canCoe = computed(() => !!item.value && !currency.value && ["Normal", "Magic", "Rare"].includes(item.value.rarity ?? ""));
-const openCoe = () => api.openCraftOfExile(text.value).catch((e) => { msg.value = String(e); });
-async function addToStash() {
-  try { await api.addItemText(text.value, ""); msg.value = "Đã thêm vào kho."; } catch (e) { msg.value = String(e); }
-}
-async function copyIt() {
-  try { await api.copyText(text.value); msg.value = "Đã copy text."; } catch (e) { msg.value = String(e); }
-}
+const say = (p: Promise<unknown>, ok: string) => p.then(() => { msg.value = ok; }, (e) => { msg.value = String(e); });
+let msgTimer = 0;
+watch(msg, (m) => { window.clearTimeout(msgTimer); if (m) msgTimer = window.setTimeout(() => (msg.value = null), 6000); });
+const addToStash = () => say(api.addItemText(text.value, ""), "Đã thêm vào kho.");
 const isUnique = computed(() => item.value?.rarity === "Unique");
-const advicePrice = computed(() => {
-  const r = price.changed ? null : price.result;
-  if (r) return { cheapest: r.cheapest ?? null, median: r.median ?? null, total: r.total };
-  const u = uniqueEx.value;
-  const ex = u && { amount: u.ex, currency: "exalted" };
-  return u && { cheapest: ex, median: ex, total: u.listings };
+/** Trang bị, jewel: thứ có mod để đọc và so. */
+const gear = computed(() => !!item.value && !currency.value && !isWaystone.value);
+/** Việc ít dùng nằm sau nút ⋯. */
+const menu = computed<MenuItem[]>(() => {
+  const it = item.value;
+  if (!it) return [];
+  const base = price.draft?.typeLine ?? it.baseType;
+  const l: MenuItem[] = [];
+  if (gear.value && !it.unidentified) l.push({ label: "Tôi đang mặc món này", run: () => void impact.value?.wear() });
+  l.push({ label: "Thêm vào kho", run: addToStash });
+  if (price.result) l.push({ label: "Theo dõi giá", run: () => void say(api.watchAdd(it.name ?? it.baseType ?? it.itemClass, price.result!.draft), "Đã theo dõi, xem ở Chợ.") });
+  if (!currency.value) l.push({ label: "Mở trên chợ", run: () => void price.openMarket() });
+  if (gear.value && !isUnique.value && base) l.push({ label: "Luôn hiện base này trong filter", run: () => void say(api.filterKeep(base, Math.min(it.itemLevel ?? 1, 75), true), "Đã thêm. Có hiệu lực từ lần cài filter kế tiếp.") });
+  if (gear.value && !isUnique.value && !it.unidentified) l.push({ label: "Craft tiếp món này", run: () => { handOver(text.value, it); void say(api.showMainTab("gear:craft"), "Đã gửi sang Đồ → Craft."); } });
+  if (gear.value && !isUnique.value) l.push({ label: "Mở Craft of Exile", run: () => void say(api.openCraftOfExile(text.value), "Đã mở trình duyệt.") });
+  return l;
 });
+/** Số Prefix, Suffix còn trống, lấy từ dòng "Empty Prefix" của bản nháp. */
+const free = computed(() => {
+  const l = (price.draft?.rows ?? []).filter((r) => r.tag === "empty").map((r) => r.text.replace("Empty ", ""));
+  return l.length ? `còn trống ${l.join(", ")}` : null;
+});
+const CRAFT_KEY = "price.craftOpen";
+const craftOpen = ref(localStorage.getItem(CRAFT_KEY) === "1");
+watch(craftOpen, (v) => localStorage.setItem(CRAFT_KEY, v ? "1" : "0"));
 
 function onKey(e: KeyboardEvent) {
   const t = e.target as HTMLElement | null;
   // Enter = Tìm; trên nút và danh sách chọn thì giữ hành vi của chúng.
   if (e.key === "Enter") {
-    if (mode.value === "price" && !e.repeat && !t?.closest("button, select, textarea, summary, [role=button]")) void price.search();
+    if (!e.repeat && !t?.closest("button, select, textarea, summary, [role=button]")) void price.search();
     return;
   }
   if (e.key !== "Escape") return;
@@ -149,6 +140,9 @@ function onKey(e: KeyboardEvent) {
   void close();
 }
 
+// Đang chơi thì cửa sổ không lấy tiêu điểm của game (itemwin.rs); tự đóng cũng do bên đó lo.
+const { loan } = useKeyboardLoan();
+
 // ---- Cửa sổ cao vừa nội dung. Nở ngay, co chậm lại để không giật lúc đang tải. ----
 const root = ref<HTMLElement | null>(null);
 const body = ref<HTMLElement | null>(null);
@@ -158,7 +152,7 @@ let lastH = 0;
 function want() {
   const r = root.value, b = body.value, i = inner.value;
   return r && b && i ? wantHeight({
-    shell: r.offsetHeight, body: b.offsetHeight, content: i.scrollHeight, pad: 24, zoom: pageZoom(),
+    shell: r.offsetHeight, body: b.offsetHeight, content: i.scrollHeight, pad: 0, zoom: pageZoom(),
     availHeight: window.screen.availHeight, screenY: 0, share: 0.85, min: 160,
   }) : lastH;
 }
@@ -187,22 +181,15 @@ onMounted(async () => {
   applyPrefs(state.value.config);
   unlisten.push(
     await listen("build-changed", () => {
-      void loadWantWords();
       void loadSheet();
       checkSeq.value++; // kết quả pob2 đang hiện là của build cũ
     }),
     await watchPrefs(),
-    await getCurrentWebviewWindow().listen<{ text: string; item: ParsedItem | null; error?: string | null; mode?: Mode }>("item-copied", (ev) => {
-      setItem(ev.payload.text, ev.payload.item, ev.payload.error ?? null, ev.payload.mode);
+    await getCurrentWebviewWindow().listen<{ text: string; item: ParsedItem | null; error?: string | null }>("item-copied", (ev) => {
+      setItem(ev.payload.text, ev.payload.item, ev.payload.error ?? null);
     }),
-    await listen<{ reason: string; mode?: Mode }>("item-copy-skipped", (ev) => {
-      if (!item.value) mode.value = ev.payload.mode ?? "price";
-      onSkipped(trRust(ev.payload.reason));
-    }),
+    await listen<{ reason: string }>("item-copy-skipped", (ev) => onSkipped(trRust(ev.payload.reason))),
     await listen("prefs-changed", () => { void api.getState().then((s) => (state.value = s)); }),
-    await getCurrentWindow().onFocusChanged(({ payload: focused }) => {
-      if (!focused && !pinned.value && state.value?.config.closeItemOnBlur) void close();
-    }),
   );
   const last = await api.getLastItem().catch(() => null);
   if (last) setItem(last.text, last.item, last.error);
@@ -210,49 +197,49 @@ onMounted(async () => {
 onUnmounted(() => {
   ro.disconnect();
   window.clearTimeout(fitTimer);
+  window.clearTimeout(msgTimer);
   window.removeEventListener("keydown", onKey);
   unlisten.forEach((u) => u());
 });
 </script>
 
 <template>
-  <div ref="root" class="shell">
-    <ItemHeader :item="item" :unique="unique" :pinned="pinned" :title="mode === 'translate' ? 'Dịch món' : 'Kiểm giá'" @pin="togglePin" @close="close" />
-
-    <div ref="body" class="content"><div ref="inner">
+  <div ref="root" class="shell" v-on="loan">
+    <ItemHeader :item="item" :extra="free" :pinned="pinned" :menu="menu" @pin="togglePin" @close="close" />
+    <div ref="body" class="content"><div ref="inner" class="secs">
       <div v-if="skipNotice" class="warnbox">{{ skipNotice }}</div>
-      <div v-if="itemError" class="errbox">{{ itemError }}</div>
-      <Empty v-if="!item" icon="tag" :text="mode === 'translate' ? 'Rê chuột vào món đồ rồi bấm phím Dịch món' : 'Rê chuột vào món đồ rồi bấm Alt+E'">
+      <div v-if="itemError"><div class="errbox">{{ itemError }}</div></div>
+      <Empty v-if="!item" icon="tag" text="Rê chuột vào món đồ rồi bấm Alt+E">
         <button type="button" @click="paste">Dán món từ clipboard</button>
       </Empty>
 
-      <ItemTranslate v-if="item && mode === 'translate'" :key="itemSeq" :item="item" :text="text" @price="setItem(text, item, null)" />
-      <template v-else-if="item">
-        <WaystoneInfo v-if="isWaystone" :lines="waystoneLines" :text="text" />
-        <CurrencyQuote v-if="currency" :item="item" :seq="itemSeq" @value="stackEx = $event" @add="addToStash" />
-        <CraftBaseCard v-if="isBase" :item-class="item.itemClass" :text="text" :seq="checkSeq" />
-        <UniquePrice v-if="isUnique" :item="item" :seq="itemSeq" @value="uniqueEx = $event" />
-        <BuildImpact :key="itemSeq" :text="text" :item="item" :seq="checkSeq" :price="advicePrice" :stack-ex="stackEx" :craft="isBase" @unique="unique = $event" />
-        <template v-if="!currency">
-          <PriceFilters :p="price" :mods="mods" :want-words="wantWords" />
-          <PriceResults :p="price" :label="item.name ?? item.baseType ?? item.itemClass" />
-          <div v-if="!item.advanced" class="dim tip">Bật Copy nâng cao ở Cài đặt → Game để thấy P/S.</div>
-        </template>
+      <template v-else-if="currency">
+        <CurrencyQuote :item="item" :seq="itemSeq" @add="addToStash" />
+        <ItemTranslate :key="itemSeq" :item="item" :text="text" />
       </template>
+      <template v-else>
+        <WaystoneInfo v-if="isWaystone" :lines="waystoneLines" :text="text" />
+        <UniquePrice v-if="isUnique && !price.result" :item="item" :seq="itemSeq" />
+        <PriceCard v-if="price.result" :p="price" />
+        <SearchBar v-if="price.result" v-model:editing="editing" again :p="price" />
+        <StatLines v-if="price.result ? editing : !isWaystone" :p="price" :item="item" :mods="mods" />
+        <PriceResults v-if="price.result" :p="price" :item="item" />
+        <SearchBar v-else :p="price" />
+        <ImpactLine v-if="gear && !item.unidentified" ref="impact" :key="itemSeq" :text="text" :seq="checkSeq" />
+        <details v-if="isBase" :open="craftOpen" @toggle="craftOpen = ($event.target as HTMLDetailsElement).open">
+          <summary>Craft món này</summary>
+          <CraftBaseCard v-if="craftOpen" :item-class="item.itemClass" :text="text" :seq="checkSeq" />
+        </details>
+      </template>
+      <div v-if="msg" class="dim" role="status">{{ msg }}</div>
     </div></div>
-
-    <div class="foot">
-      <IconBtn icon="chest" tip="Thêm vào kho" :disabled="!text" @click="addToStash" />
-      <IconBtn icon="copy" tip="Copy text" :disabled="!text" @click="copyIt" />
-      <IconBtn icon="sword" tip="Mở Build trong cửa sổ chính" @click="api.showMainTab('build:stats')" />
-      <IconBtn v-if="canCoe" icon="hammer" tip="Mở trên Craft of Exile (trình duyệt)" @click="openCoe" />
-      <span v-if="msg" class="dim fmsg" role="status">{{ msg }}</span>
-    </div>
   </div>
 </template>
 
 <style scoped>
-.tip { font-size: var(--fs-s); margin-top: var(--s2); }
-.foot { display: flex; gap: 6px; align-items: center; padding: 5px 8px; border-top: 1px solid var(--border-soft); }
-.fmsg { font-size: var(--fs-s); margin-left: auto; }
+.content { padding: 0; background: var(--cut); }
+/* Mỗi thành phần là một đoạn, ngăn bằng một đường kẻ; đoạn chưa có gì để hiện thì không chiếm chỗ. */
+.secs > :deep(*) { padding: var(--s3) var(--s4); }
+.secs > :deep(* + *) { border-top: 1px solid var(--border-faint); }
+.secs > :deep(:empty) { display: none; }
 </style>

@@ -2,7 +2,7 @@
 
 **English** · [Tiếng Việt](guide.vi.md) · [Back to the main page](../README.md)
 
-**Contents:** [Your first 10 minutes](#your-first-10-minutes) · [Build with an AI](#build-with-an-ai) · [Check an item](#check-an-item-alte) · [Craft an item](#craft-an-item) · [Which slot to upgrade first](#which-slot-to-upgrade-first) · [Market](#market-altm) · [Trade with buyers](#trade-with-buyers-altt) · [In-game guide panels](#in-game-guide-panels-alt1-to-alt4) · [Quick search](#quick-search-altf) · [Item filter and stash search](#item-filter-and-stash-search) · [After a game patch](#after-a-game-patch) · [Hotkeys](#hotkeys) · [Troubleshooting](#troubleshooting)
+**Contents:** [Your first 10 minutes](#your-first-10-minutes) · [Build with an AI](#build-with-an-ai) · [Check an item](#check-an-item-alte) · [Craft an item](#craft-an-item) · [Find by effect](#find-by-effect) · [Which slot to upgrade first](#which-slot-to-upgrade-first) · [Market](#market-altm) · [Trade with buyers](#trade-with-buyers-altt) · [In-game guide panels](#in-game-guide-panels-alt1-to-alt4) · [Quick search](#quick-search-altf) · [Item filter and stash search](#item-filter-and-stash-search) · [After a game patch](#after-a-game-patch) · [Hotkeys](#hotkeys) · [Troubleshooting](#troubleshooting)
 
 Pictures show sample data, not real prices.
 
@@ -17,9 +17,15 @@ Pictures show sample data, not real prices.
 
 The first time you compare an item, the app may list effects of your build that pob2 cannot calculate. Read them and click **I understand, calculate**. The app remembers your answer.
 
+**Now and Build:** **Now** is the character you are playing: equipped gear with the runes in its sockets, stats, skills and passive tree. Paste your poe.ninja link there; next time just click **Reload**. **Build** is your target: **Overview** puts the build's gear next to the stats and ticks the items you already have; **Skill** and **Passive tree** show what is missing. Hover an item to read it, click it to compare with the item in the same slot.
+
+<img src="images/now-en.webp" width="560" alt="The Now page: equipped gear and stats next to the target">
+
+**The stats table** has three columns: **Now**, **Target** and **Gap**. Resistances below 75% and negative Spirit are shown in red.
+
 ## Build with an AI
 
-<img src="images/ai-en.png" width="560" alt="The Get help from an AI card in the app">
+<img src="images/ai-en.webp" width="560" alt="The Get help from an AI card in the app">
 
 Codex, Antigravity and some other AIs can run pob2 right on your PC: drop wasted passive points, take stronger nodes, and measure after each step. VPoe2 writes the prompt, so the AI does the right job and uses less of your quota.
 
@@ -27,48 +33,70 @@ Go to **Build → Choose build** and open the **Get help from an AI** card. All 
 
 ## Check an item (`Alt+E`)
 
-<img src="images/price-en.png" width="330" alt="Price check window">
+<img src="images/price-en.webp" width="330" alt="Price check window">
 
 Hover an item and press `Alt+E`. No click needed.
 
+1. **Read the item.** **P1** means Prefix tier 1, **S2** means Suffix tier 2. Hover the badge to see every tier.
+2. **Choose the lines to search by.** Click a line to search by it (it turns blue) and edit min and max on the right. The app already picks the lines that usually set the price. Weapons are searched by DPS, armour by Armour, Evasion and Energy Shield.
+3. **Click Find price.** Each click is one search on the official market.
+
 | You see | Meaning |
 |---|---|
-| The verdict at the top | Wear it, keep it to craft, sell it or skip it, with the reasons |
-| Change in DPS, EHP and Life | Compared with what you wear in that slot, calculated by pob2 |
-| **Find price** | Finds similar items on the official market. Each click is one search |
-| **Filters** | Tick the stats to search by, edit min and max |
-| **Buy** / **Ask to buy** | Buy-now listings open the trade site, where you click buy yourself. In-person listings send one message to the seller |
-| **I'm wearing this item** | Replaces that one slot in the gear you compare with. **Undo** if you clicked by mistake |
-| **Useful for other builds** | Whether the item fits another build you saved |
+| The big number | The **typical price**: the middle of the 5 cheapest, one per seller, bait ignored |
+| **Against this item** | How many lines that listing is better (▲) and worse (▼) than yours. Hover it for a line-by-line table beside the window, green is better, red is worse |
+| **Buy now** | Instant Buyout listings: opens the trade site, where you click buy yourself |
+| **Whisper** | In Person listings: sends one message to the seller |
+| The last line | What replacing your equipped item does to DPS, EHP and Life, calculated by pob2 |
+| The ⋯ button | I'm wearing this item, add to stash, watch the price, always show this base in the filter, craft this item |
+
+<img src="images/compare-en.webp" width="360" alt="Line-by-line comparison of a listing with your item">
+
+While you play, the window opens beside your Inventory or Stash and the game keeps focus, so your sound and movement are not interrupted. Click the game or press Esc and it closes; pin it to keep it open. The window borrows the keyboard only while you type in a box. To go back to the old way, turn off **Price check keeps the game in focus** in **Settings → General**.
 
 The same key works for other things:
-- **Currency, runes, essences:** shows the poe.ninja price and how many you get for 1 Divine, with a button to add them to your stash list.
+- **Currency, runes, essences:** what it does and its poe.ninja price, with a button to add it to your stash list.
 - **Uniques:** shows the poe.ninja price at once. If unidentified, it lists the uniques it could be.
 - **Waystones:** **Runnable**, **Careful** or **Skip**, with the mods that are dangerous for your build.
 
-**Tip:** go through many items quickly. The app drops the earlier ones and only calculates the last.
+**Tip:** go through many items quickly. The app drops the earlier ones and only calculates the last. The item stays in your clipboard, as if you had pressed Ctrl+C yourself.
 
 ## Craft an item
 
-1. Press `Alt+E` on a white (Normal) or Magic base.
-2. The app ranks the mods worth chasing for your build and shows how much DPS and EHP each one adds. Tick the ones you want, at most 3 prefixes and 3 suffixes.
-3. Click **How to craft it**. After about 10 seconds you get routes: which currency, in which order, the chance of each step and the usual cost.
-4. Click **Ready-made price** to compare with simply buying one.
-5. For a base worth keeping, click **Always show this base**, and the item filter stops hiding it (from the next filter install).
+<img src="images/craft-en.webp" width="560" alt="The crafting bench: item and steps on the left, currency on the right">
 
-Chances are **estimates**: GGG has not published the 1.0 mod weights.
+**Step by step (Gear → Craft).** You work on a copy of the item. The app does nothing in the game.
+
+1. Press Ctrl+C on the item in the game, then click **Use the copied item**. Or press `Alt+E`, then ⋯ → **Craft this item**. You can also start from a white base.
+2. Pick a method on the right: Orb, Omen, Essence, Desecrate, Socket, or Instill for amulets. Methods you cannot use yet are dimmed and say why.
+3. The app lists the modifiers you can get, with the odds of every tier. Click the tier you want to try. With a Chaos Orb or Orb of Annulment, click the modifier you lose first.
+4. The left side adds up the cost. Pause for a second and pob2 measures the item against the one you wear.
+
+**Undo step** takes back a mistake. **Save** keeps the craft under **Saved**.
+
+**Let pob2 find a way.** Click **Find routes**, then pick a base and the modifiers you need. pob2 returns routes with their cost; **Try every method** plays each one on thousands of white bases and takes up to a minute.
+
+**Is this base worth crafting?** Press `Alt+E` on a white or Magic base: the app ranks the modifiers worth chasing for your build and shows how much DPS and EHP each one adds.
+
+Odds are always **estimates**: GGG has not published the modifier weights. pob2 cannot simulate a few things yet: Desecrating an item that is already full, Quality from Catalysts, and the Essences of the Abyss, Hysteria, Delirium, Horror and Insanity.
+
+## Find by effect
+
+Open **Gear → Find by effect** and type what you want, for example `fire resistance`. You get every rune, soul core, idol or unique with that effect and its poe.ninja price. Narrow it down by slot, budget and level. For a unique, **See cheapest listings** does one market search.
 
 ## Which slot to upgrade first
 
-<img src="images/upgrade-en.png" width="560" alt="Slots ranked by how much they would gain">
+<img src="images/upgrade-en.webp" width="560" alt="Slots ranked by how much they would gain">
 
-1. **Build → Upgrades → Which slot should I upgrade first?** The app tests each slot on your PC, about 10 seconds each, and ranks them by gain.
-2. Click a slot to calculate weights: which stats are worth the most there.
-3. Set a budget and search. The app scores the 10 most expensive items within it. Results are sorted by gain, or by gain per Exalted.
+1. **Build → Upgrades → Which slot should I upgrade first?** pob2 tests each slot on your PC, about 10 seconds each: once with the build's item and once with a decent Rare. The numbers do not add up, because only one item is swapped at a time.
+2. Click **Find items** on a slot to see which stats are worth the most there.
+3. Set a budget and search. The app scores the 10 most expensive items within it. Results are sorted by gain, or by gain per Exalted, and you can buy from the list.
+
+Two more tabs: **Compare an item** (paste any item) and **Instill Amulet** (which passive is worth instilling, and the three emotions it needs).
 
 ## Market (`Alt+M`)
 
-<img src="images/shop-en.png" width="380" alt="Market panel with listings">
+<img src="images/shop-en.webp" width="380" alt="Market panel with listings">
 
 - **Find items:** type an item, base or item type, add stats, set a maximum price and click **Search**.
 - **Exchange currency:** see rates and sellers.
@@ -78,7 +106,7 @@ You do not need to log in, and the app never asks for a password.
 
 ## Trade with buyers (`Alt+T`)
 
-<img src="images/trade-en.png" width="360" alt="Trade panel, one card per buyer">
+<img src="images/trade-en.webp" width="360" alt="Trade panel, one card per buyer">
 
 Turn on **Auto-follow Client.txt** first (Settings → Game). When someone wants to buy, a card appears: which item, what price, where it is in your stash.
 
@@ -96,46 +124,48 @@ Each click sends exactly **one** chat line. The app never sends anything by itse
 
 ## In-game guide panels (`Alt+1` to `Alt+4`)
 
-<img src="images/endgame-en.png" width="400" alt="Endgame panel">
+<img src="images/endgame-en.webp" width="400" alt="Endgame panel">
 
 | Key | Panel | What is in it |
 |---|---|---|
 | `Alt+1` | Quests | What to do in the current area, permanent rewards, the way to the next area, map layout |
 | `Alt+2` | Skill & Passive | Gems to have and nodes to take next for your level |
-| `Alt+3` | Endgame | Progress, farming, Trials, bosses |
+| `Alt+3` | Endgame | Follows where you are: the Trial floor, the boss's moves, notes and history of the map, the next step in your hideout |
 | `Alt+4` | Atlas | Which nodes to take for each way of farming |
 
+- In the Endgame panel, **More** opens any section you want; it follows you again when you change area.
 - Panels never take control away from the game: you can open one while running.
 - **Pin** keeps a panel visible while you play. **Lock mouse** lets clicks go through to the game; only the title bar still reacts.
 - `Ctrl+Shift+H` hides everything, press again to bring it back.
-- Prefer buttons to keys? Turn on the **Button bar** in Settings → Panels & hotkeys.
+- Prefer buttons to keys? Turn on the **Button bar** in Settings → Panels & hotkeys. The gear on the bar changes its size (L, M, S), direction and labels.
 
 ## Quick search (`Alt+F`)
 
-<img src="images/search-en.png" width="420" alt="Quick search">
+<img src="images/search-en.webp" width="420" alt="Quick search">
 
 Type a boss, currency, gem, node, mod or a question about a mechanic. It works offline. `Esc` closes it.
 
 ## Item filter and stash search
 
-**Item filter:** open **Gear → Filter & stash search**, choose how strict it should be and click **Install filter**. In the game, open **Options → Item Filter** and choose the file name the app shows. The app takes NeverSink's filter and adds a part that keeps valuable drops visible at today's prices.
+**Item filter:** open **Gear → Filter & search → Style and strictness**, pick a style by its picture, choose how strict it should be and click **Install filter** in the top corner. **Items to keep** is the part the app adds, **White base prices** lists the bases that sell. In the game, open **Options → Item Filter** and choose the file name the app shows. The app takes NeverSink's filter and adds a part that keeps valuable drops visible at today's prices.
 
-**Stash search:** choose the mods to avoid, open the stash tab with your waystones and click **Paste into search box**. Waystones without those mods light up.
+Choose **Gets stricter by itself** to use one file for the whole league: it changes level when you enter maps and again at tier 11, with no reload. The preview shows how common drops will look, even for a style you have not installed.
+
+**Stash search** (the last tab of that page): choose the mods to avoid, open the stash tab with your waystones and click **Paste into search box**. Waystones without those mods light up.
 
 ## After a game patch
 
-<img src="images/update-en.png" width="520" alt="The Update everything section">
+<img src="images/update-en.webp" width="520" alt="The Update everything section">
 
 **Settings → Data & troubleshooting → Update everything.** One button for pob2, game data, prices and the item filter. If one part fails, it says so and the rest continues. When there is a new VPoe2 version the app tells you, and you download it yourself.
 
-In the first days after a patch, Path of Building and ExileDB may lag behind, so numbers can be off. **Waiting for source** on the **Game data** line means ExileDB does not have the new patch yet; the app is fine, try again in a few days.
+In the first days after a patch, Path of Building and ExileDB may lag behind, so numbers can be off. While pob2 still has the old numbers, the app corrects the Ring and Amulet modifiers that 1.0.1 changed. **Waiting for source** on the **Game data** line means ExileDB does not have the new patch yet; the app is fine, try again in a few days.
 
 ## Hotkeys
 
 | Key | Action |
 |---|---|
 | `Alt+E` | Check the item under the mouse |
-| `Alt+D` | Show the item's stats in Vietnamese (Vietnamese interface only) |
 | `Alt+M` | Market |
 | `Alt+T` | Trade panel on or off |
 | `Alt+F` | Quick search |

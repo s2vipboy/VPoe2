@@ -67,7 +67,6 @@ const pos = computed(() => {
     </div>
     <div class="l2">
       <span class="who">{{ card.player }}</span>
-      <button v-if="autoLang" type="button" class="lang" :class="{ guess: !card.langKnown }" :title="langTip" :aria-expanded="picking" :aria-label="langTip" @click="picking = !picking">{{ card.lang.toUpperCase() }}</button>
       <span v-if="card.inArea" class="here"><span class="dot" />Đang ở đây</span>
       <span v-if="pos" class="dim">{{ pos }}</span>
       <span v-if="card.status === 'done'" class="ok">Xong</span>
@@ -83,8 +82,9 @@ const pos = computed(() => {
         :class="[b.tier === 'side' ? 'ic' : 'txt', { primary: !!b.action && b.action === main, sent: sent === key(b), quiet: !b.action }]"
         :disabled="busy && !!b.action" :aria-label="b.label" @mouseenter="preview(b)" @focus="preview(b)" @click="press(b)"
       ><Icon :name="b.icon" :size="16" /><span v-if="b.tier !== 'side'">{{ b.short }}</span></button>
+      <button v-if="autoLang" type="button" class="ic quiet end" :class="{ guess: !card.langKnown, on: picking }" :title="langTip" :aria-expanded="picking" :aria-label="langTip" @click="picking = !picking">{{ card.lang.toUpperCase() }}</button>
       <button
-        type="button" class="ic quiet end" :class="{ on: more }" :aria-label="more ? 'Về các nút chính' : 'Lệnh khác'"
+        type="button" class="ic quiet" :class="{ on: more, end: !autoLang }" :aria-label="more ? 'Về các nút chính' : 'Lệnh khác'"
         :title="more ? 'Về các nút chính' : 'Lệnh khác'" :aria-expanded="more" @click="more = !more"
       >
         <Icon name="dots" :size="16" />
@@ -95,28 +95,23 @@ const pos = computed(() => {
 
 <style scoped>
 /* Mỗi giao dịch một khối, khối sau xếp dưới khối trước. */
-.tc { border: 1px solid var(--border-soft); border-left-width: 3px; border-radius: var(--radius); padding: var(--s1) var(--s2) var(--s2); }
+.tc { border: 1px solid var(--shade); border-left: 3px solid transparent; border-radius: var(--radius); padding: var(--s1) var(--s2) var(--s2); background: var(--cut); }
 .tc + .tc { margin-top: var(--s2); }
-.tc.fresh { border-left-color: var(--gold); background: rgba(224, 166, 61, 0.07); }
-.l1, .l2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s2); }
-.dir { font-weight: 600; }
+.tc.fresh { border-left-color: var(--gold); background: var(--amber-bg); }
+.l1, .l2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); }
 .dir.in { color: var(--ok); }
 .dir.out { color: var(--amber); }
-.item { flex: 1; min-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.age, .l2 { font-size: var(--fs-s); }
-.who { font-weight: 600; }
-.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-right: var(--s1); }
+.item { flex: 1; min-width: 80px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: var(--s1); }
 .btns { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s1); }
-.ic, .btns .txt { height: 30px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
-.ic { width: 32px; padding: 0; }
-.btns .txt { gap: var(--s1); padding: 0 6px; white-space: nowrap; }
-.lang { min-height: 20px; padding: 0 5px; font-size: var(--fs-s); line-height: 18px; }
-.lang.guess { color: var(--dim); border-style: dashed; }
-.langs { display: flex; flex-wrap: wrap; gap: 2px; margin-top: var(--s1); }
-.langs button { min-width: 34px; padding: 0 4px; font-size: var(--fs-s); }
-.langs button.on { color: var(--gold); border-color: var(--gold); }
+.btns button { height: 32px; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--s1); }
+.btns .ic { width: 32px; padding: 0; }
+.btns .txt { padding: 0 var(--s2); white-space: nowrap; }
+.btns .guess { color: var(--dim); }
+.langs { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s1); }
+.langs button { min-width: 36px; padding: 0 var(--s1); }
+.langs button.on, .btns .on { color: var(--gold); border-color: var(--rule); }
 .btns .end { margin-left: auto; }
-.btns .end.on { color: var(--gold); border-color: var(--gold); }
 button.quiet { background: transparent; }
 button.sent { opacity: 0.4; }
 </style>

@@ -14,6 +14,6 @@ defineEmits<{ (e: "action"): void }>();
 
 <style scoped>
 .empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; text-align: center; }
-.eic { color: var(--dim, #888); opacity: 0.8; display: inline-flex; }
-.et { color: var(--dim, #999); }
+.eic { color: var(--dim); opacity: 0.8; display: inline-flex; }
+.et { color: var(--dim); }
 </style>

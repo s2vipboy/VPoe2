@@ -51,7 +51,7 @@ else { Add-Row 'pob2' 'WARN' 'không thấy: app vẫn chạy, nhưng không tí
 # Dữ liệu sinh ra trên máy, không nằm trong git
 $data = @(
     @('Cây passive', 'public\tree\tree.json', 'node scripts\fetch-tree.mjs', 'FAIL'),
-    @('Cây atlas', 'public\atlas\atlas.json', 'npm run gen:atlas', 'WARN'),
+    @('Cây atlas', 'public\atlas-tree\atlas.json', 'npm run gen:atlas', 'WARN'),
     @('Dữ liệu Trial', 'public\atlas\trials.json', 'npm run gen:trials', 'WARN'),
     @('Bố cục vùng', 'public\zones', 'npm run copy:zones', 'WARN')
 )

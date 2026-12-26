@@ -87,20 +87,6 @@ pub fn clamp_zoom(v: f32) -> f32 {
     }
 }
 
-/// Cố vấn tầng 0 (luật cứng): ngưỡng bán NPC và mức lợi tối thiểu để giữ.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct AdvisorPrefs {
-    pub sell_threshold_ex: f64,
-    pub keep_gain_pct: f64,
-}
-
-impl Default for AdvisorPrefs {
-    fn default() -> Self {
-        Self { sell_threshold_ex: 1.0, keep_gain_pct: 1.0 }
-    }
-}
-
 /// Câu tiếng Anh của nút trade; `{item}` `{price}` được thay. Ngôn ngữ khác: `tradelang.rs`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -149,6 +135,8 @@ pub struct Config {
     /// Gửi Ctrl+Alt+C thay Ctrl+C (có tier + khoảng roll).
     pub advanced_copy: bool,
     pub close_item_on_blur: bool,
+    /// Alt+E mở mà không lấy tiêu điểm của game (`itemwin.rs`).
+    pub item_keeps_focus: bool,
     /// Nút X của cửa sổ chính chỉ ẩn cửa sổ, app chạy tiếp ở khay; tắt thì X hỏi rồi thoát hẳn.
     pub close_to_tray: bool,
     /// Tự theo dõi Client.txt (đọc phần mới thêm mỗi 1 s).
@@ -161,7 +149,6 @@ pub struct Config {
     pub windows: WindowRects,
     /// League cho trang chợ mặc định; `None`/rỗng = trang chợ gốc.
     pub market_league: Option<String>,
-    pub advisor: AdvisorPrefs,
     /// Tắt thì nút trade chỉ chép câu vào clipboard.
     pub chat_enabled: bool,
     /// Có thẻ trade mới thì mở bảng Trade.
@@ -177,6 +164,8 @@ pub struct Config {
     pub filter_style: String,
     pub filter_auto_update: bool,
     pub filter_installed_tag: Option<String>,
+    /// Filter tự chặt dần: mức 0–6 cho Campaign, map tier 1–10, map tier 11+; None = một mức `filter_strictness`.
+    pub filter_stages: Option<[u8; 3]>,
     /// Khoá red-text của pob2 mà người chơi đã tự bấm xác nhận (`update::pob2_gate_accept`).
     pub red_text_ok: Vec<String>,
     /// Phần VPoe2 thêm vào filter (spec 30).
@@ -186,7 +175,7 @@ pub struct Config {
     pub read_only: bool,
 }
 
-/// Món đáng giá thêm vào filter: ngưỡng Exalted và các mục đang bật.
+/// Món đáng giá giữ lại trong filter: ngưỡng Exalted và các mục đang bật.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct FilterExtra {
@@ -194,12 +183,15 @@ pub struct FilterExtra {
     pub min_ex: f64,
     pub unique: bool,
     pub currency: bool,
-    /// Base trắng có giá.
+    /// Chỉ hiện base trắng từ `base_min_ex`, ẩn base trắng còn lại ở endgame.
     pub base: bool,
+    pub base_min_ex: f64,
+    /// Ẩn Uncut Skill Gem dưới level này ở endgame; 0 = giữ như filter gốc.
+    pub skill_gem_min: u32,
     /// Magic, Rare chưa nhận dạng có mod tier cao.
     pub high_tier: bool,
-    /// Base của đồ trong build đang chơi.
-    pub build: bool,
+    /// Base của đồ trong build đang chơi. Tới 1.1 tên là `build` và mặc định bật: đổi tên để ai cũng về tắt một lần.
+    pub build_bases: bool,
     /// Base người dùng tự thêm.
     pub keep: Vec<KeepBase>,
 }
@@ -212,7 +204,10 @@ pub struct KeepBase {
 
 impl Default for FilterExtra {
     fn default() -> Self {
-        Self { on: true, min_ex: 5.0, unique: true, currency: true, base: true, high_tier: true, build: true, keep: Vec::new() }
+        Self {
+            on: true, min_ex: 5.0, unique: true, currency: true, base: true, base_min_ex: 10.0, skill_gem_min: 19, high_tier: true, build_bases: false,
+            keep: Vec::new(),
+        }
     }
 }
 
@@ -235,6 +230,7 @@ impl Default for Config {
             zoom: 1.0,
             advanced_copy: true,
             close_item_on_blur: true,
+            item_keeps_focus: true,
             close_to_tray: true,
             auto_follow: false,
             guide_auto_show: true,
@@ -242,7 +238,6 @@ impl Default for Config {
             setup_done: false,
             windows: WindowRects::default(),
             market_league: None,
-            advisor: AdvisorPrefs::default(),
             chat_enabled: true,
             trade_auto_open: true,
             trade_messages: TradeMessages::default(),
@@ -253,6 +248,7 @@ impl Default for Config {
             filter_style: String::new(),
             filter_auto_update: false,
             filter_installed_tag: None,
+            filter_stages: None,
             red_text_ok: Vec::new(),
             filter_extra: FilterExtra::default(),
             read_only: false,
@@ -557,7 +553,7 @@ mod tests {
         assert_eq!(c.builds_root, None);
         assert_eq!(c.hotkeys["quest"], "Alt+1");
         assert_eq!(c.zoom, 1.0);
-        assert!(c.advanced_copy && c.close_item_on_blur && c.close_to_tray && c.guide_auto_show);
+        assert!(c.advanced_copy && c.close_item_on_blur && c.item_keeps_focus && c.close_to_tray && c.guide_auto_show);
         assert!(!c.auto_follow && !c.setup_done);
         assert!(c.auto_hide_panels && c.hotkeys_only_in_game);
         assert_eq!(c.panels, default_panels());

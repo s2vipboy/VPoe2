@@ -217,6 +217,12 @@ export function vi(en: string): string | null {
   return TERM[en] ?? STAT_VI_EXTRA[en] ?? null;
 }
 
+/** Nghĩa ngắn cho bảng và thanh đo hẹp; không có thì dùng nghĩa thường. */
+const SHORT: Record<string, string> = {
+  DPS: "sát thương", EHP: "độ trâu", ES: "khiên", Mana: "năng lượng", "Critical Hit": "chí mạng", Hit: "trúng", Evade: "né", Block: "đỡ", Deflect: "đỡ lệch", "Maximum Hit": "đòn mạnh nhất chịu được",
+};
+export const shortVi = (en: string): string | null => (isEn() ? null : SHORT[en] ?? vi(en));
+
 /** Thuật ngữ → cặp {en, vi}. */
 export function term(en: string): TermPair {
   return { en, vi: vi(en) };

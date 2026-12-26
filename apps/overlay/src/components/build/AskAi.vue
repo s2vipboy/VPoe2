@@ -81,14 +81,14 @@ async function copy() {
 </template>
 
 <style scoped>
-.ai { max-width: 540px; margin: var(--s3) 0; }
-summary { padding: var(--s2) var(--s3); border: 1px solid var(--gold); border-radius: var(--radius); background: var(--bg-raise); cursor: pointer; }
+.ai { margin-top: var(--s3); }
+summary { padding: var(--s2) var(--s3); border: 1px solid var(--gold); border-radius: var(--radius); background: var(--cut); cursor: pointer; }
 summary b { color: var(--gold); }
 .ai[open] summary { margin-bottom: var(--s2); }
-.body { display: flex; flex-direction: column; align-items: stretch; gap: var(--s2); padding: var(--s3); border: 1px solid var(--border-soft); border-radius: 3px; background: var(--bg-raise); }
+.body { display: flex; flex-direction: column; align-items: stretch; gap: var(--s2); padding: var(--s3); border: 1px solid var(--border-soft); border-radius: var(--rs); background: var(--cut); }
 .body > :deep(.seg) { align-self: flex-start; }
 .f { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: var(--s2); }
 .row { margin: 0; }
-.small { font-size: var(--fs-s); }
+.small { font-size: var(--fs); }
 ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 3px; }
 </style>

@@ -1,8 +1,10 @@
-//! Nạp đồ đang mặc thật qua PoB2 (spec 19, hướng 1): mã build hoặc file .xml → `builds/<build>/current.xml`.
-//! Không mạng, không cookie, không chạm game.
+//! Nhân vật đang chơi (spec 35): cả nhân vật nạp từ PoB2 là một bản chung của app (`character.xml` cạnh `config.json`),
+//! không thuộc build nào. Chưa nạp mà mới thay vài ô trên build mẫu thì bản lai đó nằm ở `builds/<build>/current.xml`.
+//! Không cookie, không chạm game.
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use serde::Serialize;
 use serde_json::Value;
@@ -74,6 +76,66 @@ fn write_plan(dir: &Path, v: &Value) -> Result<(), String> {
 /// Các ô đã thay bằng đồ thật khi nền vẫn là build mẫu (`wornSlots` trong plan.json).
 const WORN: &str = "wornSlots";
 
+static CHARACTER: OnceLock<PathBuf> = OnceLock::new();
+
+/// Test không gọi `init`: file nằm ngay trong thư mục build của test.
+fn character_path(dir: &Path) -> PathBuf {
+    CHARACTER.get().cloned().unwrap_or_else(|| dir.join("character.xml"))
+}
+
+/// Link poe.ninja đã nạp, để bấm "Cập nhật" lần sau. Có tên nhân vật: chỉ nằm trên máy, không ghi log.
+fn link_path(dir: &Path) -> PathBuf {
+    character_path(dir).with_extension("link")
+}
+
+/// Gọi một lần lúc mở app. Bản trước 1.3 cất cả nhân vật trong thư mục build đang chọn: chuyển sang chỗ chung.
+pub fn init(path: PathBuf, build_dir: Option<&Path>) {
+    let _ = CHARACTER.set(path);
+    if let Some(dir) = build_dir {
+        let _ = adopt(dir);
+    }
+}
+
+fn adopt(dir: &Path) -> Result<(), String> {
+    let plan = read_plan(dir)?;
+    let Some(name) = plan.get("currentXml").and_then(Value::as_str).filter(|s| !s.trim().is_empty()) else { return Ok(()) };
+    if plan.get(WORN).is_some() || character_path(dir).is_file() {
+        return Ok(());
+    }
+    let xml = std::fs::read_to_string(dir.join(name)).map_err(|e| e.to_string())?;
+    save_current(dir, &xml, None)
+}
+
+/// XML của nhân vật đang chơi: cả nhân vật, hoặc build mẫu đã thay vài ô. None = chưa có món thật nào.
+pub fn current_file(dir: &Path) -> Option<PathBuf> {
+    let whole = character_path(dir);
+    if whole.is_file() {
+        return Some(whole);
+    }
+    let plan = read_plan(dir).ok()?;
+    plan.get(WORN)?;
+    let p = dir.join(plan.get("currentXml")?.as_str().filter(|s| !s.trim().is_empty())?);
+    p.is_file().then_some(p)
+}
+
+pub fn saved_link(dir: &Path) -> Option<String> {
+    std::fs::read_to_string(link_path(dir)).ok().filter(|s| !s.is_empty())
+}
+
+pub fn save_link(dir: &Path, link: Option<&str>) -> Result<(), String> {
+    match link {
+        Some(l) => crate::config::write_atomic(&link_path(dir), l),
+        None => remove(&link_path(dir)),
+    }
+}
+
+fn remove(p: &Path) -> Result<(), String> {
+    match std::fs::remove_file(p) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
+        _ => Ok(()),
+    }
+}
+
 /// (XML đang dùng, ô đã thay nếu nền là build mẫu). None = chưa có đồ thật nào.
 pub type Current = Option<(String, Option<Vec<String>>)>;
 
@@ -87,7 +149,7 @@ pub struct GearStatus {
 
 pub fn read_current(dir: &Path) -> Current {
     let st = status(dir)?;
-    Some((std::fs::read_to_string(dir.join(CURRENT)).ok()?, st.worn))
+    Some((std::fs::read_to_string(current_file(dir)?).ok()?, st.worn))
 }
 
 pub fn restore_current(dir: &Path, before: Current) -> Result<(), String> {
@@ -99,18 +161,30 @@ pub fn restore_current(dir: &Path, before: Current) -> Result<(), String> {
 
 /// `worn`: xem `GearStatus::worn`.
 pub fn save_current(dir: &Path, xml: &str, worn: Option<&[String]>) -> Result<(), String> {
+    let Some(worn) = worn else {
+        crate::config::write_atomic(&character_path(dir), xml)?;
+        return clear_worn(dir);
+    };
+    remove(&character_path(dir))?;
     let mut plan = read_plan(dir)?;
     let obj = plan.as_object_mut().ok_or("plan.json không phải object")?;
     crate::config::write_atomic(&dir.join(CURRENT), xml)?;
     obj.insert("currentXml".into(), Value::String(CURRENT.into()));
-    match worn {
-        Some(w) => obj.insert(WORN.into(), Value::from(w.to_vec())),
-        None => obj.remove(WORN),
-    };
+    obj.insert(WORN.into(), Value::from(worn.to_vec()));
     write_plan(dir, &plan)
 }
 
-fn clear_current(dir: &Path) -> Result<(), String> {
+pub fn clear_current(dir: &Path) -> Result<(), String> {
+    remove(&character_path(dir))?;
+    save_link(dir, None)?;
+    clear_worn(dir)
+}
+
+/// Bỏ bản lai trong thư mục build. Không có plan.json (chưa chọn build) thì không có gì để bỏ.
+fn clear_worn(dir: &Path) -> Result<(), String> {
+    if !dir.join("plan.json").is_file() {
+        return Ok(());
+    }
     let mut plan = read_plan(dir)?;
     if let Some(obj) = plan.as_object_mut() {
         let had = obj.remove(WORN).is_some();
@@ -118,76 +192,45 @@ fn clear_current(dir: &Path) -> Result<(), String> {
             write_plan(dir, &plan)?;
         }
     }
-    match std::fs::remove_file(dir.join(CURRENT)) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
-        _ => Ok(()),
-    }
+    remove(&dir.join(CURRENT))
 }
 
-/// Đang dùng đồ thật hay không; giờ lấy từ mtime của current.xml.
+/// Đang dùng đồ thật hay không; giờ lấy từ mtime của file.
 pub fn status(dir: &Path) -> Option<GearStatus> {
-    let plan = read_plan(dir).ok()?;
-    let name = plan.get("currentXml")?.as_str().filter(|s| !s.trim().is_empty())?;
-    let m = std::fs::metadata(dir.join(name)).ok()?.modified().ok()?;
-    let at = m.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
-    let worn = plan.get(WORN).and_then(Value::as_array).map(|a| a.iter().filter_map(|s| s.as_str().map(str::to_owned)).collect());
+    let file = current_file(dir)?;
+    let at = std::fs::metadata(&file).ok()?.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+    let worn = if file == character_path(dir) {
+        None
+    } else {
+        let plan = read_plan(dir).ok()?;
+        Some(plan.get(WORN)?.as_array()?.iter().filter_map(|s| s.as_str().map(str::to_owned)).collect())
+    };
     Some(GearStatus { at, worn })
-}
-
-fn build_dir(state: &AppState) -> Result<PathBuf, String> {
-    state.config.lock().unwrap().build_dir.clone().map(PathBuf::from).ok_or_else(|| "chưa đặt thư mục build".to_string())
 }
 
 #[tauri::command]
 pub fn pob_current_status(state: State<AppState>) -> Result<Option<GearStatus>, String> {
-    Ok(status(&build_dir(&state)?))
-}
-
-#[tauri::command]
-pub fn pob_import_code(code: String, app: AppHandle, state: State<AppState>) -> Result<Option<GearStatus>, String> {
-    let dir = build_dir(&state)?;
-    let xml = decode_code(&code)?;
-    save_current(&dir, &xml, None)?;
-    let _ = app.emit("build-changed", ());
-    Ok(status(&dir))
+    Ok(status(&crate::character::dir_of(&state)))
 }
 
 #[tauri::command]
 pub fn pob_import_file(path: String, app: AppHandle, state: State<AppState>) -> Result<Option<GearStatus>, String> {
-    let dir = build_dir(&state)?;
+    let dir = crate::character::dir_of(&state);
     let p = Path::new(path.trim());
     let bytes = std::fs::read(p).map_err(|e| format!("không đọc được {}: {e}", p.display()))?;
     let xml = String::from_utf8(bytes).map_err(|_| "file không phải UTF-8".to_string())?;
     let xml = xml.trim_start_matches('\u{feff}');
     check_xml(xml)?;
-    save_current(&dir, xml, None)?;
+    crate::character::replace(&dir, xml, None)?;
     let _ = app.emit("build-changed", ());
     Ok(status(&dir))
 }
 
-/// Nhân vật thật từ mã PoB2 đã nạp (`current.xml`): level, cây (id node), nhóm gem đang bật. Chưa nạp, hoặc mới chỉ thay
-/// vài ô trên build mẫu (cây và gem vẫn của build mẫu) → None.
-#[tauri::command]
-pub fn character_current(state: State<AppState>) -> Result<Option<crate::milestones::Milestone>, String> {
-    let dir = build_dir(&state)?;
-    Ok(character_of(&dir))
-}
-
-pub fn character_of(dir: &Path) -> Option<crate::milestones::Milestone> {
-    let plan = read_plan(dir).ok()?;
-    if plan.get(WORN).is_some() {
-        return None;
-    }
-    let name = plan.get("currentXml")?.as_str().filter(|s| !s.trim().is_empty())?.to_owned();
-    let xml = std::fs::read_to_string(dir.join(name)).ok()?;
-    let level = crate::milestones::build_level(&xml).unwrap_or(0);
-    Some(crate::milestones::parse_milestone(&xml, level))
-}
-
 #[tauri::command]
 pub fn pob_current_clear(app: AppHandle, state: State<AppState>) -> Result<Option<GearStatus>, String> {
-    let dir = build_dir(&state)?;
+    let dir = crate::character::dir_of(&state);
     clear_current(&dir)?;
+    crate::gear::forget_undo();
     let _ = app.emit("build-changed", ());
     Ok(status(&dir))
 }
@@ -279,24 +322,35 @@ mod tests {
         assert!(status(&d).is_none());
         save_current(&d, "<PathOfBuilding2/>", None).unwrap();
         assert!(status(&d).is_some());
-        let v = read_plan(&d).unwrap();
-        assert_eq!(v["name"], "x");
-        assert_eq!(v["currentXml"], "current.xml");
-        clear_current(&d).unwrap();
-        assert!(status(&d).is_none() && !d.join(CURRENT).exists());
+        // Cả nhân vật: file chung, plan.json của build không bị đụng.
         assert!(read_plan(&d).unwrap().get("currentXml").is_none());
+        save_link(&d, Some("https://poe.ninja/x")).unwrap();
+        assert_eq!(saved_link(&d).as_deref(), Some("https://poe.ninja/x"));
+        clear_current(&d).unwrap();
+        assert!(saved_link(&d).is_none());
+        assert!(status(&d).is_none() && !d.join(CURRENT).exists());
         // Thay vài ô trên build mẫu: chưa phải nhân vật thật; nạp cả nhân vật thì hết đánh dấu.
         let ring = ["Ring 1".to_string()];
         save_current(&d, "<PathOfBuilding2/>", Some(&ring)).unwrap();
         assert_eq!(status(&d).unwrap().worn.as_deref(), Some(&ring[..]));
-        assert!(character_of(&d).is_none());
+        let v = read_plan(&d).unwrap();
+        assert_eq!((&v["name"], &v["currentXml"]), (&Value::from("x"), &Value::from("current.xml")));
         let before = read_current(&d);
         save_current(&d, "<PathOfBuilding2><Build/></PathOfBuilding2>", None).unwrap();
-        assert!(status(&d).unwrap().worn.is_none() && character_of(&d).is_some());
+        assert!(status(&d).unwrap().worn.is_none() && !d.join(CURRENT).exists());
         restore_current(&d, before).unwrap();
         assert!(status(&d).unwrap().worn.is_some());
         restore_current(&d, None).unwrap();
         assert!(status(&d).is_none() && read_plan(&d).unwrap().get(WORN).is_none());
+        // Bản cũ cất cả nhân vật trong thư mục build: chuyển sang chỗ chung, không động khi đã có nhân vật.
+        std::fs::write(d.join("plan.json"), r#"{"name":"x","pobXml":"s.xml","currentXml":"current.xml"}"#).unwrap();
+        std::fs::write(d.join(CURRENT), "<PathOfBuilding2 old/>").unwrap();
+        assert!(status(&d).is_none());
+        adopt(&d).unwrap();
+        assert_eq!(read_current(&d), Some(("<PathOfBuilding2 old/>".into(), None)));
+        assert!(!d.join(CURRENT).exists() && read_plan(&d).unwrap().get("currentXml").is_none());
+        adopt(&d).unwrap();
+        assert!(status(&d).is_some());
         let _ = std::fs::remove_dir_all(&d);
     }
 }

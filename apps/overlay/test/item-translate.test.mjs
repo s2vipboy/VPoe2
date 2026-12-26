@@ -36,10 +36,6 @@ test("dòng thiếu bản dịch, đuôi Unscalable Value", () => {
   assert.equal(vi("+50 to maximum Life \u2014 Unscalable Value"), vi("+50 to maximum Life"));
 });
 
-test("chế độ dịch không chạm chợ, poe.ninja, pob2", () => {
-  const comp = src("../src/components/item/ItemTranslate.vue");
-  assert.doesNotMatch(comp, /\bapi\.|invoke|fetch\(|usePrice|statsStore/);
-  const win = src("../src/components/ItemWindow.vue");
-  // Phần kiểm giá (BuildImpact, PriceFilters…) chỉ dựng khi không ở chế độ dịch.
-  assert.match(win, /<ItemTranslate v-if="item && mode === 'translate'"[^\n]*\n\s*<template v-else-if="item">/);
+test("phần dịch không chạm chợ, poe.ninja, pob2", () => {
+  assert.doesNotMatch(src("../src/components/item/ItemTranslate.vue"), /\bapi\.|invoke|fetch\(|usePrice|statsStore/);
 });

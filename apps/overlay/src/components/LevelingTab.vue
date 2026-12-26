@@ -3,19 +3,15 @@ import { trRust } from "../i18n";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { api, type BuildView, type GemAt, type LevelSync, type SkillGroup } from "../api";
-import GemIcon from "./gems/GemIcon.vue";
-import { gemInfo } from "../gems";
-import { gemVi } from "../terms";
 import { charLevel, watchCharLevel } from "../charLevel";
-import Term from "./ui/Term.vue";
 import Tip from "./ui/Tip.vue";
-import Hint from "./ui/Hint.vue";
-import IconBtn from "./ui/IconBtn.vue";
+import Icon from "./icons/Icon.vue";
+import Notice from "./ui/Notice.vue";
 import Empty from "./ui/Empty.vue";
 import SkillGroups from "./gems/SkillGroups.vue";
 import PassiveMilestones from "./build/PassiveMilestones.vue";
 
-const props = defineProps<{ build: BuildView | null; clientLogPath: string | null }>();
+const props = defineProps<{ active?: boolean; build: BuildView | null; clientLogPath: string | null }>();
 const emit = defineEmits<{ (e: "open-settings"): void }>();
 const KEY = "levelingStage";
 const idx = ref(Number(localStorage.getItem(KEY) ?? "0") || 0);
@@ -51,14 +47,6 @@ async function loadGemsAt() {
   }
 }
 watch([stage, charLevel], () => void loadGemsAt(), { immediate: true });
-/** "lv nhân vật 30: gem tối đa lv 8 · 11 Mana" — rỗng khi chưa có dữ liệu ExileDB. */
-function gemLevelLine(x: string): string {
-  const g = gemsAt.value.get(x.toLowerCase());
-  if (!g?.maxLevel) return "";
-  const who = charLevel.value != null ? `lv nhân vật ${charLevel.value}` : `lv ${stage.value?.levelTo ?? "?"}`;
-  return `${who}: gem tối đa lv ${g.maxLevel}${g.cost ? " · " + g.cost : ""}`;
-}
-
 function prev() {
   if (idx.value > 0) idx.value--;
 }
@@ -103,70 +91,53 @@ onUnmounted(() => unlisten.forEach((u) => u()));
 </script>
 
 <template>
-  <div>
-    <div class="panel">
-      <div class="row">
-        <IconBtn icon="refresh" tip="Đồng bộ từ Client.txt" :disabled="syncing" @click="doSync" />
-        <span v-if="syncing" class="dim">Đang đọc...</span>
-        <Hint v-if="!clientLogPath && !sync" text="Chưa đặt đường dẫn Client.txt — chọn ở Cài đặt → Game." />
-        <a v-if="!clientLogPath && !sync" class="link" role="button" tabindex="0" @click="emit('open-settings')">Cài đặt</a>
-      </div>
-      <div v-if="syncErr" class="error">{{ syncErr }}</div>
-      <div v-if="sync" class="lv-sync">
-        <b>{{ sync.state.zone ?? "?" }}</b>
-        <span v-if="sync.state.areaLevel" class="dim">Lv {{ sync.state.areaLevel }}</span>
-        <span v-if="sync.state.act" class="dim">Act {{ sync.state.act }}</span>
-        <Tip :text="`Vùng lúc ${sync.state.zoneAt ?? '?'} · level lúc ${sync.state.levelAt ?? '?'}`">
-          <span class="dim">
-            {{ sync.state.charName ?? "?" }}<template v-if="sync.state.charClass"> ({{ sync.state.charClass }})</template>
-            · lv <b>{{ sync.state.charLevel ?? "?" }}</b>
-          </span>
-        </Tip>
-      </div>
+  <div class="lv">
+    <Teleport v-if="active" defer to="#page-actions">
+      <button v-if="clientLogPath" type="button" title="Lấy level và vùng, rồi tự chọn mốc" :disabled="syncing" @click="doSync">{{ syncing ? "Đang đọc…" : "Đọc Client.txt" }}</button>
+      <button v-else type="button" @click="emit('open-settings')">Chọn Client.txt</button>
+    </Teleport>
+    <Notice v-if="syncErr" kind="error">{{ syncErr }}</Notice>
+    <div v-if="sync" class="sums">
+      <span><span class="dim">Đang ở</span> <b>{{ sync.state.zone ?? "?" }}</b> <span class="dim">{{ [sync.state.act && `Act ${sync.state.act}`, sync.state.areaLevel && `lv ${sync.state.areaLevel}`].filter(Boolean).join(", ") }}</span></span>
+      <Tip :text="`Vùng lúc ${sync.state.zoneAt ?? '?'} · level lúc ${sync.state.levelAt ?? '?'}`"><span><span class="dim">{{ sync.state.charName ?? "?" }}</span> <b>lv {{ sync.state.charLevel ?? "?" }}</b></span></Tip>
     </div>
 
     <Empty v-if="!build" icon="map" text="Chưa nạp build" />
-    <div v-else-if="!stage" class="dim">Build này không có lộ trình leveling.</div>
-    <div v-else>
-      <div class="row">
-        <button :disabled="idx <= 0" @click="prev">◀</button>
-        <span>{{ Math.min(idx, count - 1) + 1 }}/{{ count }}</span>
-        <button :disabled="idx >= count - 1" @click="next">▶</button>
-        <Tip v-if="!stage.simulated" text="Bản nháp, chưa đo"><span class="draft">nháp</span></Tip>
-      </div>
-      <h3>Lv {{ stage.levelFrom ?? "?" }}–{{ stage.levelTo ?? "?" }} · {{ stage.zoneHint ?? stage.id }}</h3>
-      <div v-if="stage.mainSkill" class="lv-skill">
-        <GemIcon v-if="gemInfo(stage.mainSkill)" :name="stage.mainSkill" :size="22" />
-        <Term :en="stage.mainSkill" :vi="[gemVi(stage.mainSkill), gemLevelLine(stage.mainSkill)].filter(Boolean).join('\n') || null" />
-      </div>
-      <SkillGroups v-if="stageGroups.length" class="lv-groups" :groups="stageGroups" :main-skill="stage.mainSkill" />
-      <div v-if="stage.gear.length" class="lv-chips">
-        <span v-for="(g, i) in stage.gear" :key="i" class="chip">{{ g }}</span>
-      </div>
-      <ul v-if="stage.tips.length" class="lv-tips">
-        <li v-for="(t, i) in stage.tips" :key="i">{{ t }}</li>
-      </ul>
+    <div v-else class="cols">
+      <section v-if="stage" class="pane">
+        <div class="hd">
+          <h2>Lv {{ stage.levelFrom ?? "?" }}–{{ stage.levelTo ?? "?" }}<span class="dim zone">{{ stage.zoneHint ?? stage.id }}</span></h2>
+          <span v-if="count > 1" class="nav">
+            <button type="button" title="Mốc trước" aria-label="Mốc trước" :disabled="idx <= 0" @click="prev"><Icon name="chevron-left" :size="14" /></button>
+            <span class="dim">{{ Math.min(idx, count - 1) + 1 }}/{{ count }}</span>
+            <button type="button" title="Mốc sau" aria-label="Mốc sau" :disabled="idx >= count - 1" @click="next"><Icon name="chevron-right" :size="14" /></button>
+          </span>
+        </div>
+        <div v-if="!stage.simulated" class="dim">Bản nháp, chưa đo bằng pob2.</div>
+        <SkillGroups v-if="stageGroups.length" :groups="stageGroups" :main-skill="stage.mainSkill" />
+        <template v-if="stage.gear.length">
+          <h3>Đồ</h3>
+          <ul><li v-for="(g, i) in stage.gear" :key="i">{{ g }}</li></ul>
+        </template>
+        <template v-if="stage.tips.length">
+          <h3>Lưu ý</h3>
+          <ul><li v-for="(t, i) in stage.tips" :key="i">{{ t }}</li></ul>
+        </template>
+      </section>
+      <section v-else class="pane dim">Build này không có lộ trình leveling.</section>
+      <!-- Passive theo mốc level (nhóm skill của build hoàn chỉnh đã có ở trang Build) -->
+      <section class="pane"><PassiveMilestones /></section>
     </div>
-    <!-- Passive theo mốc level (nhóm skill của build hoàn chỉnh đã có ở trang Build) -->
-    <PassiveMilestones v-if="build" />
   </div>
 </template>
 
 <style scoped>
-.lv-sync,
-.lv-skill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.lv-tips { margin: 6px 0 0 16px; padding: 0; color: var(--dim); font-size: var(--fs-s); }
-.lv-tips li { margin: 2px 0; }
-.lv-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 6px 0;
-}
+.lv { display: flex; flex-direction: column; gap: var(--s3); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; gap: var(--s3); }
+.cols > .pane { display: flex; flex-direction: column; gap: var(--s2); }
+.hd { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.zone { margin-left: var(--s2); font-size: var(--fs); font-weight: 400; }
+.nav { flex: none; display: inline-flex; align-items: center; gap: var(--s2); }
+.nav button { width: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+ul { margin: 0; }
 </style>

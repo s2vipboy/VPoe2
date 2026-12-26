@@ -19,6 +19,30 @@ type Table = HashMap<String, Vec<(String, String)>>;
 
 static TABLE: OnceLock<Table> = OnceLock::new();
 static TEXTS: OnceLock<HashMap<String, String>> = OnceLock::new();
+static TWINS: OnceLock<HashMap<String, Vec<String>>> = OnceLock::new();
+
+/// Các mã khác có cùng loại và cùng chữ với `id` trên chợ. Chữ trên món không cho biết nó mang mã nào.
+fn twins(id: &str) -> &'static [String] {
+    TWINS
+        .get_or_init(|| {
+            let v: Value = serde_json::from_str(include_str!("../data/trade-stats.json")).unwrap_or(Value::Null);
+            let mut same: HashMap<(&str, &str), Vec<&str>> = HashMap::new();
+            for r in v.get("stats").and_then(Value::as_array).into_iter().flatten() {
+                if let (Some(id), Some(text), Some(ty)) = (r[0].as_str(), r[1].as_str(), r[2].as_str()) {
+                    same.entry((ty, text)).or_default().push(id);
+                }
+            }
+            let mut m = HashMap::new();
+            for ids in same.values().filter(|ids| ids.len() > 1) {
+                for id in ids {
+                    m.insert((*id).to_owned(), ids.iter().filter(|x| x != &id).map(|x| (*x).to_owned()).collect());
+                }
+            }
+            m
+        })
+        .get(id)
+        .map_or(&[], Vec::as_slice)
+}
 
 /// Tra ngược id stat → text (dạng `# to maximum Life`); None nếu id lạ.
 pub fn stat_text(id: &str) -> Option<&'static str> {
@@ -112,6 +136,19 @@ pub struct StatFilter {
     pub value: Option<f64>,
     pub text: String,
     pub ty: String,
+    /// Dòng "reduced"/"less" tìm bằng mã "increased"/"more" với số âm.
+    pub reduced: bool,
+}
+
+/// Chỉ số cộng thẳng vào món, chợ để riêng mã "(Local)": Accuracy, Attack Speed của vũ khí; phòng thủ của giáp; Block của khiên.
+/// Ngoài ra là chỉ số của nhân vật: Attack Speed trên găng dùng mã thường.
+fn is_local(norm: &str, category: &str) -> bool {
+    let n = norm.to_ascii_lowercase();
+    let has = |words: &[&str]| words.iter().any(|w| n.contains(w));
+    let shield = matches!(category, "armour.shield" | "armour.buckler");
+    (category.starts_with("weapon.") && has(&["accuracy rating", "attack speed", "culling strike"]))
+        || (category.starts_with("armour.") && category != "armour.quiver" && has(&["armour", "evasion rating", "energy shield"]))
+        || (shield && has(&["block chance"]))
 }
 
 fn preferred(kind: ModKind) -> &'static [&'static str] {
@@ -157,7 +194,8 @@ fn strip_suffix_tag(line: &str) -> &str {
     l
 }
 
-pub fn match_line(line: &str, kind: ModKind, is_equipment: bool) -> Option<StatFilter> {
+/// `category`: loại đồ trên chợ (`armour.gloves`), rỗng nếu không rõ.
+pub fn match_line(line: &str, kind: ModKind, category: &str) -> Option<StatFilter> {
     let line = strip_suffix_tag(line);
     let (norm, nums) = scan(line);
     if norm.is_empty() {
@@ -168,25 +206,62 @@ pub fn match_line(line: &str, kind: ModKind, is_equipment: bool) -> Option<StatF
     } else {
         nums.first().copied()
     };
-    let mut hit = lookup(&norm, kind, is_equipment);
+    let mut hit = lookup(&norm, kind, is_local(&norm, category));
+    let mut reduced = false;
     if hit.is_none() {
         let alt = norm.replace("reduced", "increased").replace(" less ", " more ");
         if alt != norm {
-            hit = lookup(&alt, kind, is_equipment);
+            hit = lookup(&alt, kind, is_local(&alt, category));
             if hit.is_some() {
+                reduced = true;
                 value = value.map(|v| -v.abs());
             }
         }
     }
     let (id, ty) = hit?;
-    let (id, option) = match id.split_once('|') {
-        Some((i, o)) => {
-            let opt = o.parse::<i64>().map(Value::from).unwrap_or_else(|_| Value::String(o.to_owned()));
-            (i.to_owned(), Some(opt))
+    let (id, option) = split_option(&id);
+    Some(StatFilter { id, option, value, text: line.to_owned(), ty, reduced })
+}
+
+/// `explicit.stat_1|7` → mã và lựa chọn của nó.
+fn split_option(id: &str) -> (String, Option<Value>) {
+    match id.split_once('|') {
+        Some((i, o)) => (i.to_owned(), Some(o.parse::<i64>().map_or_else(|_| json!(o), Value::from))),
+        None => (id.to_owned(), None),
+    }
+}
+
+/// Thay lần lượt từng số trong dòng, giữ dấu + của dòng gốc.
+fn with_numbers(line: &str, nums: &[f64]) -> String {
+    let norm = scan(line).0;
+    let plus = line.trim_start().starts_with('+');
+    let mut out = String::new();
+    let mut it = nums.iter();
+    for c in norm.chars() {
+        match (c, it.as_slice().first()) {
+            ('#', Some(v)) => {
+                if out.is_empty() && plus && *v >= 0.0 {
+                    out.push('+');
+                }
+                out.push_str(&fmt_num(*v));
+                it.next();
+            }
+            _ => out.push(c),
         }
-        None => (id, None),
+    }
+    out
+}
+
+/// Hai dòng cùng một chỉ số (mod lai và mod thường): chợ tính tổng, nên gộp thành một dòng.
+fn merge_same(a: &mut StatFilter, b: &StatFilter) {
+    let ((na, va), (nb, vb)) = (scan(&a.text), scan(&b.text));
+    a.text = if na == nb && va.len() == vb.len() {
+        with_numbers(&a.text, &va.iter().zip(&vb).map(|(x, y)| x + y).collect::<Vec<_>>())
+    } else {
+        format!("{} + {}", a.text, b.text)
     };
-    Some(StatFilter { id, option, value, text: line.to_owned(), ty })
+    a.value = a.value.zip(b.value).map(|(x, y)| x + y);
+    a.reduced &= b.reduced;
 }
 
 // ---------- query ----------
@@ -291,11 +366,6 @@ fn item_lines(item: &ParsedItem) -> Vec<(ModKind, String)> {
     v
 }
 
-fn is_equipment(item: &ParsedItem) -> bool {
-    let slots = item_text::slots_for(item);
-    !slots.is_empty() && !matches!(slots[0], "Amulet" | "Ring 1" | "Belt")
-}
-
 fn min_for(value: Option<f64>, mode: Mode) -> Option<f64> {
     let v = value?;
     match mode {
@@ -303,6 +373,19 @@ fn min_for(value: Option<f64>, mode: Mode) -> Option<f64> {
         Mode::Wide => Some(if v >= 0.0 { (v * 0.9).floor() } else { (v * 1.1).floor() }),
         Mode::BaseOnly => None,
     }
+}
+
+/// (min, max) mặc định. Dòng "reduced" lấy "giảm từ mức này trở lên", tức là một cận trên âm.
+fn bounds_for(f: &StatFilter, mode: Mode) -> (Option<f64>, Option<f64>) {
+    if !f.reduced {
+        return (min_for(f.value, mode), None);
+    }
+    let max = f.value.and_then(|v| match mode {
+        Mode::Exact => Some(v.ceil()),
+        Mode::Wide => Some((v * 0.9).ceil()),
+        Mode::BaseOnly => None,
+    });
+    (None, max)
 }
 
 // ---------- bản nháp bộ lọc (T4) ----------
@@ -421,6 +504,98 @@ const EXTRA_MISC: [&str; 7] =
 const PSEUDO_ELE: &str = "pseudo.pseudo_total_elemental_resistance";
 const PSEUDO_CHAOS: &str = "pseudo.pseudo_total_chaos_resistance";
 const PSEUDO_LIFE: &str = "pseudo.pseudo_total_life";
+const EMPTY_PREFIX: &str = "pseudo.pseudo_number_of_empty_prefix_mods";
+const EMPTY_SUFFIX: &str = "pseudo.pseudo_number_of_empty_suffix_mods";
+
+/// Số ô Prefix, Suffix còn trống; None = text không đủ để biết (không copy nâng cao, Unique, base đổi số mod tối đa).
+fn empty_slots(item: &ParsedItem, category: Option<&str>) -> Option<(u32, u32)> {
+    let c = category?;
+    let gear = ["weapon.", "armour.", "accessory."].iter().any(|g| c.starts_with(g));
+    let max: u32 = match item.rarity.as_deref()? {
+        "Magic" if gear || c == "jewel" => 1,
+        "Rare" if gear => 3,
+        "Rare" if c == "jewel" => 2,
+        _ => return None,
+    };
+    if !item.advanced || item.unidentified || item_lines(item).iter().any(|(_, l)| l.to_ascii_lowercase().contains("modifier allowed")) {
+        return None;
+    }
+    let own = |m: &&item_text::ModLine| !matches!(m.kind, ModKind::Implicit | ModKind::Rune | ModKind::Enchant);
+    // Có mod không rõ bên nào thì đếm sẽ sai.
+    if item.mods.iter().filter(own).any(|m| m.side.is_none()) {
+        return None;
+    }
+    let used = |s: item_text::Side| item.mods.iter().filter(own).filter(|m| m.side == Some(s)).count() as u32;
+    Some((max.checked_sub(used(item_text::Side::Prefix))?, max.checked_sub(used(item_text::Side::Suffix))?))
+}
+
+/// Mã của dòng lọc theo số trên món (DPS, phòng thủ): gửi qua `equipment_filters`, không phải `stats`.
+const EQUIP: &str = "equip.";
+
+struct EquipRow {
+    id: &'static str,
+    label: &'static str,
+    /// Số ở Quality 20%, cách chợ tính; bằng `now` khi món không lên Quality được nữa.
+    best: f64,
+    now: f64,
+}
+
+/// DPS của vũ khí, phòng thủ của giáp. Quality là hệ số nhân riêng (đối chiếu với chợ 25/12/2026: Armour 452 ở +3% → 527).
+fn equip_rows(item: &ParsedItem, category: &str) -> Vec<EquipRow> {
+    let prop = |names: &[&str]| -> Vec<f64> {
+        item.properties.iter().filter(|(k, _)| names.iter().any(|n| k.eq_ignore_ascii_case(n))).flat_map(|(_, v)| scan(v).1).collect()
+    };
+    let q = f64::from(item.quality.unwrap_or(0));
+    let up = if item.corrupted || q >= 20.0 { 1.0 } else { 120.0 / (100.0 + q) };
+    let mut out = Vec::new();
+    let mut add = |id, label, best: f64, now: f64| {
+        if now > 0.0 {
+            out.push(EquipRow { id, label, best, now });
+        }
+    };
+    if category.starts_with("weapon.") {
+        let aps = prop(&["Attacks per Second"]).first().copied().unwrap_or(0.0);
+        // "48-72, 1-80": mỗi cặp là một đòn, lấy giữa rồi cộng.
+        let dps = |names: &[&str]| prop(names).as_chunks::<2>().0.iter().map(|[a, b]| (a + b) / 2.0).sum::<f64>() * aps;
+        let phys = dps(&["Physical Damage"]);
+        let ele = dps(&["Elemental Damage", "Fire Damage", "Cold Damage", "Lightning Damage"]);
+        let rest = ele + dps(&["Chaos Damage"]);
+        add("pdps", "Physical DPS", phys * up, phys);
+        add("edps", "Elemental DPS", ele, ele);
+        if phys > 0.0 && rest > 0.0 {
+            add("dps", "Total DPS", phys * up + rest, phys + rest);
+        }
+    } else if category.starts_with("armour.") {
+        for (id, label, names) in [
+            ("ar", "Armour", ["Armour", "Armour"]),
+            ("ev", "Evasion Rating", ["Evasion Rating", "Evasion"]),
+            ("es", "Energy Shield", ["Energy Shield", "Energy Shield"]),
+        ] {
+            let v = prop(&names).first().copied().unwrap_or(0.0);
+            add(id, label, v * up, v);
+        }
+    }
+    out
+}
+
+/// Mod đã nằm trong DPS hoặc phòng thủ của món.
+fn in_equip(norm: &str, category: &str) -> Option<&'static str> {
+    let n = norm.to_ascii_lowercase();
+    if category.starts_with("weapon.") {
+        let dps = matches!(n.as_str(), "#% increased physical damage" | "#% increased attack speed")
+            || ["physical", "fire", "cold", "lightning", "chaos"].iter().any(|e| n == format!("adds # to # {e} damage"));
+        return dps.then_some("đã tính trong DPS");
+    }
+    if !category.starts_with("armour.") || category == "armour.quiver" {
+        return None;
+    }
+    let parts = n.strip_prefix("#% increased ").or_else(|| n.strip_prefix("# to "))?;
+    parts
+        .replace(" and ", ", ")
+        .split(", ")
+        .all(|p| matches!(p, "armour" | "evasion" | "evasion rating" | "energy shield" | "maximum energy shield"))
+        .then_some("đã tính trong phòng thủ")
+}
 
 fn tag_for(kind: ModKind) -> &'static str {
     match kind {
@@ -506,7 +681,8 @@ pub fn draft_from_item(item: &ParsedItem, mode: Mode) -> QueryDraft {
         d.use_type = known.is_some() || category.is_none();
         d.type_line = known.or(base);
         d.category = category.map(str::to_owned);
-        d.rarity = Some("nonunique".into());
+        // Đồ trắng: giá là giá base, để "nonunique" thì chợ trả toàn đồ Rare.
+        d.rarity = Some(if rarity == "normal" && category.is_some_and(|c| ["weapon.", "armour.", "accessory."].iter().any(|g| c.starts_with(g))) { "normal" } else { "nonunique" }.into());
     }
 
     // dòng đã ghép
@@ -514,67 +690,63 @@ pub fn draft_from_item(item: &ParsedItem, mode: Mode) -> QueryDraft {
         kind: ModKind,
         f: StatFilter,
         norm: String,
+        sum: bool,
     }
-    let eq = is_equipment(item);
     let all_lines = item_lines(item);
     let total_lines = all_lines.len();
     let mut lines: Vec<Line> = Vec::new();
     for (kind, line) in all_lines {
-        match match_line(&line, kind, eq) {
-            Some(f) => {
-                let norm = normalize(strip_suffix_tag(&line));
-                lines.push(Line { kind, f, norm });
-            }
+        match match_line(&line, kind, category.unwrap_or("")) {
+            Some(f) => match lines.iter_mut().find(|l| f.value.is_some() && l.f.id == f.id && l.f.option == f.option) {
+                Some(l) => {
+                    merge_same(&mut l.f, &f);
+                    l.sum = true;
+                }
+                None => {
+                    let norm = normalize(strip_suffix_tag(&line));
+                    lines.push(Line { kind, f, norm, sum: false });
+                }
+            },
             None => d.unmatched.push(strip_suffix_tag(&line).to_owned()),
         }
     }
 
     let waystone = category == Some("map.waystone");
-    let force_off: Option<&str> = if mode == Mode::BaseOnly {
-        Some("")
-    } else if waystone {
-        Some("waystone: chỉ lọc theo base")
-    } else {
-        None
-    };
+    // Chế độ "Chỉ base" và Waystone: không chọn sẵn dòng nào.
+    let force_off = mode == Mode::BaseOnly || waystone;
     // min: chế độ base vẫn tính như "exact" để người dùng bật tay có giá trị sẵn
     let min_mode = if mode == Mode::BaseOnly { Mode::Exact } else { mode };
-    let default_enabled = |kind: ModKind| -> (bool, Option<String>) {
-        if let Some(n) = force_off {
-            return (false, (!n.is_empty()).then(|| n.to_owned()));
-        }
-        if is_unique {
-            return if total_lines <= 3 { (true, None) } else { (false, Some("unique: dòng cố định".into())) };
-        }
-        match kind {
-            ModKind::Rune | ModKind::Enchant => (false, Some("rune/enchant: không lọc mặc định".into())),
-            ModKind::Implicit => (false, Some("implicit: cố định theo base".into())),
-            _ => (true, None),
-        }
+    let default_enabled = |kind: ModKind, rolled: bool| match kind {
+        _ if force_off => false,
+        // Dòng cố định bản nào cũng như nhau; chỉ dòng có khoảng roll mới phân biệt được món.
+        _ if is_unique => total_lines <= 3 || rolled,
+        // Rune, enchant người mua tự thay được; implicit đi theo base.
+        ModKind::Rune | ModKind::Enchant | ModKind::Implicit => false,
+        _ => true,
     };
 
     let mut rows: Vec<FilterRow> = Vec::new();
     for (i, l) in lines.iter().enumerate() {
-        let (enabled, note) = default_enabled(l.kind);
+        let rolled = item.mods.iter().any(|m| m.roll_pct.is_some() && m.text.iter().any(|t| strip_suffix_tag(t) == l.f.text));
+        let enabled = default_enabled(l.kind, rolled);
+        let (min, max) = bounds_for(&l.f, min_mode);
         rows.push(FilterRow {
             key: format!("s{i}"),
             text: l.f.text.clone(),
             id: l.f.id.clone(),
             option: l.f.option.clone(),
             value: l.f.value,
-            min: min_for(l.f.value, min_mode),
-            max: None,
+            min,
+            max,
             enabled,
-            tag: tag_for(l.kind).to_owned(),
-            note,
+            tag: if l.sum { "sum" } else { tag_for(l.kind) }.to_owned(),
+            note: None,
         });
     }
 
     // pseudo (không áp cho unique: dòng cố định)
     let mut pseudo: Vec<FilterRow> = Vec::new();
     if !is_unique {
-        let pseudo_enabled = force_off.is_none();
-        let pseudo_note = force_off.and_then(|n| (!n.is_empty()).then(|| n.to_owned()));
         let mk = |id: &str, text: String, total: f64| FilterRow {
             key: format!("p:{id}"),
             text,
@@ -583,9 +755,9 @@ pub fn draft_from_item(item: &ParsedItem, mode: Mode) -> QueryDraft {
             value: Some(total),
             min: min_for(Some(total), min_mode),
             max: None,
-            enabled: pseudo_enabled,
+            enabled: !force_off,
             tag: "pseudo".into(),
-            note: pseudo_note.clone(),
+            note: None,
         };
         let merged = |row: &mut FilterRow| {
             row.enabled = false;
@@ -629,7 +801,57 @@ pub fn draft_from_item(item: &ParsedItem, mode: Mode) -> QueryDraft {
             pseudo.push(mk(PSEUDO_LIFE, format!("+{} total maximum Life", fmt_num(total)), total));
         }
     }
+    // DPS và phòng thủ đứng đầu; mod góp vào đó để trống, tìm cả hai là lọc trùng.
+    let equip = equip_rows(item, category.unwrap_or(""));
+    let mut counted = false;
+    if !equip.is_empty() {
+        for (l, row) in lines.iter().zip(&mut rows).filter(|(l, _)| !matches!(l.kind, ModKind::Implicit | ModKind::Rune | ModKind::Enchant)) {
+            if let Some(note) = in_equip(&l.norm, category.unwrap_or("")) {
+                counted = true;
+                row.enabled = false;
+                row.note = Some(note.into());
+            }
+        }
+    }
+    // Vũ khí lai: phần nhỏ hơn cũng đáng kể thì tìm theo tổng.
+    let main = {
+        let of = |id: &str| equip.iter().find(|e| e.id == id).map_or(0.0, |e| e.best);
+        let (p, e) = (of("pdps"), of("edps"));
+        if p.min(e) >= 0.25 * (p + e) { "dps" } else if p >= e { "pdps" } else { "edps" }
+    };
+    let head = equip.iter().map(|e| FilterRow {
+        key: format!("q:{}", e.id),
+        text: format!("{} {}", e.label, e.best.round()),
+        id: format!("{EQUIP}{}", e.id),
+        option: None,
+        value: Some(e.best.round()),
+        min: min_for(Some(e.best), min_mode),
+        max: None,
+        enabled: !force_off && !is_unique && counted && (!e.id.ends_with("dps") || e.id == main),
+        tag: "equip".into(),
+        note: (e.best.round() > e.now.round()).then(|| format!("ở Quality 20%, hiện tại {}", e.now.round())),
+    });
+    pseudo.splice(0..0, head);
     pseudo.extend(rows);
+    // Định giá phôi: món còn đúng số ô trống như món này. Người dùng tự tick.
+    if let Some((p, s)) = empty_slots(item, category) {
+        for (id, n, text) in [(EMPTY_PREFIX, p, "Empty Prefix"), (EMPTY_SUFFIX, s, "Empty Suffix")] {
+            if n > 0 {
+                pseudo.push(FilterRow {
+                    key: format!("e:{id}"),
+                    text: format!("{n} {text}"),
+                    id: id.into(),
+                    option: None,
+                    value: Some(f64::from(n)),
+                    min: Some(f64::from(n)),
+                    max: None,
+                    enabled: false,
+                    tag: "empty".into(),
+                    note: None,
+                });
+            }
+        }
+    }
     d.rows = pseudo;
 
     d.ilvl = MiscFilter { on: false, min: item.item_level.map(f64::from), max: None };
@@ -699,22 +921,48 @@ pub fn query_from_draft(d: &QueryDraft) -> Value {
             g["filters"][x.id.as_str()] = Value::Object(m);
         }
     }
-    let mut filters = Vec::new();
-    for r in d.rows.iter().filter(|r| r.enabled) {
-        let mut flt = json!({ "id": r.id, "disabled": false });
+    let filter = |r: &FilterRow, id: &str, option: Option<&Value>| {
+        let mut flt = json!({ "id": id, "disabled": false });
         let mut val = range_value(r.min, r.max);
-        if let Some(o) = &r.option {
+        if let Some(o) = option {
             val.insert("option".into(), o.clone());
         }
         if !val.is_empty() {
             flt["value"] = Value::Object(val);
         }
-        filters.push(flt);
+        flt
+    };
+    let count = d.stat_mode == "count";
+    let mut filters = Vec::new();
+    // Dòng có nhiều mã cùng chữ: một nhóm "ít nhất một trong các mã".
+    let mut either = Vec::new();
+    for r in d.rows.iter().filter(|r| r.enabled) {
+        if let Some(id) = r.id.strip_prefix(EQUIP) {
+            let m = range_value(r.min, r.max);
+            if !m.is_empty() && EXTRA_RANGE[0].1.contains(&id) {
+                let g = groups.entry(EXTRA_RANGE[0].0).or_insert_with(|| json!({ "filters": {} }));
+                g["filters"][id] = Value::Object(m);
+            }
+            continue;
+        }
+        let own = filter(r, &r.id, r.option.as_ref());
+        let full = match r.option.as_ref() {
+            Some(o) => format!("{}|{}", r.id, o.as_str().map_or_else(|| o.to_string(), str::to_owned)),
+            None => r.id.clone(),
+        };
+        let others = twins(&full).iter().map(|t| split_option(t)).map(|(id, o)| filter(r, &id, o.as_ref()));
+        let mut all: Vec<Value> = std::iter::once(own).chain(others).collect();
+        if count || all.len() == 1 {
+            filters.append(&mut all);
+        } else {
+            either.push(json!({ "type": "count", "value": { "min": 1 }, "filters": all }));
+        }
     }
-    query["stats"] = if d.stat_mode == "count" && !filters.is_empty() {
+    query["stats"] = if count && !filters.is_empty() {
         json!([{ "type": "count", "value": { "min": d.stat_min.unwrap_or(1).max(1) }, "filters": filters }])
     } else {
-        json!([{ "type": "and", "filters": filters }])
+        either.insert(0, json!({ "type": "and", "filters": filters }));
+        Value::Array(either)
     };
     let mut trade_filters = serde_json::Map::new();
     if let Some(l) = d.listed.as_deref().filter(|l| LISTED.contains(l)) {
@@ -904,6 +1152,8 @@ pub struct Listing {
     /// Hình món trên CDN của GGG.
     pub icon: Option<String>,
     pub lines: Vec<ListingLine>,
+    /// DPS và phòng thủ do chợ tính ở Quality 20%, cùng tên với dòng của món đang xem.
+    pub equip: Vec<(String, f64)>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -1101,7 +1351,7 @@ fn single_query(row: &Value) -> Option<Value> {
 static SINGLE: Mutex<Vec<(String, Value)>> = Mutex::new(Vec::new());
 const SINGLE_MAX: usize = 500;
 
-fn remember_single(v: &Value) {
+pub(crate) fn remember_single(v: &Value) {
     let mut m = SINGLE.lock().unwrap();
     for row in v.get("result").and_then(Value::as_array).into_iter().flatten() {
         if let (Some(id), Some(q)) = (row.get("id").and_then(Value::as_str), single_query(row)) {
@@ -1122,7 +1372,7 @@ pub fn listing_url(configured: &str, id: &str) -> Result<String, String> {
     Ok(format!("{SITE}/search/poe2/{}?q={}", encode_segment(&league), encode_segment(&body.to_string())))
 }
 
-fn parse_listings(v: &Value) -> Vec<Listing> {
+pub(crate) fn parse_listings(v: &Value) -> Vec<Listing> {
     let Some(rows) = v.get("result").and_then(Value::as_array) else {
         return Vec::new();
     };
@@ -1157,6 +1407,10 @@ fn parse_listings(v: &Value) -> Vec<Listing> {
                 rarity: item.get("rarity").and_then(Value::as_str).map(str::to_owned),
                 icon: item.get("icon").and_then(Value::as_str).filter(|u| u.starts_with(ICON_CDN)).map(str::to_owned),
                 lines: listing_lines(item),
+                equip: [("pdps", "Physical DPS"), ("edps", "Elemental DPS"), ("dps", "Total DPS"), ("ar", "Armour"), ("ev", "Evasion Rating"), ("es", "Energy Shield")]
+                    .into_iter()
+                    .filter_map(|(k, name)| Some((name.to_owned(), item.pointer(&format!("/extended/{k}"))?.as_f64().filter(|v| *v > 0.0)?.round())))
+                    .collect(),
             })
         })
         .collect()
@@ -1401,7 +1655,7 @@ mod tests {
 
     #[test]
     fn match_life() {
-        let f = match_line("+92 to maximum Life", ModKind::Prefix, false).unwrap();
+        let f = match_line("+92 to maximum Life", ModKind::Prefix, "").unwrap();
         assert!(f.id.starts_with("explicit.stat_"), "{}", f.id);
         assert_eq!(f.value, Some(92.0));
         assert_eq!(f.ty, "explicit");
@@ -1409,36 +1663,36 @@ mod tests {
 
     #[test]
     fn local_preferred_on_equipment() {
-        let loc = match_line("+50 to Armour", ModKind::Explicit, true).unwrap();
+        let loc = match_line("+50 to Armour", ModKind::Explicit, "armour.gloves").unwrap();
         assert_eq!(loc.id, "explicit.stat_3484657501");
-        let glob = match_line("+50 to Armour", ModKind::Explicit, false).unwrap();
+        let glob = match_line("+50 to Armour", ModKind::Explicit, "").unwrap();
         assert_eq!(glob.id, "explicit.stat_809229260");
-        let l2 = match_line("85% increased Armour", ModKind::Explicit, true).unwrap();
-        let g2 = match_line("85% increased Armour", ModKind::Explicit, false).unwrap();
+        let l2 = match_line("85% increased Armour", ModKind::Explicit, "armour.chest").unwrap();
+        let g2 = match_line("85% increased Armour", ModKind::Explicit, "").unwrap();
         assert_ne!(l2.id, g2.id);
     }
 
     #[test]
     fn reduced_falls_back_to_increased() {
-        let inc = match_line("10% increased Armour", ModKind::Explicit, false).unwrap();
-        let red = match_line("10% reduced Armour", ModKind::Explicit, false).unwrap();
+        let inc = match_line("10% increased Armour", ModKind::Explicit, "").unwrap();
+        let red = match_line("10% reduced Armour", ModKind::Explicit, "").unwrap();
         assert_eq!(inc.id, red.id);
-        assert_eq!(red.value, Some(-10.0));
+        assert_eq!((red.value, red.reduced, inc.reduced), (Some(-10.0), true, false));
     }
 
     #[test]
     fn adds_range_average() {
-        let f = match_line("Adds 5 to 10 Fire Damage", ModKind::Explicit, false).unwrap();
+        let f = match_line("Adds 5 to 10 Fire Damage", ModKind::Explicit, "").unwrap();
         assert_eq!(f.value, Some(7.5));
     }
 
     #[test]
     fn option_stat() {
-        let f = match_line("Allocates Abasement", ModKind::Enchant, false).unwrap();
+        let f = match_line("Allocates Abasement", ModKind::Enchant, "").unwrap();
         assert_eq!(f.id, "enchant.stat_2954116742");
         assert_eq!(f.option, Some(json!(7338)));
         assert_eq!(f.value, None);
-        assert!(match_line("Totally made up line", ModKind::Explicit, false).is_none());
+        assert!(match_line("Totally made up line", ModKind::Explicit, "").is_none());
     }
 
     fn rare_chest() -> ParsedItem {
@@ -1509,6 +1763,178 @@ mod tests {
         assert!(q["query"].get("filters").is_none());
     }
 
+    fn ids_of(class: &str, line: &str) -> Vec<String> {
+        let q = query_from_draft(&draft_from_item(&item_with("Rare", class, &[line]), Mode::Wide));
+        let groups = q["query"]["stats"].as_array().unwrap();
+        groups.iter().flat_map(|g| g["filters"].as_array().unwrap()).map(|f| f["id"].as_str().unwrap().to_owned()).collect()
+    }
+
+    /// Thử trên chợ 25/12/2026: găng có Accuracy, Attack Speed tìm bằng mã "(Local)" ra 0 tin.
+    #[test]
+    fn local_only_where_the_stat_is_local() {
+        for (class, line, id) in [
+            ("Gloves", "+300 to Accuracy Rating", "803737631"),
+            ("Gloves", "12% increased Attack Speed", "681332047"),
+            ("Quivers", "+300 to Accuracy Rating", "803737631"),
+            ("Rings", "+300 to Accuracy Rating", "803737631"),
+            ("Bows", "+300 to Accuracy Rating", "691932474"),
+            ("Bows", "12% increased Attack Speed", "210067635"),
+            ("Gloves", "+50 to Evasion Rating", "53045048"),
+            ("Foci", "+50 to maximum Energy Shield", "4052037485"),
+            ("Rings", "+50 to Evasion Rating", "2144192055"),
+            ("Amulets", "+50 to maximum Energy Shield", "3489782002"),
+            ("Two Hand Maces", "+50 to Armour", "809229260"),
+            ("Shields", "20% increased Block chance", "2481353198"),
+            ("Body Armours", "20% increased Block chance", "4147897060"),
+        ] {
+            assert_eq!(ids_of(class, line), [format!("explicit.stat_{id}")], "{class}: {line}");
+        }
+    }
+
+    /// Cùng chữ mà chợ có nhiều mã: trên cung chỉ mã thứ hai có tin, nên tìm mã nào cũng được.
+    #[test]
+    fn same_text_searches_every_id() {
+        let two = ["explicit.stat_587431675", "explicit.stat_2375316951"];
+        assert_eq!(ids_of("Bows", "25% increased Critical Hit Chance"), two);
+        let it = item_with("Rare", "Bows", &["25% increased Critical Hit Chance", "+3 to Level of all Projectile Skills"]);
+        let mut d = draft_from_item(&it, Mode::Exact);
+        let q = query_from_draft(&d);
+        let g = q["query"]["stats"].as_array().unwrap();
+        assert_eq!((g.len(), g[0]["type"].as_str(), g[1]["type"].as_str()), (2, Some("and"), Some("count")));
+        assert_eq!((g[0]["filters"].as_array().unwrap().len(), g[1]["value"]["min"].as_u64()), (1, Some(1)));
+        assert!(g[1]["filters"].as_array().unwrap().iter().all(|f| f["value"]["min"] == 25.0));
+        // "Ít nhất N dòng": mỗi món chỉ mang một trong các mã, nên gộp chung một nhóm vẫn đếm đúng.
+        d.stat_mode = "count".into();
+        d.stat_min = Some(1);
+        let q = query_from_draft(&d);
+        assert_eq!(q["query"]["stats"].as_array().unwrap().len(), 1);
+        assert_eq!(q["query"]["stats"][0]["filters"].as_array().unwrap().len(), 3);
+        // Mã có lựa chọn giữ đúng lựa chọn của nó.
+        let d = QueryDraft { rows: vec![FilterRow { enabled: true, ..blank_row("explicit.stat_1875158664") }], ..QueryDraft::default() };
+        assert_eq!(query_from_draft(&d)["query"]["stats"][1]["filters"][1], json!({"id": "explicit.stat_3831171903", "disabled": false, "value": {"option": 2}}));
+    }
+
+    #[test]
+    fn reduced_searches_up_to() {
+        let b = |line: &str, mode| {
+            let d = draft_from_item(&item_with("Rare", "Bows", &[line]), mode);
+            (d.rows[0].min, d.rows[0].max)
+        };
+        assert_eq!(b("35% reduced Attribute Requirements", Mode::Exact), (None, Some(-35.0)));
+        assert_eq!(b("35% reduced Attribute Requirements", Mode::Wide), (None, Some(-31.0)));
+        assert_eq!(b("35% increased Attribute Requirements", Mode::Exact), (Some(35.0), None));
+        // Số âm có sẵn trong dòng: cao hơn vẫn là tốt hơn.
+        assert_eq!(b("-13% to Fire Resistance", Mode::Exact), (Some(-13.0), None));
+    }
+
+    fn weapon(quality: i32, corrupted: bool, props: &[(&str, &str)], mods: &[&str]) -> ParsedItem {
+        ParsedItem {
+            quality: Some(quality),
+            corrupted,
+            properties: props.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
+            ..item_with("Rare", "Two Hand Maces", mods)
+        }
+    }
+
+    /// Số của tin thật trên chợ: 111-167 ở +7%, 48-72 và 1-80 nguyên tố, 1.16 đòn/giây → pdps 180.96, dps 297.54.
+    #[test]
+    fn weapon_dps_as_the_market_counts() {
+        let props = [("Physical Damage", "111-167 (augmented)"), ("Elemental Damage", "48-72 (augmented), 1-80 (augmented)"), ("Attacks per Second", "1.16")];
+        let mods = ["90% increased Physical Damage", "Adds 48 to 72 Fire Damage", "+4 to Level of all Melee Skills"];
+        let d = draft_from_item(&weapon(7, false, &props, &mods), Mode::Exact);
+        let near = |id: &str, v: f64| assert!((row(&d, id).value.unwrap() - v).abs() <= 1.0, "{id}: {:?}", row(&d, id).value);
+        near("equip.pdps", 180.96);
+        near("equip.edps", 116.58);
+        near("equip.dps", 297.54);
+        // Lai cả hai loại: tìm theo tổng. Mod đã nằm trong DPS thì để trống.
+        let on: Vec<_> = d.rows.iter().filter(|r| r.enabled).map(|r| r.text.as_str()).collect();
+        assert_eq!(on, ["Total DPS 297", "+4 to Level of all Melee Skills"]);
+        assert_eq!(row(&d, "equip.pdps").note.as_deref(), Some("ở Quality 20%, hiện tại 161"));
+        let q = query_from_draft(&d);
+        assert_eq!(q["query"]["filters"]["equipment_filters"]["filters"], json!({"dps": {"min": 297.0}}));
+        assert_eq!(q["query"]["stats"][0]["filters"].as_array().unwrap().len(), 1);
+        // Corrupted: không lên Quality được nữa.
+        let c = draft_from_item(&weapon(7, true, &props[..1], &mods), Mode::Exact);
+        assert!(c.rows.iter().all(|r| r.tag != "equip"), "không có Attacks per Second thì không có DPS");
+        let c = draft_from_item(&weapon(7, true, &[props[0], props[2]], &mods), Mode::Exact);
+        assert_eq!((row(&c, "equip.pdps").value, row(&c, "equip.pdps").enabled, row(&c, "equip.pdps").note.clone()), (Some(161.0), true, None));
+    }
+
+    #[test]
+    fn armour_defences_at_full_quality() {
+        let boots = ParsedItem {
+            quality: Some(5),
+            properties: vec![("Armour".into(), "132 (augmented)".into()), ("Energy Shield".into(), "37 (augmented)".into())],
+            ..item_with("Rare", "Boots", &["40% increased Armour and Energy Shield", "30% increased Movement Speed"])
+        };
+        let d = draft_from_item(&boots, Mode::Exact);
+        assert_eq!((row(&d, "equip.ar").value, row(&d, "equip.es").value, row(&d, "equip.ar").enabled), (Some(151.0), Some(42.0), true));
+        assert_eq!(d.rows[2].note.as_deref(), Some("đã tính trong phòng thủ"));
+        assert!(!d.rows[2].enabled && d.rows[3].enabled);
+        // Không có mod phòng thủ thì số Armour chỉ là số của base: hiện, không chọn.
+        let plain = ParsedItem { explicits: vec!["30% increased Movement Speed".into()], ..boots };
+        assert!(!row(&draft_from_item(&plain, Mode::Exact), "equip.ar").enabled);
+    }
+
+    #[test]
+    fn unique_searches_rolled_lines() {
+        let text = "Item Class: Boots\nRarity: Unique\nTest Walkers\nVaal Greaves\n--------\nItem Level: 80\n--------\n{ Unique Modifier }\n25(20-30)% increased Movement Speed\n{ Unique Modifier }\n+50 to maximum Life\n{ Unique Modifier }\n+10 to Strength\n{ Unique Modifier }\n+15(10-20) to Dexterity\n";
+        let d = draft_for_text(text, Mode::Exact).unwrap();
+        let on: Vec<_> = d.rows.iter().filter(|r| r.enabled).map(|r| r.text.as_str()).collect();
+        assert_eq!(on, ["25% increased Movement Speed", "+15 to Dexterity"]);
+    }
+
+    #[test]
+    fn same_stat_twice_is_one_row() {
+        let d = draft_from_item(&item_with("Rare", "Gloves", &["+62 to maximum Life", "+22 to Strength", "+38 to maximum Life"]), Mode::Exact);
+        let r: Vec<_> = d.rows.iter().map(|r| (r.text.as_str(), r.min, r.tag.as_str(), r.enabled)).collect();
+        assert_eq!(r, [("+100 to maximum Life", Some(100.0), "sum", true), ("+22 to Strength", Some(22.0), "explicit", true)]);
+        let d = draft_from_item(&item_with("Rare", "Gloves", &["Adds 5 to 10 Fire damage to Attacks", "Adds 1 to 4 Fire damage to Attacks"]), Mode::Exact);
+        assert_eq!((d.rows.len(), d.rows[0].text.as_str(), d.rows[0].min), (1, "Adds 6 to 14 Fire damage to Attacks", Some(10.0)));
+    }
+
+    /// Tìm thật, mỗi món 1 search + 1 fetch: `cargo test -p poe2-overlay live_gear_has_listings -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn live_gear_has_listings() {
+        let limiter = Mutex::new(Limiter::default());
+        for (class, line) in [
+            ("Gloves", "+100 to Accuracy Rating"),
+            ("Gloves", "8% increased Attack Speed"),
+            ("Bows", "20% increased Critical Hit Chance"),
+            ("Bows", "+100 to Accuracy Rating"),
+            ("Bows", "20% reduced Attribute Requirements"),
+        ] {
+            let d = draft_from_item(&item_with("Rare", class, &[line]), Mode::Wide);
+            let r = search_blocking(QueryDraft { use_type: false, ..d }, Mode::Wide, String::new(), &limiter, false).unwrap();
+            println!("{class}: {line} -> {} tin", r.total);
+            assert!(r.total > 0, "{class}: {line}");
+            std::thread::sleep(Duration::from_secs(5));
+        }
+    }
+
+    /// Tìm thật theo DPS, phòng thủ và dòng roll của Unique: `cargo test -p poe2-overlay --lib live_equip_search -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn live_equip_search() {
+        let limiter = Mutex::new(Limiter::default());
+        let mace = weapon(12, false, &[("Physical Damage", "159-236 (augmented)"), ("Attacks per Second", "1.10")], &["90% increased Physical Damage"]);
+        let boots = ParsedItem { quality: Some(5), properties: vec![("Armour".into(), "132 (augmented)".into())], ..item_with("Rare", "Boots", &["40% increased Armour", "25% increased Movement Speed"]) };
+        let unique = "Item Class: Belts\nRarity: Unique\nHeadhunter\nHeavy Belt\n--------\nItem Level: 80\n--------\n{ Unique Modifier }\n+50(40-60) to maximum Life\n";
+        for (name, d) in [("mace", draft_from_item(&mace, Mode::Wide)), ("boots", draft_from_item(&boots, Mode::Wide)), ("unique", draft_for_text(unique, Mode::Wide).unwrap())] {
+            let on: Vec<_> = d.rows.iter().filter(|r| r.enabled).map(|r| format!("{} >= {:?}", r.text, r.min)).collect();
+            let use_type = d.name.is_some();
+            let r = search_blocking(QueryDraft { use_type, ..d }, Mode::Wide, String::new(), &limiter, false).unwrap();
+            println!("{name}: {on:?} -> {} tin, tin đầu {:?}", r.total, r.listings.first().map(|l| &l.equip));
+            assert!(r.total > 0, "{name}");
+            std::thread::sleep(Duration::from_secs(5));
+        }
+    }
+
+    fn blank_row(id: &str) -> FilterRow {
+        FilterRow { key: "k".into(), text: "t".into(), id: id.into(), option: None, value: None, min: None, max: None, enabled: false, tag: "explicit".into(), note: None }
+    }
+
     fn item_with(rarity: &str, class: &str, explicits: &[&str]) -> ParsedItem {
         ParsedItem {
             item_class: class.into(),
@@ -1575,6 +2001,26 @@ mod tests {
     }
 
     #[test]
+    fn empty_slot_rows() {
+        let text = |rarity: &str, class: &str, mods: &str| format!("Item Class: {class}\nRarity: {rarity}\nDoom Loop\nGold Ring\n--------\nItem Level: 80\n--------\n{mods}");
+        let rows = |t: String| -> Vec<(String, Option<f64>, bool)> {
+            draft_for_text(&t, Mode::Wide).unwrap().rows.into_iter().filter(|r| r.tag == "empty").map(|r| (r.text, r.min, r.enabled)).collect()
+        };
+        const P: &str = "{ Prefix Modifier \"Healthy\" (Tier: 3) }\n+50(40-59) to maximum Life\n";
+        const S: &str = "{ Desecrated Suffix Modifier \"of X\" (Tier: 2) }\n+20(15-25)% to Cold Resistance\n";
+        assert_eq!(rows(text("Rare", "Rings", &format!("{P}{S}"))), [("2 Empty Prefix".to_owned(), Some(2.0), false), ("2 Empty Suffix".into(), Some(2.0), false)]);
+        assert_eq!(rows(text("Magic", "Rings", P)), [("1 Empty Suffix".to_owned(), Some(1.0), false)]);
+        assert_eq!(rows(text("Rare", "Jewels", P)).len(), 2);
+        // Không biết P/S, hoặc base đổi số mod tối đa: không đoán.
+        assert!(rows(text("Rare", "Rings", "+50 to maximum Life\n")).is_empty());
+        assert!(rows(text("Rare", "Rings", &format!("{{ Implicit Modifier }}\n+1 Prefix Modifier allowed (implicit)\n--------\n{P}"))).is_empty());
+        assert!(rows(text("Unique", "Rings", P)).is_empty());
+        for id in [EMPTY_PREFIX, EMPTY_SUFFIX] {
+            assert!(stat_text(id).is_some(), "chợ không còn bộ lọc {id}");
+        }
+    }
+
+    #[test]
     fn default_off_by_source() {
         let mut it = item_with("Rare", "Body Armours", &["+92 to maximum Life"]);
         it.implicits = vec!["+50 to Armour".into()];
@@ -1582,7 +2028,7 @@ mod tests {
         it.runes = vec!["+10% to Fire Resistance".into()];
         let d = draft_from_item(&it, Mode::Exact);
         let by_tag = |t: &str| d.rows.iter().find(|r| r.tag == t).unwrap();
-        assert!(by_tag("implicit").note.is_some() && !by_tag("implicit").enabled);
+        assert!(!by_tag("implicit").enabled);
         assert!(!by_tag("enchant").enabled);
         assert!(!by_tag("rune").enabled);
         assert!(by_tag("explicit").enabled);
@@ -1827,6 +2273,7 @@ mod tests {
                 "account": {"name": "acc#1", "language": "ru_RU", "lastCharacterName": "Tester", "online": {"league": "L"}}},
              "item": {"name": "Grim", "typeLine": "Ring", "ilvl": 80, "rarity": "Rare", "icon": "https://web.poecdn.com/gen/image/x/y.png",
                 "properties": [{"name": "[Quality]", "values": [["+20%", 1]]}],
+                "extended": {"ar": 151, "es": 0, "pdps": 180.96},
                 "implicitMods": ["+[Resistances|Cold Resistance]"],
                 "explicitMods": [{"description": "+10 to [Armour]", "mods": [{"name": "n", "tier": "S1", "level": 1}]}]}},
             {"id": "abc2", "listing": {"fee": 500, "price": {"amount": 1, "currency": "divine"},
@@ -1840,6 +2287,7 @@ mod tests {
         assert_eq!((l[0].language.as_deref(), l[1].language.as_deref()), (Some("ru_RU"), None));
         let lines: Vec<_> = l[0].lines.iter().map(|x| (x.kind.as_str(), x.text.as_str(), x.tier.as_deref())).collect();
         assert_eq!(lines, [("property", "Quality: +20%", None), ("implicit", "+Cold Resistance", None), ("explicit", "+10 to Armour", Some("S1"))]);
+        assert_eq!(l[0].equip, [("Physical DPS".to_owned(), 181.0), ("Armour".to_owned(), 151.0)]);
         assert!(!serde_json::to_string(&l).unwrap().contains("acc#1"));
         assert_eq!((l[1].instant, l[1].fee, l[1].online.as_str(), l[1].corrupted), (true, Some(500), "afk", true));
         assert_eq!((l[2].online.as_str(), l[2].whisper.as_deref()), ("offline", None));
@@ -1878,6 +2326,7 @@ mod tests {
         };
         let d = draft_from_item(&item, Mode::Wide);
         assert!(!d.use_type && d.category.as_deref() == Some("weapon.onesword"));
+        assert_eq!(d.rarity.as_deref(), Some("normal"));
     }
 
     #[test]

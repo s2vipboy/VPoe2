@@ -1,10 +1,11 @@
 <script setup lang="ts">
-// Đổi currency: mỗi lần bấm Tìm = 1 lượt exchange; Hỏi mua = đúng 1 dòng chat.
-import { computed, onUnmounted, reactive, ref, shallowRef, watch } from "vue";
+// Đổi currency: mỗi lần bấm Tìm = 1 lượt exchange; Gặp mua = đúng 1 dòng chat.
+import { computed, onMounted, onUnmounted, reactive, ref, shallowRef, watch } from "vue";
 import { api, fmtNum, type ExchangeResult, type Offer, type ShopCurrency } from "../../api";
 import { currencyIcon } from "../../currencyIcons";
-import { num, ONLINE, shortCur, since, waitSeconds } from "../../price";
+import { askLabel, num, ONLINE, shortCur, since, waitSeconds } from "../../price";
 import { fold, search, type Entry } from "../../search/match";
+import { itemNote, loadItemNotes } from "../../itemNotes";
 import { buildWhisper, clampLots, langName, maxLots, rate, times } from "../../shop";
 import Empty from "../ui/Empty.vue";
 import Notice from "../ui/Notice.vue";
@@ -30,9 +31,12 @@ const entries = computed<Entry<ShopCurrency>[]>(() =>
   props.currencies.map((c) => ({ name: fold(c.text), body: fold(`${c.id} ${c.group}`), prio: 0, item: c })));
 const name = (id: string) => byId.value.get(id)?.text ?? id;
 const icon = (id: string) => currencyIcon(name(id));
+/** Rê chuột vào một loại: tên và công dụng. */
+const about = (id: string) => itemNote(name(id));
+onMounted(() => void loadItemNotes());
 function options(text: string): Option<string>[] {
   const hits = text ? search(entries.value, text, 30) : props.currencies.slice(0, 30);
-  return hits.map((c) => ({ key: c.id, label: c.text, head: c.group, icon: currencyIcon(c.text), color: "var(--r-currency)", value: c.id }));
+  return hits.map((c) => ({ key: c.id, label: c.text, head: c.group, icon: currencyIcon(c.text), tip: itemNote(c.text), color: "var(--r-currency)", value: c.id }));
 }
 const COMMON = ["exalted", "divine", "chaos", "regal", "vaal", "annul"];
 const SIDES = [{ k: "have", label: "Tôi trả" }, { k: "want", label: "Tôi muốn nhận" }] as const;
@@ -120,10 +124,10 @@ function market() {
       <template v-for="(s, i) in SIDES" :key="s.k">
         <button v-if="i" type="button" class="swap" title="Đảo chiều" aria-label="Đảo chiều" @click="swap"><Icon name="exchange" :size="16" /></button>
         <div class="side">
-          <div class="h"><img v-if="icon(q[s.k])" :src="icon(q[s.k])!" alt="" />{{ s.label }}</div>
+          <h3><img v-if="icon(q[s.k])" :src="icon(q[s.k])!" :title="about(q[s.k])" alt="" />{{ s.label }}</h3>
           <Suggest :options="options" :label="s.label" :selected="name(q[s.k])" @pick="q[s.k] = $event" @enter="find" />
           <div class="wrap">
-            <button v-for="id in COMMON" :key="id" type="button" class="chip" :class="{ on: q[s.k] === id }" :aria-pressed="q[s.k] === id" :title="name(id)" @click="q[s.k] = id">
+            <button v-for="id in COMMON" :key="id" type="button" class="chip" :class="{ on: q[s.k] === id }" :aria-pressed="q[s.k] === id" :title="about(id)" @click="q[s.k] = id">
               <img v-if="icon(id)" :src="icon(id)!" alt="" />{{ shortCur(name(id)).replace("Orb of ", "") }}
             </button>
           </div>
@@ -141,22 +145,22 @@ function market() {
     <template v-if="result && !busy">
       <div class="sum"><span class="dim" :title="result.league">{{ result.total }} tin</span><button type="button" @click="market">Mở trên chợ</button></div>
       <Empty v-if="!result.offers.length" text="Không ai đổi cặp này. Giảm số lượng tối thiểu hoặc đổi loại."><span /></Empty>
-      <table v-else>
-        <thead><tr><th>Giá 1</th><th>Trả</th><th>Nhận</th><th>Còn</th><th>Người bán</th><th title="Mua mấy lần phần trên">Mua ×</th><th /></tr></thead>
+      <table v-else class="dt">
+        <thead><tr><th class="n">Giá 1</th><th class="n">Trả</th><th class="n">Nhận</th><th class="n">Còn</th><th>Người bán</th><th>Đăng</th><th class="n" title="Mua mấy lần phần bên trái">Mua ×</th><th /></tr></thead>
         <tbody>
           <tr v-for="o in result.offers" :key="o.id">
-            <td><b>{{ fmtNum(rate(o), 2) }}</b> <img v-if="icon(o.payCurrency)" :src="icon(o.payCurrency)!" :alt="name(o.payCurrency)" /></td>
-            <td>{{ fmtNum(times(o.payAmount, count(o)), 2) }} <img v-if="icon(o.payCurrency)" :src="icon(o.payCurrency)!" :alt="name(o.payCurrency)" /></td>
-            <td>{{ fmtNum(times(o.getAmount, count(o)), 2) }} <img v-if="icon(o.getCurrency)" :src="icon(o.getCurrency)!" :alt="name(o.getCurrency)" /></td>
-            <td>{{ fmtNum(o.stock) }}</td>
+            <td class="n"><b>{{ fmtNum(rate(o), 2) }}</b> <img v-if="icon(o.payCurrency)" :title="about(o.payCurrency)" :src="icon(o.payCurrency)!" :alt="name(o.payCurrency)" /></td>
+            <td class="n">{{ fmtNum(times(o.payAmount, count(o)), 2) }} <img v-if="icon(o.payCurrency)" :title="about(o.payCurrency)" :src="icon(o.payCurrency)!" :alt="name(o.payCurrency)" /></td>
+            <td class="n">{{ fmtNum(times(o.getAmount, count(o)), 2) }} <img v-if="icon(o.getCurrency)" :title="about(o.getCurrency)" :src="icon(o.getCurrency)!" :alt="name(o.getCurrency)" /></td>
+            <td class="n">{{ fmtNum(o.stock) }}</td>
             <td class="who">
-              <span class="dot" :class="o.online" />{{ o.seller }}
-              <div class="dim">{{ ONLINE[o.online] }}<template v-if="langName(o.language)"> · {{ langName(o.language) }}</template> · {{ since(o.indexed, now) }}</div>
+              <span class="dot" :class="o.online" />{{ o.seller }} <span class="dim">{{ ONLINE[o.online] }}<template v-if="langName(o.language)">, {{ langName(o.language) }}</template></span>
             </td>
-            <td><input type="number" min="1" :max="maxLots(o)" :value="count(o)" aria-label="Mua mấy lần" title="Mua mấy lần phần bên trái" @change="setLots(o, $event)" /></td>
-            <td>
-              <button v-if="buildWhisper(o, 1)" type="button" :disabled="sending || asked[o.id] === 'sending'" @click="ask(o)">
-                {{ asked[o.id] === "sent" ? "Đã gửi" : asked[o.id] === "copied" ? "Đã chép" : "Hỏi mua" }}
+            <td class="dim">{{ since(o.indexed, now) }}</td>
+            <td class="n"><input type="number" min="1" :max="maxLots(o)" :value="count(o)" aria-label="Mua mấy lần" title="Mua mấy lần phần bên trái" @change="setLots(o, $event)" /></td>
+            <td class="n">
+              <button v-if="buildWhisper(o, 1)" type="button" title="Gửi một tin nhắn hỏi mua trong game" :disabled="sending || asked[o.id] === 'sending'" @click="ask(o)">
+                {{ askLabel(asked[o.id]) }}
               </button>
               <button v-else type="button" @click="market">Mở chợ</button>
               <div v-if="asked[o.id] === 'copied'" class="note" role="status">Dán vào chat</div>
@@ -173,24 +177,23 @@ function market() {
 .ex { display: flex; flex-direction: column; gap: var(--s2); }
 .pick { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--s3); }
 .side { display: flex; flex-direction: column; gap: var(--s1); }
-.h { display: flex; align-items: center; gap: var(--s1); font-weight: 600; min-height: 22px; }
+h3 { display: flex; align-items: center; gap: var(--s1); }
 img { width: 18px; height: 18px; object-fit: contain; vertical-align: middle; }
 .wrap { display: flex; flex-wrap: wrap; gap: var(--s1); }
-.chip { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--ctl); padding: 0 var(--s2); }
-.chip.on { background: var(--active); border-color: var(--gold); color: var(--gold); }
+.chip { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--ctl); padding: 0 var(--s2); font-weight: 400; }
+.chip.on { background: var(--up); border-color: var(--gold); color: var(--gold); }
 .swap { align-self: center; min-width: var(--ctl); min-height: var(--ctl); }
 .go, .sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
 .go label { display: flex; align-items: center; gap: var(--s2); }
 .go input { width: 80px; }
 .go button { min-width: 140px; }
+td button { min-width: 96px; }
 .go input, .go button, .sum button, td button, td input { min-height: var(--ctl); }
-th { text-align: left; font-size: var(--fs-s); font-weight: 600; color: var(--dim); padding: 2px 6px; }
-td { white-space: nowrap; }
+td { height: 36px; white-space: nowrap; }
 td input { width: 56px; }
 td.who { white-space: normal; overflow-wrap: anywhere; }
-td.who div { font-size: var(--fs-s); }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: var(--s1); background: var(--border); }
 .dot.online { background: var(--ok); }
 .dot.afk { background: var(--amber); }
-.note { font-size: var(--fs-s); color: var(--amber); }
+.note { font-size: var(--fs); color: var(--amber); }
 </style>

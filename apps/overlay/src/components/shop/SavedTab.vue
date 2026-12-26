@@ -7,6 +7,7 @@ import { shortCur, since } from "../../price";
 import { sparkPoints } from "../../trade";
 import { lastPoint as last, useWatches } from "../../watches";
 import Empty from "../ui/Empty.vue";
+import IconBtn from "../ui/IconBtn.vue";
 import ItemIcon from "../ui/ItemIcon.vue";
 import Notice from "../ui/Notice.vue";
 
@@ -27,37 +28,48 @@ function change(w: Watch): number | null {
   <div>
     <Notice v-if="w$.err" kind="error">{{ w$.err }}</Notice>
     <Empty v-if="w$.list && !w$.list.length" text="Chưa theo dõi món nào. Tìm một món rồi bấm Lưu tìm kiếm."><span /></Empty>
-    <div v-for="w in w$.list ?? []" :key="w.id" class="w">
-      <ItemIcon :path="itemArt(w.draft.name, w.draft.typeLine)" :size="36" />
-      <input type="text" class="name" :value="w.label" aria-label="Tên tìm kiếm" @change="w$.rename(w, $event)" />
-      <span class="price">
-        <template v-if="last(w)">
-          <b v-if="last(w).amount != null">{{ fmtNum(last(w).amount!, 2) }} {{ shortCur(last(w).currency ?? "") }}</b>
-          <span v-if="last(w).exalted != null && last(w).currency !== 'exalted'" class="dim"> ≈ {{ fmtEx(last(w).exalted) }} Ex</span>
-          <span v-else-if="last(w).amount == null" class="dim">không có tin</span>
-          <span v-if="change(w)" :class="change(w)! < 0 ? 'up' : 'down'">&nbsp;{{ change(w)! > 0 ? "+" : "" }}{{ change(w) }}%</span>
-          <span class="dim"> · {{ since(last(w).at) }} trước</span>
-        </template>
-        <span v-else class="dim">chưa xem giá</span>
-      </span>
-      <svg width="96" height="26" viewBox="0 -1 96 26" role="img" aria-label="Giá rẻ nhất qua các lần xem (Exalted)">
-        <polyline :points="points(w)" fill="none" stroke="var(--gold)" stroke-width="1.5" />
-      </svg>
-      <button type="button" @click="emit('open', w.draft)">Mở bộ lọc</button>
-      <button type="button" :disabled="!!w$.busy" @click="w$.refresh(w)">{{ w$.busy === w.id ? "Đang xem…" : "Xem lại giá" }}</button>
-      <button v-if="w$.confirming !== w.id" type="button" @click="w$.confirming = w.id">Xoá</button>
-      <template v-else>
-        <button type="button" class="danger" @click="w$.remove(w)">Xoá thật</button>
-        <button type="button" @click="w$.confirming = null">Giữ lại</button>
-      </template>
-    </div>
+    <table v-else-if="w$.list" class="dt">
+      <thead><tr><th colspan="2">Tên tìm kiếm</th><th class="n">Rẻ nhất</th><th class="n">So với lần trước</th><th class="sp">Các lần xem</th><th class="n">Đã xem</th><th /></tr></thead>
+      <tbody>
+        <tr v-for="w in w$.list" :key="w.id">
+          <td class="pic"><ItemIcon :path="itemArt(w.draft.name, w.draft.typeLine)" :size="32" /></td>
+          <td class="name"><input type="text" :value="w.label" aria-label="Tên tìm kiếm" @change="w$.rename(w, $event)" /></td>
+          <td class="n" :title="last(w)?.exalted != null && last(w).currency !== 'exalted' ? `≈ ${fmtEx(last(w).exalted)} Ex` : undefined">
+            <b v-if="last(w)?.amount != null">{{ fmtNum(last(w).amount!, 2) }} {{ shortCur(last(w).currency ?? "") }}</b>
+            <span v-else class="dim">{{ last(w) ? "không có tin" : "chưa xem giá" }}</span>
+          </td>
+          <td class="n"><b v-if="change(w)" :class="change(w)! < 0 ? 'up' : 'down'">{{ change(w)! > 0 ? "+" : "" }}{{ change(w) }}%</b></td>
+          <td class="sp">
+            <svg width="96" height="26" viewBox="0 -1 96 26" role="img" aria-label="Giá rẻ nhất qua các lần xem (Exalted)">
+              <polyline :points="points(w)" fill="none" stroke="var(--gold)" stroke-width="1.5" />
+            </svg>
+          </td>
+          <td class="n dim">{{ last(w) ? since(last(w).at) : "" }}</td>
+          <td class="n act">
+            <template v-if="w$.confirming !== w.id">
+              <button type="button" :disabled="!!w$.busy" @click="w$.refresh(w)">{{ w$.busy === w.id ? "Đang xem…" : "Xem lại giá" }}</button>
+              <button type="button" @click="emit('open', w.draft)">Mở bộ lọc</button>
+              <IconBtn icon="trash" tip="Xoá" @click="w$.confirming = w.id" />
+            </template>
+            <template v-else>
+              <button type="button" class="danger" @click="w$.remove(w)">Xoá thật</button>
+              <button type="button" @click="w$.confirming = null">Giữ lại</button>
+            </template>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </template>
 
 <style scoped>
-.w { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--border-faint); }
-.name { flex: 1; min-width: 180px; }
-.name, button { min-height: var(--ctl); }
-.price { min-width: 180px; }
+.dt td { height: 44px; }
+.pic { width: 32px; }
+.act { white-space: nowrap; }
+.act > * { vertical-align: middle; }
+.act > * + * { margin-left: var(--s1); }
+svg { display: block; }
 button.danger { color: var(--warn); border-color: var(--warn); }
+/* Cửa sổ hẹp: bỏ đường giá, giữ con số và nút. */
+@container (max-width: 860px) { .sp { display: none; } }
 </style>

@@ -46,6 +46,6 @@ onUnmounted(stop);
 </template>
 
 <style scoped>
-.kb { min-width: 140px; font-variant-numeric: tabular-nums; }
+.kb { min-width: 128px; }
 .kb.rec { border-color: var(--gold); color: var(--gold); }
 </style>

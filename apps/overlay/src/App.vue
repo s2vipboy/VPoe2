@@ -5,35 +5,41 @@ import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import {
-  api, isCurrency,
+  api, fmtNum, isCurrency,
   type AppState, type BuildView, type ClipRead, type Config, type Incoming, type LogSnapshot, type ParsedItem,
 } from "./api";
 import { applyPrefs, watchPrefs } from "./theme";
+import { currencyIcon, loadCurrencyIcons } from "./currencyIcons";
+import { divineEx, useRates } from "./ratesStore";
 import Icon, { type IconName } from "./components/icons/Icon.vue";
 import Logo from "./components/icons/Logo.vue";
 import Disclosure from "./components/Disclosure.vue";
 import SetupWizard from "./components/SetupWizard.vue";
 import NowPage from "./components/main/NowPage.vue";
-import JournalPage from "./components/session/JournalPage.vue";
 import GearPage from "./components/main/GearPage.vue";
 import BuildPage from "./components/main/BuildPage.vue";
 import GuidePage from "./components/main/GuidePage.vue";
 import SettingsPage from "./components/main/SettingsPage.vue";
 import PageHeader from "./components/ui/PageHeader.vue";
+import { markNews } from "./whatsNew";
+import WhatsNew from "./components/ui/WhatsNew.vue";
 import NoticeStack, { type NoticeItem } from "./components/ui/NoticeStack.vue";
 import { gdUnseen, watchGamedata } from "./gamedata";
 import { gearView, gearViewOf, goTo, pageRequest, resolvePage, sectionOf, upgradeSlot, type Page, type Section } from "./nav";
 import { watchPanels } from "./panels";
-import { buildRev, loadSheet } from "./statsStore";
+import { loadCharacter } from "./characterStore";
+import { buildRev, goalStats, loadSheet } from "./statsStore";
 import { useVisited } from "./visited";
 
 const sections: { id: Section; label: string; icon: IconName; pages?: { id: string; label: string }[] }[] = [
-  { id: "now", label: "Bây giờ", icon: "home", pages: [{ id: "here", label: "Hiện tại" }, { id: "journal", label: "Nhật ký map" }] },
+  { id: "now", label: "Bây giờ", icon: "home", pages: [
+    { id: "here", label: "Nhân vật" }, { id: "skills", label: "Skill" }, { id: "tree", label: "Cây passive" }, { id: "journal", label: "Nhật ký map" },
+  ] },
   { id: "gear", label: "Đồ", icon: "chest", pages: [
-    { id: "stash", label: "Kho" }, { id: "craft", label: "Craft" }, { id: "filter", label: "Filter & lọc kho" }, { id: "trades", label: "Mua bán" },
+    { id: "stash", label: "Kho" }, { id: "craft", label: "Craft" }, { id: "effects", label: "Tìm hiệu ứng" }, { id: "filter", label: "Filter & lọc kho" }, { id: "trades", label: "Mua bán" },
   ] },
   { id: "build", label: "Build", icon: "sword", pages: [
-    { id: "stats", label: "Chỉ số" }, { id: "skills", label: "Skill" }, { id: "tree", label: "Cây passive" },
+    { id: "overview", label: "Tổng quan" }, { id: "skills", label: "Skill" }, { id: "tree", label: "Cây passive" },
     { id: "upgrade", label: "Nâng cấp" }, { id: "library", label: "Chọn build" },
   ] },
   { id: "guide", label: "Hướng dẫn", icon: "map", pages: [{ id: "campaign", label: "Campaign" }, { id: "leveling", label: "Leveling" }, { id: "endgame", label: "Endgame" }, { id: "atlas", label: "Atlas" }] },
@@ -48,6 +54,10 @@ const buildError = ref<string | null>(null);
 const snapshot = ref<LogSnapshot | null>(null);
 
 // ---- Trang đang mở + trang cuối của mỗi mục ----
+void loadCurrencyIcons();
+useRates();
+const rate = computed(() => (divineEx.value ? { text: fmtNum(divineEx.value, 0), div: currencyIcon("Divine Orb"), ex: currencyIcon("Exalted Orb") } : null));
+
 const PAGE_KEY = "overlayTab";
 const LAST_KEY = "navLast";
 function readLast(): Partial<Record<Section, string>> {
@@ -67,7 +77,6 @@ function subOf(sec: Section): string {
   return resolvePage(sec, last)?.split(":")[1] ?? "";
 }
 const seen = useVisited(() => section.value);
-const seenPage = useVisited(() => page.value);
 watch(page, (p) => {
   localStorage.setItem(PAGE_KEY, p);
   const [sec, sub] = p.split(":") as [Section, string?];
@@ -183,7 +192,9 @@ async function onAccepted() {
   await refreshBuild();
 }
 
+/** Vừa cài xong thì mọi thứ đều mới, không cần bảng "Có gì mới". */
 async function onSetupDone() {
+  markNews();
   await refreshState();
   await refreshBuild();
 }
@@ -192,7 +203,7 @@ function onSettingsLoaded(b: BuildView) {
   build.value = b;
   buildError.value = null;
   void refreshState();
-  go("build:stats");
+  go("build:overview");
 }
 
 function onPrefs(c: Config) {
@@ -219,7 +230,9 @@ async function doSync() {
 
 async function onBuildChanged() {
   buildRev.value++;
+  void loadCharacter();
   void loadSheet();
+  void goalStats.load();
   await refreshState();
   await refreshBuild();
 }
@@ -240,6 +253,9 @@ onMounted(async () => {
   await refreshState();
   if (state.value) applyPrefs(state.value.config);
   unlisten.push(await watchPrefs(), await watchPanels());
+  void loadCharacter();
+  void loadSheet();
+  void goalStats.load();
   await refreshBuild();
   api.getLogSnapshot().then((s) => { if (s) snapshot.value = s; }).catch(() => {});
   unlisten.push(
@@ -268,7 +284,7 @@ onUnmounted(() => {
 <template>
   <div class="shell">
     <div class="titlebar" data-tauri-drag-region>
-      <span class="title"><Logo />VPoe2</span>
+      <span class="title"><Logo /><span>VPoe2</span></span>
       <span v-if="build" class="bname dim" data-tauri-drag-region :title="build.name">{{ build.name.split(' (')[0] }}</span>
       <span v-if="confirmQuit" class="tb-actions">
         Thoát hẳn app?
@@ -276,6 +292,12 @@ onUnmounted(() => {
         <button @click="confirmQuit = false">Huỷ</button>
       </span>
       <span v-else class="tb-actions">
+        <span v-if="rate" class="chip" title="Tỉ giá poe.ninja đã lưu: 1 Divine đổi được bao nhiêu Exalted" data-tauri-drag-region>
+          <img v-if="rate.div" :src="rate.div" alt="Divine" /><template v-else>Divine</template>
+          <span>1 = {{ rate.text }}</span>
+          <img v-if="rate.ex" :src="rate.ex" alt="Exalted" /><template v-else>Ex</template>
+        </span>
+        <button v-if="state?.config.setupDone" type="button" class="chip find" @click="api.panelOpen('search')"><span class="dim">Tìm nhanh</span><kbd v-if="state.config.hotkeys.search">{{ state.config.hotkeys.search }}</kbd></button>
         <button class="ibtn" title="Ẩn cửa sổ (Esc)" aria-label="Ẩn cửa sổ" @click="api.hideOverlay()"><Icon name="minus" :size="15" /></button>
         <button class="ibtn" :title="closeToTray ? 'Thu xuống chạy nền' : 'Thoát hẳn'" :aria-label="closeToTray ? 'Thu xuống chạy nền' : 'Thoát hẳn'" @click="closeMain"><Icon name="close" :size="15" /></button>
       </span>
@@ -293,12 +315,15 @@ onUnmounted(() => {
           :aria-current="section === s.id ? 'page' : undefined" @click="go(s.id)"
         ><Icon :name="s.icon" :size="20" /><span>{{ s.label }}</span><span v-if="s.id === 'settings' && gdUnseen" class="rdot" /></button>
       </nav>
-      <main ref="main" class="content">
+      <main ref="main" class="content main">
         <PageHeader :title="current.label" :pages="current.pages" :page="subOf(section)" @page="go(section + ':' + $event, false)" />
         <NoticeStack :items="notices" />
+        <WhatsNew v-if="page !== 'now:tree' && page !== 'build:tree'" />
 
-        <NowPage v-if="seen.has('now')" v-show="page === 'now:here'" :state="state" :build="build" :build-error="buildError" :snapshot="snapshot" @sync="doSync" @refresh="refreshState" />
-        <JournalPage v-if="seenPage.has('now:journal')" v-show="page === 'now:journal'" :active="page === 'now:journal'" :has-log="!!state.config.clientLogPath" :snapshot="snapshot" />
+        <NowPage
+          v-if="seen.has('now')" v-show="section === 'now'" :active="section === 'now'" :sub="subOf('now')"
+          :state="state" :build="build" :build-error="buildError" :snapshot="snapshot" @sync="doSync" @refresh="refreshState"
+        />
         <GearPage
           v-if="seen.has('gear')" v-show="section === 'gear'" :active="section === 'gear'" :sub="subOf('gear')"
           :build="build" :incoming="incoming" @clip="onClip" @ready="craftReady = $event"
@@ -321,15 +346,31 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.bname { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-s); }
+.shell { container-type: inline-size; }
+.titlebar .tb-actions { gap: var(--s1); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--border-soft); border-radius: var(--rs); background: var(--raise); font-size: var(--fs); font-weight: 400; white-space: nowrap; }
+.chip img { width: 18px; height: 18px; object-fit: contain; pointer-events: none; }
+.chip span { pointer-events: none; }
+.find { margin: 0 var(--s1); }
+kbd { padding: 1px 5px; border: 1px solid var(--border); border-radius: var(--rs); color: var(--gold); font: 600 var(--fs) var(--font-head); }
+.bname { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs); }
 .body { flex: 1; display: flex; min-height: 0; }
-.rail { width: 80px; flex: none; display: flex; flex-direction: column; gap: var(--s1); padding: var(--s2) var(--s1); border-right: 1px solid var(--border-faint); }
+.rail { width: 88px; flex: none; display: flex; flex-direction: column; gap: var(--s1); padding: var(--s2) 5px; border-right: 1px solid var(--border-soft); box-sizing: border-box; }
 .rbtn {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: var(--s1) 0; font-size: var(--fs-s);
-  background: transparent; border: 0; border-radius: var(--radius); color: var(--dim);
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; padding: var(--s1) 0; font-size: var(--fs); font-weight: 400; letter-spacing: -0.04em; white-space: nowrap;
+  background: transparent; border: 1px solid transparent; border-radius: var(--rs); color: var(--dim);
 }
-.rbtn:hover { color: var(--text); background: var(--hover); }
-.rbtn.active { color: var(--gold); background: var(--active); }
+.rbtn:hover:not(:disabled) { color: var(--text); background: var(--raise); border-color: transparent; }
+.rbtn.active { color: var(--gold); background: var(--raise); border-color: var(--border); }
 .rdot { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
-.content { padding: var(--s4); min-width: 0; }
+/* Cột dọc: trang nào cần thì kéo dài cho đầy cửa sổ. */
+.main { display: flex; flex-direction: column; min-width: 0; padding: var(--s3); }
+.main > * { flex: none; }
+@container (max-width: 780px) {
+  .rail { width: 52px; }
+  .rbtn { min-height: 42px; }
+  .rbtn > span:not(.rdot) { display: none; }
+  .bname { display: none; }
+  .title { flex: 1; }
+}
 </style>

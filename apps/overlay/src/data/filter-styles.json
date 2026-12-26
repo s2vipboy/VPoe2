@@ -1,0 +1,125 @@
+{
+ "note": "Màu nhãn Divine Orb và Exalted Orb của từng style, đọc từ NeverSink filter 1.0.3 (25/12/2026). Chỉ để xem mẫu khi chọn style.",
+ "styles": {
+  "": {
+   "divine": {
+    "text": "#ff0000",
+    "bg": "#ffffff",
+    "border": "#ff0000"
+   },
+   "exalt": {
+    "text": "#000000",
+    "bg": "#f58b57",
+    "border": "#000000"
+   }
+  },
+  "AURA": {
+   "divine": {
+    "text": "#ff0000",
+    "bg": "#ffffff",
+    "border": "#ff0000"
+   },
+   "exalt": {
+    "text": "#9aded2",
+    "bg": "#141400",
+    "border": "#9aded2"
+   }
+  },
+  "COBALT": {
+   "divine": {
+    "text": "#ff0000",
+    "bg": "#ffffff",
+    "border": "#ff0000"
+   },
+   "exalt": {
+    "text": "#ffffff",
+    "bg": "#821ebe",
+    "border": "#ffffff"
+   }
+  },
+  "CUSTOMSOUNDS": {
+   "divine": {
+    "text": "#ff0000",
+    "bg": "#ffffff",
+    "border": "#ff0000"
+   },
+   "exalt": {
+    "text": "#000000",
+    "bg": "#f58b57",
+    "border": "#000000"
+   }
+  },
+  "DARKMODE": {
+   "divine": {
+    "text": "#ff0000",
+    "bg": "#ffffff",
+    "border": "#ff0000"
+   },
+   "exalt": {
+    "text": "#f58b57",
+    "bg": null,
+    "border": "#f58b57"
+   }
+  },
+  "MYTHIC": {
+   "divine": {
+    "text": "#ff0000",
+    "bg": "#ffffff",
+    "border": "#ff0000"
+   },
+   "exalt": {
+    "text": "#0070dd",
+    "bg": null,
+    "border": "#0070dd"
+   }
+  },
+  "NEBULA": {
+   "divine": {
+    "text": "#ff0000",
+    "bg": "#ffffff",
+    "border": "#ff0000"
+   },
+   "exalt": {
+    "text": "#000000",
+    "bg": "#94e4ff",
+    "border": "#000000"
+   }
+  },
+  "SUNPRISM": {
+   "divine": {
+    "text": "#ff0000",
+    "bg": "#ffffff",
+    "border": "#ff0000"
+   },
+   "exalt": {
+    "text": "#000000",
+    "bg": "rgb(255,176,32,0.88)",
+    "border": "#000000"
+   }
+  },
+  "VAAL": {
+   "divine": {
+    "text": "#ff0000",
+    "bg": "#ffffff",
+    "border": "#ff0000"
+   },
+   "exalt": {
+    "text": "#000000",
+    "bg": "#b44c3a",
+    "border": "#000000"
+   }
+  },
+  "ZEN": {
+   "divine": {
+    "text": "#ff0000",
+    "bg": "#ffffff",
+    "border": "#ff0000"
+   },
+   "exalt": {
+    "text": "#dcaa64",
+    "bg": null,
+    "border": null
+   }
+  }
+ }
+}

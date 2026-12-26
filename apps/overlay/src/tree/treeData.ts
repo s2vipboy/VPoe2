@@ -1,6 +1,7 @@
 // Dữ liệu + hình học cây passive PoE2 (public/tree/*). Phần hình học là hàm thuần, không đụng DOM.
 import type { TreeSpec } from "../api";
 import { vi, type TermPair } from "../terms";
+import { drawGlyphs } from "./atlasGlyphs";
 import { edgeSet, setByNode } from "./weaponSets";
 
 export interface TNode {
@@ -24,7 +25,9 @@ export interface TNode {
   cs?: number[];
   /** cây atlas: phần (core, breach…) và lựa chọn của node */
   sec?: string;
-  v?: { id: string; s: string[] }[];
+  v?: { id: string; n?: string; s: string[] }[];
+  /** nguồn chưa ghi đủ lựa chọn */
+  vShort?: 1;
 }
 export interface TreeJson {
   source?: string;
@@ -37,7 +40,7 @@ export interface TreeJson {
   nodes: Record<string, TNode>;
 }
 export interface Rect { x: number; y: number; w: number; h: number }
-export interface Atlas { img: HTMLImageElement; frames: Record<string, Rect> }
+export interface Atlas { img: HTMLImageElement | HTMLCanvasElement; frames: Record<string, Rect> }
 export interface TreeAssets {
   tree: TreeJson;
   skills: Atlas;
@@ -109,31 +112,40 @@ export function loadTreeAssets(): Promise<TreeAssets> {
   return assetsPromise;
 }
 
-let atlasPromise: Promise<TreeAssets> | null = null;
+interface AtlasChoices { choices: Record<string, { short?: 1; v: NonNullable<TNode["v"]> }> }
+let atlasJson: Promise<TreeJson> | null = null;
 
-/** Cây Atlas (scripts/fetch-atlas.mjs): icon ở /atlas/icons.*, khung dùng chung /tree/frame.*, không vòng class. */
+/** Cây Atlas kèm lựa chọn của node "chọn một" (scripts/fetch-atlas.mjs). Thiếu choices.json thì vẫn có cây. */
+export function loadAtlasTreeJson(): Promise<TreeJson> {
+  if (!atlasJson) {
+    atlasJson = (async () => {
+      const get = async <T>(name: string) => {
+        const r = await fetch(`/atlas-tree/${name}.json`);
+        if (!r.ok) throw new Error(`${name}.json: HTTP ${r.status}`);
+        return r.json() as Promise<T>;
+      };
+      const [tree, more] = await Promise.all([get<TreeJson>("atlas"), get<AtlasChoices>("choices").catch(() => null)]);
+      for (const n of Object.values(tree.nodes)) {
+        const c = n.id ? more?.choices[n.id] : undefined;
+        if (c) { n.v = c.v; n.vShort = c.short; }
+      }
+      return tree;
+    })();
+    atlasJson.catch(() => { atlasJson = null; });
+  }
+  return atlasJson;
+}
+
+let atlasPromise: Promise<TreeAssets> | null = null;
+/** Cây Atlas: khung dùng chung /tree/frame.*, không vòng class. */
 export function loadAtlasTreeAssets(): Promise<TreeAssets> {
   if (!atlasPromise) {
     atlasPromise = (async () => {
-      const get = async <T>(url: string) => {
-        const r = await fetch(url);
-        if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
-        return r.json() as Promise<T>;
-      };
-      const [tree, icons, img, frame] = await Promise.all([
-        get<TreeJson>("/atlas/atlas.json"),
-        get<{ frames: Record<string, Rect> }>("/atlas/icons.json"),
-        loadImage("/atlas/icons.webp"),
-        loadAtlas("frame"),
-      ]);
-      // Atlas không có bản icon tắt riêng: tên "<loại>:<art>" dùng cho cả đã lấy và chưa lấy.
-      const frames: Record<string, Rect> = {};
-      for (const [k, r] of Object.entries(icons.frames)) {
-        const [kind, ...art] = k.split(":");
-        frames[`${kind}Active:${art.join(":")}`] = r;
-        frames[`${kind}Inactive:${art.join(":")}`] = r;
-      }
-      const skills = { img, frames };
+      const [tree, frame] = await Promise.all([loadAtlasTreeJson(), loadAtlas("frame")]);
+      const { img, at } = drawGlyphs([...new Set(Object.values(tree.nodes).flatMap((n) => (n.i ? [n.i] : [])))], 96);
+      const skills: Atlas = { img, frames: {} };
+      // Không có bản icon tắt riêng: dùng cho cả đã lấy và chưa lấy.
+      for (const [i, r] of at) for (const s of ["Active", "Inactive"]) skills.frames[`normal${s}:${i}`] = r;
       return { tree, skills, skillsDisabled: skills, frame, groupBg: { img, frames: {} } };
     })();
     atlasPromise.catch(() => { atlasPromise = null; });

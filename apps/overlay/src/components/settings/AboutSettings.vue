@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { getVersion } from "@tauri-apps/api/app";
-import Hint from "../ui/Hint.vue";
 import { api } from "../../api";
 
 const emit = defineEmits<{ (e: "disclosure-reset"): void; (e: "refresh"): void }>();
@@ -38,25 +37,27 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div>
-    <h3>Phiên bản</h3>
-    <div>
-      v{{ version || "?" }}
-      <Hint>
-        <div>Overlay cho Path of Exile 2: kiểm đồ theo build (pob2), theo dõi leveling và campaign từ Client.txt, kho &amp; craft, tổng quan phiên chơi.</div>
-      </Hint>
+  <section class="pane">
+    <div class="hd">
+      <h2>VPoe2 <span class="dim v">{{ version || "?" }}</span></h2>
+      <button type="button" @click="reviewDisclosure">Màn giới thiệu</button>
+      <button type="button" @click="rerunSetup">Thiết lập lại</button>
     </div>
-
-    <h3>Luật GGG <Hint>
-      <div>Mỗi lần bấm phím: tối đa 1 lần gửi phím copy và 1 lần đọc clipboard, chỉ khi game đang active.</div>
-      <div>Client.txt chỉ đọc khi bấm phím, trừ khi bạn tự bật Tự theo dõi.</div>
-      <div>Không đọc bộ nhớ game, không chèn code, không bắt gói mạng, không ghi vào thư mục game.</div>
-      <div>Dữ liệu chỉ nằm trên máy.</div>
-    </Hint></h3>
-    <div class="row">
-      <button @click="reviewDisclosure">Màn giới thiệu</button>
-      <button @click="rerunSetup">Thiết lập lại</button>
-    </div>
-    <div v-if="err" class="error">{{ err }}</div>
-  </div>
+    <details>
+      <summary>App làm gì và không làm gì trong game</summary>
+      <ul>
+        <li>Mỗi lần bấm phím: tối đa 1 lần gửi phím copy và 1 lần đọc clipboard, chỉ khi game đang active.</li>
+        <li>Client.txt chỉ đọc khi bấm phím, trừ khi bạn tự bật Tự theo dõi.</li>
+        <li>Không đọc bộ nhớ game, không chèn code, không bắt gói mạng, không ghi vào thư mục game.</li>
+        <li>Dữ liệu chỉ nằm trên máy.</li>
+      </ul>
+    </details>
+    <div v-if="err" class="error" role="alert">{{ err }}</div>
+  </section>
 </template>
+
+<style scoped>
+.hd { display: flex; align-items: center; gap: var(--s2); }
+.hd h2 { margin-right: auto; }
+.v { font-size: var(--fs); font-weight: 400; }
+</style>

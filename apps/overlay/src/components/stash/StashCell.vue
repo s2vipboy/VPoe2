@@ -74,22 +74,22 @@ function fmt(n: number | null): string {
 .cell {
   position: relative; width: 48px; height: 48px; box-sizing: border-box; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  background: #0b0a09; border: 1px solid var(--border-faint);
+  background: var(--pop); border: 1px solid var(--border-faint);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.8), inset 0 0 6px rgba(0, 0, 0, 0.9);
 }
-.cell:hover { border-color: var(--border); background: #17130e; z-index: 5; }
+.cell:hover { border-color: var(--border); background: var(--pop); z-index: 5; }
 .cell.hot { border-color: var(--r-currency); box-shadow: 0 0 6px var(--r-currency); }
 .cell img { width: 100%; height: 100%; object-fit: contain; padding: 2px; box-sizing: border-box; }
-.abbr { font-size: var(--fs-s); color: var(--dim); font-family: var(--font-game); }
+.abbr { font-size: var(--fs); color: var(--dim); }
 .cnt {
-  position: absolute; top: 1px; left: 3px; font-size: var(--fs-s); font-weight: bold; color: #fff;
+  position: absolute; top: 1px; left: 3px; font-size: var(--fs); font-weight: 600; color: var(--text);
   text-shadow: 0 0 2px #000, 1px 1px 1px #000, -1px -1px 1px #000;
 }
 .bar { position: absolute; left: 3px; right: 3px; bottom: 2px; height: 2px; background: var(--r-currency); opacity: 0.85; }
 .tip {
   position: fixed; z-index: 50; box-sizing: border-box;
-  padding: 5px 8px; font-size: var(--fs-s); line-height: 1.35; white-space: normal; overflow-wrap: anywhere; pointer-events: none;
-  background: rgba(10, 8, 6, 0.97); border: 1px solid var(--border); border-radius: 3px; text-align: left;
+  padding: var(--s2) var(--s3); white-space: normal; overflow-wrap: anywhere; pointer-events: none;
+  background: var(--pop); border: 1px solid var(--border); border-radius: var(--rs); text-align: left;
 }
 .tip b { color: var(--r-currency); font-family: var(--font-game); }
 .tip .dim { color: var(--dim); }

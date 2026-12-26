@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! "Tôi đang mặc món này": thay một ô trong đồ thật bằng món đang soi, không phải xuất/nạp lại từ PoB2.
-//! pob2 tự thay món trong daemon (`what-if equip --apply`) rồi xuất build; app chỉ lưu kết quả vào `current.xml`.
+//! pob2 tự thay món trong daemon (`what-if equip --apply`) rồi xuất build; app chỉ lưu kết quả (`pobimport::save_current`).
 
 use crate::check::{current_xml, pob2_err, write_temp, SLOT};
 use crate::milestones::{attr, tags, unescape};
@@ -33,14 +33,20 @@ pub fn worn_items(xml: &str) -> HashMap<String, String> {
             _ => {}
         }
     }
-    let mut items: HashMap<String, String> = HashMap::new();
+    let items = item_texts(xml);
+    slots.into_iter().filter_map(|(n, id)| Some((n, items.get(&id)?.clone()))).collect()
+}
+
+/// id → text của mọi món trong PoB XML.
+pub fn item_texts(xml: &str) -> HashMap<String, String> {
+    let mut items = HashMap::new();
     for part in xml.split("<Item ").skip(1) {
         let Some((head, body)) = part.split_once('>') else { continue };
         let Some(id) = head.split("id=\"").nth(1).and_then(|s| s.split('"').next()) else { continue };
         let text = &body[..body.find('<').unwrap_or(body.len())];
         items.insert(id.to_owned(), unescape(text).lines().map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n"));
     }
-    slots.into_iter().filter_map(|(n, id)| Some((n, items.get(&id)?.clone()))).collect()
+    items
 }
 
 /// Dòng tên trong text món của PoB (ngay sau `Rarity:`).
@@ -112,6 +118,11 @@ fn swap(dir: &Path, cache: &Path, text: &str, slot: &str, save: impl Fn(&str) ->
 
 /// Đồ thật trước lần thay gần nhất, để Hoàn tác. Chỉ nhớ một bước, mất khi tắt app.
 static UNDO: Mutex<Option<(PathBuf, pobimport::Current)>> = Mutex::new(None);
+
+/// Vừa nạp hoặc bỏ cả nhân vật: bước thay món trước đó không còn nghĩa.
+pub fn forget_undo() {
+    *UNDO.lock().unwrap() = None;
+}
 
 pub fn wear_blocking(dir: &Path, cache: &Path, text: &str, slot: &str) -> Result<Option<GearStatus>, String> {
     let before = pobimport::read_current(dir);
@@ -217,10 +228,10 @@ Sanctuary Sword
     #[ignore]
     fn live_wear() {
         pob2svc::accept_from_env();
-        let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../builds/sunderstorm_maa");
+        let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../builds/knight_cs");
         let d = std::env::temp_dir().join(format!("ovl-wear-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
-        for f in ["plan.json", "sunderstorm_v2.xml"] {
+        for f in ["plan.json", "step2_spirit.xml"] {
             std::fs::copy(src.join(f), d.join(f)).unwrap();
         }
         let read = || std::fs::read_to_string(current_xml(&d).unwrap().0).unwrap();

@@ -29,8 +29,8 @@ const worst = computed(() => (["error", "warn", "info"] as const).find((k) => pr
 
 <style scoped>
 .ns { border: 1px solid var(--border-soft); border-radius: var(--radius); margin-bottom: var(--s2); }
-.ns.k-error { border-color: var(--warn); background: rgba(236, 111, 90, 0.08); }
-.ns.k-warn { border-color: var(--amber); background: rgba(232, 180, 90, 0.08); }
+.ns.k-error { border-color: var(--warn); background: var(--warn-bg); }
+.ns.k-warn { border-color: var(--amber); background: var(--amber-bg); }
 .row1 { display: flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s2); }
 .row1 + .row1 { border-top: 1px solid var(--border-faint); }
 .row1 svg { flex: none; }

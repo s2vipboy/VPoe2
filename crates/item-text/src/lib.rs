@@ -45,6 +45,13 @@ pub enum ModKind {
     Explicit,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Side {
+    Prefix,
+    Suffix,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RollRange {
     pub value: f64,
@@ -56,6 +63,8 @@ pub struct RollRange {
 #[serde(rename_all = "camelCase")]
 pub struct ModLine {
     pub kind: ModKind,
+    /// Prefix hay Suffix, có cả ở mod Desecrated, Fractured, Crafted; None = không có trên text.
+    pub side: Option<Side>,
     pub name: Option<String>,
     pub tier: Option<u32>,
     pub tags: Vec<String>,
@@ -66,7 +75,7 @@ pub struct ModLine {
 
 impl ModLine {
     fn new(kind: ModKind) -> Self {
-        ModLine { kind, name: None, tier: None, tags: vec![], text: vec![], ranges: vec![], roll_pct: None }
+        ModLine { kind, side: None, name: None, tier: None, tags: vec![], text: vec![], ranges: vec![], roll_pct: None }
     }
 }
 
@@ -232,6 +241,7 @@ fn parse_header(line: &str) -> Option<ModLine> {
     };
     let mut m = ModLine::new(kind);
     m.tags = tags;
+    m.side = [("prefix", Side::Prefix), ("suffix", Side::Suffix)].into_iter().find(|(k, _)| lower.contains(k)).map(|(_, s)| s);
     if let Some(a) = left.find('"') {
         if let Some(b) = left[a + 1..].find('"') {
             m.name = Some(left[a + 1..a + 1 + b].to_owned());
@@ -588,7 +598,8 @@ mod tests {
         assert_eq!(adds.text, vec!["Adds 5 to 10 Physical Damage", "+1.5 to Level"]);
         assert_eq!(adds.ranges.len(), 3);
         assert_eq!(adds.ranges[2], RollRange { value: 1.5, min: 1.2, max: 1.8 });
-        assert_eq!(it.mods[4].kind, ModKind::Desecrated);
+        assert_eq!((it.mods[4].kind, it.mods[4].side), (ModKind::Desecrated, Some(Side::Prefix)));
+        assert_eq!((it.mods[0].side, it.mods[2].side), (None, Some(Side::Suffix)));
         assert_eq!(it.explicits.len(), 5);
         assert!(it.properties.contains(&("Armour".to_owned(), "120".to_owned())));
         assert!(it.properties.iter().any(|(k, v)| k == "Quality" && v.starts_with("+20%")));

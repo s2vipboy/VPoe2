@@ -7,8 +7,8 @@ An in-game overlay for **Path of Exile 2** that knows your build: check an item 
 [**Download the latest version**](../../releases/latest) · [Guide website](https://s2vipboy.github.io/VPoe2/#en) · [Build with an AI](docs/ai-build.md) · Windows 10/11 · free and open source
 
 <p>
-  <img src="docs/images/price-en.png" width="300" alt="Price check window: verdict, mods to chase and the effect on your build">
-  <img src="docs/images/trade-en.png" width="340" alt="Trade panel, one card per buyer">
+  <img src="docs/images/price-en.webp" width="300" alt="Price check window: verdict, mods to chase and the effect on your build">
+  <img src="docs/images/trade-en.webp" width="340" alt="Trade panel, one card per buyer">
 </p>
 
 ## Build with an AI
@@ -25,7 +25,7 @@ Real results on a sample level 79 Knight, without changing a single item:
 
 The AI found 14 passive points that did nothing for the build and moved them to strong nodes. This is single-target DPS calculated by pob2; a build that is already well tuned gains less.
 
-<img src="docs/images/ai-en.png" width="560" alt="The Get help from an AI card in the app">
+<img src="docs/images/ai-en.webp" width="560" alt="The Get help from an AI card in the app">
 
 1. On [poe.ninja](https://poe.ninja/poe2/builds), open your character or one you like, click **Copy PoB Code** and save it as `build-in.txt` in an empty folder.
 2. In VPoe2: **Build → Choose build → Get help from an AI**. Choose class, playstyle and budget, then click **Copy prompt**.
@@ -37,11 +37,17 @@ The app does not call any AI and sends it nothing. **[Full guide](docs/ai-build.
 ## Check an item: `Alt+E`
 
 Hover an item and press `Alt+E`. A few seconds later you know:
-- Whether to **wear it, keep it to craft, sell it or skip it**, and why.
-- How much DPS and EHP it changes on **the build you are playing**.
-- What similar items sell for, and how to craft it with estimated chances.
+- What similar items **usually sell for**, and where each listing is better or worse than yours.
+- Which tier every modifier is.
+- How much DPS and EHP it changes on **the build you are playing** if you wear it.
 
 It also works on currency, uniques and waystones (which waystones are safe to run and which to skip).
+
+## Try a craft before you pay for it
+
+<img src="docs/images/craft-en.webp" width="560" alt="Step-by-step crafting bench: item, steps, total cost and currency">
+
+Send an item to **Gear → Craft** and click through orbs, omens and essences. Each step shows which modifiers you can get, the estimated odds of every tier, what it costs, and how much stronger the item makes your build. It is only a copy: the app does nothing in the game.
 
 ## Trade in a few clicks: `Alt+T`
 
@@ -49,7 +55,7 @@ When someone wants to buy, a card appears: which item, what price, where it is i
 
 ## Know which slot to upgrade first
 
-<img src="docs/images/upgrade-en.png" width="560" alt="Slots ranked by DPS and EHP gain">
+<img src="docs/images/upgrade-en.webp" width="560" alt="Slots ranked by DPS and EHP gain">
 
 The app tests every slot on your build, ranks them, then finds the best value items on the market for your budget.
 
@@ -57,9 +63,8 @@ The app tests every slot on your build, ranks them, then finds the best value it
 
 | | |
 |---|---|
-| **Translate item** (`Alt+D`) | Vietnamese interface only: the item's stat lines in Vietnamese, with clickable keywords; no price check |
 | **Market** (`Alt+M`) | Find items, exchange currency on the official market, watch prices. No login |
-| **Guide panels** (`Alt+1` to `Alt+4`) | Quests and rewards in your current area, the next nodes to take, endgame, bosses, Trials, Atlas |
+| **Guide panels** (`Alt+1` to `Alt+4`) | Quests and rewards in your current area, the next nodes to take. The Endgame panel follows the Trial, boss or map you are in |
 | **Quick search** (`Alt+F`) | Look up bosses, currency, gems, nodes and mechanics, offline |
 | **Item filter** | NeverSink's filter plus a part that keeps valuable drops visible at today's prices |
 | **Update everything** | After a patch, one button updates pob2, game data, prices and the item filter |
@@ -68,16 +73,16 @@ Every hotkey can be changed. The interface comes in English and Vietnamese. **[I
 
 ## Install
 
-1. Download `VPoe2_1.1.0_x64-setup.exe` from [Releases](../../releases/latest) and run it.
+1. Download `VPoe2_1.4.0_x64-setup.exe` from [Releases](../../releases/latest) and run it.
 2. The installer is not code-signed, so Windows SmartScreen may show "Windows protected your PC". Click **More info → Run anyway**. You can compare the file with the published SHA-256 first:
    ```powershell
-   Get-FileHash .\VPoe2_1.1.0_x64-setup.exe
+   Get-FileHash .\VPoe2_1.4.0_x64-setup.exe
    ```
 3. Set the game to **Windowed Fullscreen** and follow the 3-step setup.
 4. Recommended: click **Install pob2** on the setup screen (about 60 MB). [pob2](https://github.com/Path-of-Agents/pob4agents) calculates DPS and EHP; without it, everything except build comparisons still works.
 5. After a game patch, click **Update everything** in Settings → Data & troubleshooting. It updates pob2, game data, prices and your item filter.
 
-To load your character, open your page on poe.ninja, click **Copy PoB Code**, then paste it in Build → Choose build → Create a new build.
+To load your character, copy the link of your page on poe.ninja (or click **Copy PoB Code**) and paste it in **Now → Character**. Create the build you are aiming for in Build → Choose build.
 
 ## Is it allowed?
 
@@ -93,7 +98,6 @@ VPoe2 is designed around [GGG's third-party policy](https://www.pathofexile.com/
 
 - Path of Building 2 may lag behind new patches. Effects it does not simulate are marked, and numbers are then estimates.
 - Crafting odds are approximate: GGG has not published 1.0 mod weights.
-- The Atlas tree picture is not included in the download. The recommended steps are.
 
 ## Build from source
 
@@ -124,6 +128,6 @@ Open an [issue](../../issues) with your Windows version, what you pressed and wh
 
 ## Credits and license
 
-VPoe2 is free software under [GPL-3.0-or-later](LICENSE). It builds on [pob2](https://github.com/Path-of-Agents/pob4agents), [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), [Exile-UI](https://github.com/Lailloken/Exile-UI), [NeverSink's filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), [poe2brain](https://github.com/lifan-builds/poe2brain), [RePoE](https://github.com/repoe-fork/poe2) and others. The full list is in Settings → Credits and in [`third-party.txt`](apps/overlay/public/third-party.txt).
+VPoe2 is free software under [GPL-3.0-or-later](LICENSE). Data files taken from [PoE2 Wiki](https://www.poe2wiki.net/wiki/Path_of_Exile_2_Wiki) stay under CC BY-NC-SA 3.0 (non-commercial). It builds on [pob2](https://github.com/Path-of-Agents/pob4agents), [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), [Exile-UI](https://github.com/Lailloken/Exile-UI), [NeverSink's filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), [poe2brain](https://github.com/lifan-builds/poe2brain), [RePoE](https://github.com/repoe-fork/poe2) and others. The full list is in Settings → Credits and in [`third-party.txt`](apps/overlay/public/third-party.txt).
 
 This is a fan project. It is not affiliated with or endorsed by Grinding Gear Games. Path of Exile 2 names, images and data belong to Grinding Gear Games.

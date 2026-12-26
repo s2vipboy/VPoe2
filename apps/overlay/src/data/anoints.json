@@ -1,6 +1,6 @@
 {
- "source": "PathOfBuilding-PoE2 (MIT) ModRunes.lua, LiquidEmotions.lua, TreeData/tree.json, Misc.lua, Skills/*.lua",
- "version": "1.0.0",
+ "source": "https://github.com/grindinggear/poe2-skilltree-export",
+ "version": "1.0.1",
  "emotions": [
   {
    "short": "Ire",
@@ -155,7 +155,7 @@
     "Guilt"
    ],
    "stats": [
-    "+1% to Maximum Resistances of each Elemental Damage Type you have been Hit with Recently"
+    "+2% to Maximum Resistances of each Elemental Damage Type you have been Hit with Recently"
    ]
   },
   {
@@ -1498,6 +1498,7 @@
     "Isolation"
    ],
    "stats": [
+    "15% increased Fire Damage",
     "Damage Penetrates 15% Fire Resistance",
     "+10 to Strength"
    ]
@@ -1511,6 +1512,7 @@
     "Suffering"
    ],
    "stats": [
+    "15% increased Cold Damage",
     "Damage Penetrates 15% Cold Resistance",
     "+10 to Intelligence"
    ]
@@ -1524,6 +1526,7 @@
     "Isolation"
    ],
    "stats": [
+    "15% increased Lightning Damage",
     "Damage Penetrates 15% Lightning Resistance",
     "+10 to Dexterity"
    ]
@@ -1666,6 +1669,7 @@
     "Paranoia"
    ],
    "stats": [
+    "+1 to Level of all Fire Skills",
     "Ignites you inflict deal Damage 15% faster"
    ]
   },
@@ -3822,7 +3826,7 @@
     "Fear"
    ],
    "stats": [
-    "Skills which Throw Traps have +1 Cooldown Use"
+    "Skills which Throw Traps have +1 Cooldown use"
    ]
   },
   {
@@ -4065,7 +4069,7 @@
     "Suffering"
    ],
    "stats": [
-    "5% increased Spirit Reservation Efficiency",
+    "5% increased Spirit Reservation Efficiency of Skills",
     "Meta Skills gain 25% increased Energy if you've dealt a Critical Hit Recently"
    ]
   },
@@ -4146,6 +4150,19 @@
     "15% increased Area of Effect",
     "Burning Enemies you kill have a 5% chance to Explode, dealing a",
     "tenth of their maximum Life as Fire Damage"
+   ]
+  },
+  {
+   "name": "Explosives Expert",
+   "nodeId": 27417,
+   "recipe": [
+    "Isolation",
+    "Envy",
+    "Envy"
+   ],
+   "stats": [
+    "15% reduced Trap Detonation Time",
+    "40% increased Critical Damage Bonus with Traps"
    ]
   },
   {
@@ -4436,7 +4453,7 @@
    ],
    "stats": [
     "80% increased Flammability Magnitude",
-    "Enemies Ignited by you have -5% to Fire Resistance"
+    "Enemies Ignited by you have -15% to Fire Resistance"
    ]
   },
   {
@@ -4506,7 +4523,8 @@
    ],
    "stats": [
     "Gain 15% of Damage as Extra Fire Damage while on Ignited Ground",
-    "40% reduced Magnitude of Ignite on you"
+    "40% reduced Magnitude of Ignite on you",
+    "5% reduced Movement Speed Penalty from using Fire Skills while moving"
    ]
   },
   {
@@ -4867,7 +4885,8 @@
    ],
    "stats": [
     "Gain 15% of Damage as Extra Cold Damage while on Chilled Ground",
-    "40% reduced Effect of Chill on you"
+    "40% reduced Effect of Chill on you",
+    "5% reduced Movement Speed Penalty from using Cold Skills while moving"
    ]
   },
   {
@@ -5378,6 +5397,19 @@
    "stats": [
     "40% increased Power Charge Duration",
     "40% increased Magnitude of Shock you inflict with Critical Hits"
+   ]
+  },
+  {
+   "name": "Harmony of Elements",
+   "nodeId": 16395,
+   "recipe": [
+    "Despair",
+    "Guilt",
+    "Paranoia"
+   ],
+   "stats": [
+    "+1% to all Maximum Elemental Resistances",
+    "25% increased Exposure Effect"
    ]
   },
   {
@@ -6087,6 +6119,18 @@
    ],
    "stats": [
     "+1 to maximum Fire Infusions"
+   ]
+  },
+  {
+   "name": "Infinite Incantation",
+   "nodeId": 64037,
+   "recipe": [
+    "Despair",
+    "Ire",
+    "Guilt"
+   ],
+   "stats": [
+    "6% increased Cast Speed per Spell Echoed Recently, up to 30%"
    ]
   },
   {
@@ -8152,8 +8196,8 @@
     "Disgust"
    ],
    "stats": [
-    "30% increased Spell Damage",
-    "5% reduced Cast Speed"
+    "25% increased Spell Damage",
+    "25% increased Mana Cost Efficiency while on Low Mana"
    ]
   },
   {
@@ -8463,11 +8507,11 @@
   },
   {
    "name": "Prospero's Pact",
-   "nodeId": 27417,
+   "nodeId": 9609,
    "recipe": [
-    "Isolation",
-    "Envy",
-    "Envy"
+    "Disgust",
+    "Disgust",
+    "Guilt"
    ],
    "stats": [
     "Traps Triggered by breaking Stealth grant bonuses to the skills they Trigger based on order Triggered:",
@@ -10491,6 +10535,7 @@
    ],
    "stats": [
     "Gain 15% of Damage as Extra Lightning Damage while on Shocked Ground",
+    "5% reduced Movement Speed Penalty from using Lightning Skills while moving",
     "40% reduced effect of Shock on you"
    ]
   },
@@ -10890,7 +10935,7 @@
    ],
    "stats": [
     "Your Melee Totems can be Overgrown",
-    "nSkills used by Overgrown Totems have:",
+    "Skills used by Overgrown Totems have:",
     "Fissures Branch an additional time",
     "Strikes deal Splash Damage",
     "Slams have 25% chance to cause an additional Aftershock"
@@ -11055,7 +11100,7 @@
    ],
    "stats": [
     "25% increased Magnitude of Ailments you inflict against Marked Enemies",
-    "5% increased Spirit Reservation Efficiency",
+    "5% increased Spirit Reservation Efficiency of Skills",
     "+10 to Dexterity"
    ]
   },
@@ -12043,7 +12088,7 @@
     "Paranoia"
    ],
    "stats": [
-    "Gain 8% of Damage as Extra Fire Damage",
+    "Gain 10% of Damage as Extra Fire Damage",
     "+20% to Fire Resistance"
    ]
   },

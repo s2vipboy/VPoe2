@@ -8,6 +8,8 @@ import Ago from "./ui/Ago.vue";
 import IconBtn from "./ui/IconBtn.vue";
 import Hint from "./ui/Hint.vue";
 import Empty from "./ui/Empty.vue";
+import Notice from "./ui/Notice.vue";
+import Segmented from "./ui/Segmented.vue";
 import { currencyGroup, currencyIcon, loadCurrencyIcons } from "../currencyIcons";
 import StashGrid from "./stash/StashGrid.vue";
 import StashLayout from "./stash/StashLayout.vue";
@@ -18,6 +20,7 @@ const view = ref<"grid" | "table" | "tab">((() => {
   const v = localStorage.getItem("stash.view");
   return v === "table" || v === "tab" ? v : "grid";
 })());
+const VIEWS = [{ id: "grid", label: "Lưới" }, { id: "table", label: "Bảng" }, { id: "tab", label: "Tab" }];
 const TABS: [string, string][] = [
   ["currency1", "Currency"], ["essences", "Essences"], ["runes1", "Runes 1"], ["runes2", "Runes 2"],
   ["soulcores", "Soul Cores"], ["fragments", "Fragments"], ["breach", "Breach"], ["delirium", "Delirium"],
@@ -55,7 +58,7 @@ const rowId = (name: string) => "stash-row-" + name.replace(/[^A-Za-z0-9]+/g, "_
 
 interface ParsedCard { rarity: string; name: string; base: string }
 function parseCard(text: string): ParsedCard {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("---")).slice(0, 4);
+  const lines = text.split(/^-{4,}/m)[0].split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   let rarity = "";
   const rest: string[] = [];
   for (const l of lines) {
@@ -212,10 +215,6 @@ async function load() {
 
 onMounted(async () => {
   void loadCurrencyIcons();
-  try {
-  } catch {
-    // giữ 0
-  }
   await load();
 });
 watch(() => props.active, (v) => { void (v ? load() : flush()); });
@@ -340,13 +339,6 @@ function undoRemove() {
   removed.value.pop()?.restore();
   touch();
 }
-async function save() {
-  err.value = null;
-  msg.value = null;
-  await flush();
-  if (!dirty.value) msg.value = "Đã lưu kho.";
-}
-
 async function pasteItem() {
   err.value = null;
   msg.value = null;
@@ -380,122 +372,93 @@ function short(s: string | null | undefined): string {
 </script>
 
 <template>
-  <div>
-    <div v-if="lastAdd" class="panel">
-      Đã cộng <b class="cur-name">{{ lastAdd.name }} +{{ lastAdd.count }}</b> (= {{ lastAdd.before + lastAdd.count }})
-      <button @click="fixLast('set')">Đặt = {{ lastAdd.count }}</button>
-      <button @click="fixLast('undo')">Hoàn tác</button>
-    </div>
-    <div v-if="removed.length" class="panel">
-      Đã xoá <b>{{ removed[removed.length - 1].label }}</b>
-      <button @click="undoRemove">Hoàn tác</button>
-    </div>
-    <div v-if="err" class="error">{{ err }}</div>
-    <div v-if="msg" class="ok">{{ msg }}</div>
+  <div class="st">
+    <Teleport v-if="active" defer to="#page-actions">
+      <button type="button" :disabled="priceBusy" @click="refreshPrices">{{ priceBusy ? "Đang lấy giá…" : "Cập nhật giá" }}</button>
+      <button type="button" class="primary" title="Món đồ hoặc currency vừa Ctrl+C trong game. Phím: Ctrl+V. Currency được cộng ngay vào kho." @click="pasteItem">Dán từ clipboard</button>
+    </Teleport>
 
-    <div class="tot">
-      <span class="dim">Tổng kho</span> <b class="sum">{{ headVal }}</b> <span v-if="headSub" class="dim">≈ {{ headSub }}</span>
-      <span class="src dim">
-        <span v-if="priceAt" class="small">{{ hasNinja ? "poe.ninja · " : "" }}<Ago :at="priceAt" /></span>
-        <IconBtn icon="refresh" :tip="priceBusy ? 'Đang lấy giá…' : 'Cập nhật giá'" :disabled="priceBusy" @click="refreshPrices" />
-        <Hint :text="hintText" />
-      </span>
-    </div>
-    <div v-if="priceErr" class="errbox">{{ priceErr }}</div>
-    <div v-if="prices?.note" class="dim">{{ prices.note }}</div>
-    <div class="seg">
-      <button :class="{ on: view === 'grid' }" @click="setView('grid')">Lưới</button>
-      <button :class="{ on: view === 'table' }" @click="setView('table')">Bảng</button>
-      <button :class="{ on: view === 'tab' }" title="Bố cục như tab kho trong game" @click="setView('tab')">Tab</button>
-    </div>
-    <template v-if="view === 'tab'">
-      <select class="tabsel" :value="curTab" @change="setLayoutTab(($event.target as HTMLSelectElement).value)">
+    <Notice v-if="lastAdd" kind="info">
+      Đã cộng <span class="cur-name">{{ lastAdd.name }}</span> +{{ lastAdd.count }}, đang có {{ lastAdd.before + lastAdd.count }}
+      <button type="button" @click="fixLast('set')">Đặt = {{ lastAdd.count }}</button>
+      <button type="button" @click="fixLast('undo')">Hoàn tác</button>
+    </Notice>
+    <Notice v-if="removed.length" kind="info" action="Hoàn tác" @action="undoRemove">Đã xoá {{ removed[removed.length - 1].label }}</Notice>
+    <Notice v-if="err" kind="error">{{ err }}</Notice>
+    <Notice v-if="priceErr" kind="error">{{ priceErr }}</Notice>
+    <Notice v-if="prices?.note" kind="warn">{{ prices.note }}</Notice>
+    <div v-if="msg" class="ok" role="status">{{ msg }}</div>
+
+    <div class="ln">
+      <Segmented :model-value="view" :items="VIEWS" label="Kiểu xem kho" @update:model-value="setView($event as typeof view)" />
+      <select v-if="view === 'tab'" class="tabsel" aria-label="Tab kho" :value="curTab" @change="setLayoutTab(($event.target as HTMLSelectElement).value)">
         <option v-for="[id, label] in TABS" :key="id" :value="id">{{ label }}</option>
       </select>
-      <StashLayout :tab="curTab" :cells="cells" :hot="hot" @select="selectCell" />
-      <div v-if="!inv.currency.length" class="dim hintline">Ctrl+C chồng currency trong game để thêm</div>
-    </template>
-    <StashGrid v-if="view === 'grid' && cells.length" :cells="cells" :hot="hot" @select="selectCell" />
-    <table v-if="view === 'table' && inv.currency.length">
-      <tr>
-        <th>Currency</th><th>SL</th><th title="Đơn giá, quy ra Exalted">Giá</th><th title="Tổng, quy ra Exalted">Tổng</th><th></th>
-      </tr>
-      <tr
-        v-for="(c, i) in inv.currency"
-        :key="i"
-        :id="rowId(c.name)"
-        :class="{ hotrow: hot === c.name }"
-        :title="`${c.source} · ${short(c.readAt)}`"
-      >
-        <td class="cname">
-          <img v-if="rows[i]?.p?.image" :src="rows[i].p!.image!" width="20" height="20" loading="lazy" alt="" />
-          <input v-model="c.name" type="text" class="cur-name" @input="touch" />
-        </td>
-        <td class="num"><input v-model.number="c.count" class="cnt-in" type="number" min="0" @input="touch" /></td>
-        <td class="num dim" :title="srcTip(rows[i]?.p)">
-          <span v-if="rows[i]?.p?.source === 'trade'" class="ggg-dot" />{{ fmtEx(rows[i]?.p?.unitExalted) }}
-          <span v-if="rows[i]?.trend" :class="['trend', rows[i].trend!.up ? 'up' : 'down']" :title="rows[i].trend!.tip"><Icon :name="rows[i].trend!.up ? 'chevron-up' : 'chevron-down'" :size="12" /></span>
-        </td>
-        <td class="num">{{ fmtEx(rows[i]?.p?.totalExalted) }}</td>
-        <td><IconBtn icon="trash" tip="Xoá dòng" @click="removeRow(i)" /></td>
-      </tr>
-    </table>
-    <Empty v-else-if="!inv.currency.length && view !== 'tab'" icon="chest" text="Kho trống" />
-    <div v-if="prices?.unknown.length" class="dim">Không có trên chợ đổi: {{ prices.unknown.join(", ") }}</div>
-    <div class="row">
-      <IconBtn icon="plus" tip="Thêm dòng" @click="addRow" />
-      <IconBtn icon="save" :tip="dirty ? 'Lưu' : 'Chưa có gì để lưu'" :disabled="!dirty" @click="save" />
-      <IconBtn icon="refresh" tip="Tải lại từ file" @click="load" />
+      <template v-if="view === 'table'">
+        <button type="button" @click="addRow">Thêm dòng</button>
+        <button type="button" title="Tải lại từ file" @click="load">Tải lại</button>
+      </template>
+      <span class="r"><span class="dim">Tổng</span> <b>{{ headVal }}</b><span v-if="headSub" class="dim"> = {{ headSub }}</span></span>
+      <span v-if="priceAt" class="dim"><Ago :at="priceAt" /></span>
+      <Hint :text="hintText" />
     </div>
 
-    <h3>Món đồ</h3>
-    <div class="row">
-      <button class="primary" @click="pasteItem">Dán món đồ từ clipboard</button>
-      <Hint text="Hoặc bấm Ctrl+V khi đang ở trang Kho. Currency được cộng ngay vào kho." />
-    </div>
-    <Empty v-if="!inv.items.length" icon="sword" text="Chưa có món đồ" />
-    <div v-for="(it, i) in inv.items" :key="i" class="card itemcard tcard">
-      <div class="icname" :style="{ color: rarityColor(parseCard(it.text).rarity) ?? undefined }">
-        {{ parseCard(it.text).name }}
-        <span v-if="parseCard(it.text).rarity" class="dim rar">{{ parseCard(it.text).rarity }}</span>
-      </div>
-      <div v-if="parseCard(it.text).base" class="dim">{{ parseCard(it.text).base }}</div>
-      <div class="row">
-        <input v-model="it.note" type="text" placeholder="ghi chú" @input="touch" />
-        <IconBtn icon="trash" tip="Xoá" @click="removeItem(i)" />
-      </div>
-      <div class="dim">{{ it.source }} · {{ short(it.readAt) }}</div>
-    </div>
+    <StashLayout v-if="view === 'tab'" :tab="curTab" :cells="cells" :hot="hot" @select="selectCell" />
+    <StashGrid v-else-if="view === 'grid' && cells.length" :cells="cells" :hot="hot" @select="selectCell" />
+    <table v-else-if="view === 'table' && inv.currency.length" class="dt">
+      <thead><tr>
+        <th>Currency</th><th class="n">Số lượng</th><th class="n" title="Đơn giá, quy ra Exalted">Giá</th><th class="n" title="Tổng, quy ra Exalted">Tổng</th><th></th>
+      </tr></thead>
+      <tbody>
+        <tr v-for="(c, i) in inv.currency" :id="rowId(c.name)" :key="i" :class="{ hotrow: hot === c.name }" :title="`${c.source}, ${short(c.readAt)}`">
+          <td class="cname">
+            <img v-if="rows[i]?.p?.image ?? currencyIcon(c.name)" :src="(rows[i]?.p?.image ?? currencyIcon(c.name))!" width="24" height="24" loading="lazy" alt="" />
+            <span v-else class="noimg" />
+            <input v-model="c.name" type="text" class="cur-name" aria-label="Tên currency" @input="touch" />
+          </td>
+          <td class="n"><input v-model.number="c.count" class="cnt-in" type="number" min="0" aria-label="Số lượng" @input="touch" /></td>
+          <td class="n dim" :title="srcTip(rows[i]?.p)">
+            <span v-if="rows[i]?.trend" :class="rows[i].trend!.up ? 'up' : 'down'" :title="rows[i].trend!.tip"><Icon :name="rows[i].trend!.up ? 'chevron-up' : 'chevron-down'" :size="12" /></span>
+            <span v-if="rows[i]?.p?.source === 'trade'" class="ggg-dot" />{{ fmtEx(rows[i]?.p?.unitExalted) }}
+          </td>
+          <td class="n">{{ fmtEx(rows[i]?.p?.totalExalted) }}</td>
+          <td class="n"><IconBtn icon="trash" tip="Xoá dòng" @click="removeRow(i)" /></td>
+        </tr>
+      </tbody>
+    </table>
+    <Empty v-else icon="chest" text="Kho trống. Ctrl+C một chồng currency trong game rồi bấm Dán từ clipboard." />
+    <div v-if="prices?.unknown.length" class="dim">Không có trên chợ đổi: {{ prices.unknown.join(", ") }}</div>
+
+    <section>
+      <h2>Món đồ</h2>
+      <div v-if="!inv.items.length" class="dim">Chưa có món nào. Ctrl+C món trong game rồi bấm Dán từ clipboard để craft với nó.</div>
+      <table v-else class="dt">
+        <tbody>
+          <tr v-for="(it, i) in inv.items" :key="i">
+            <td class="iname" :title="it.text"><b :style="{ color: rarityColor(parseCard(it.text).rarity) ?? undefined }">{{ parseCard(it.text).name }}</b> <span class="dim">{{ parseCard(it.text).base }}</span></td>
+            <td class="note"><input v-model="it.note" type="text" placeholder="ghi chú" aria-label="Ghi chú" @input="touch" /></td>
+            <td class="n dim" :title="it.source">{{ short(it.readAt).slice(0, 10).split("-").reverse().join("/") }}</td>
+            <td class="n"><IconBtn icon="trash" tip="Xoá" @click="removeItem(i)" /></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
   </div>
 </template>
 
 <style scoped>
-.tot { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s2); }
-.sum { font-size: var(--fs-l); }
-.src { display: inline-flex; align-items: center; gap: var(--s1); margin-left: auto; }
-.src .small { font-size: var(--fs-s); }
-.hintline { font-size: var(--fs-s); margin: 6px 0; }
-.tabsel { display: block; margin: 2px 0 6px; }
-.seg { display: inline-flex; margin: 4px 0 8px; background: #1c1b19; border: 1px solid var(--border-soft); border-radius: 8px; padding: 2px; gap: 2px; }
-.seg button { background: transparent; border: 0; border-radius: 6px; color: var(--dim); padding: 3px 12px; }
-.seg button:hover { background: var(--hover); }
-.seg button.on { background: var(--active); color: var(--text); }
-.tcard { background: #1c1b19; border-radius: 10px; }
-.tcard:hover { background: #1c1b19; }
-.hotrow { outline: 1px solid var(--r-currency); background: rgba(200, 170, 110, 0.15); }
-.icname {
-  font-family: var(--font-game); font-weight: bold; overflow-wrap: anywhere;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-table { width: 100%; border-collapse: collapse; }
-th { font-size: var(--fs-s); font-weight: normal; color: var(--dim); text-align: left; padding: 2px 4px; }
-td { padding: 2px 4px; }
-.cname { display: flex; align-items: center; gap: 4px; }
-.cname input { flex: 1; min-width: 0; }
-.cnt-in { width: 58px; }
-.rar { font-size: var(--fs-s); font-weight: normal; margin-left: 6px; }
-.ggg-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--dim); margin-right: 4px; vertical-align: middle; }
-.trend { font-size: var(--fs-s); margin-left: 3px; }
-.trend.up { color: var(--ok); }
-.trend.down { color: var(--warn); }
+.st { display: flex; flex-direction: column; gap: var(--s3); }
+.st > :deep(.n) { margin-bottom: 0; }
+.ln { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.r { margin-left: auto; }
+.tabsel { width: 160px; }
+.hotrow { background: var(--pick-bg); }
+.dt td { height: 36px; }
+.dt .n:last-child { width: 28px; }
+.cname { display: flex; align-items: center; gap: var(--s2); }
+.cname img, .noimg { flex: none; width: 24px; height: 24px; }
+.cnt-in { width: 72px; text-align: right; }
+.iname { width: 60%; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note { width: 40%; }
+.ggg-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--dim); margin-right: var(--s1); vertical-align: middle; }
 </style>

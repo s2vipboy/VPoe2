@@ -1,10 +1,10 @@
 // "Vì sao chết": log chỉ ghi là đã chết, không ghi đòn nào. Thẻ này chỉ gom chỗ yếu đo được, không đoán nguyên nhân. Có test.
-import { dec } from "./i18n.ts";
 import type { SessionEvent, StatSheet } from "./api";
 
 /** Waystone soi gần nhất ở cửa sổ Kiểm giá (localStorage, dùng chung giữa các cửa sổ). */
-export interface SeenWaystone { at: number; verdict: string; reasons: string[] }
-const KEY = "waystone.last";
+export interface SeenWaystone { at: number; verdict: string; reasons: string[]; /** số lý do đầu danh sách là mức nguy hiểm */ skips?: number; tier?: number | null; calm?: number }
+export const WAYSTONE_KEY = "waystone.last";
+const KEY = WAYSTONE_KEY;
 export const rememberWaystone = (w: SeenWaystone) => localStorage.setItem(KEY, JSON.stringify(w));
 export function lastWaystone(): SeenWaystone | null {
   try {
@@ -17,7 +17,7 @@ export function lastWaystone(): SeenWaystone | null {
 export interface DeathReport { at: string | null; zone: string | null; level: number | null; isMap: boolean; timesHere: number; build: string[]; waystone: string[] }
 /** Soi waystone trong khoảng này trước lúc chết thì coi là của map đó. */
 const SEEN_MS = 30 * 60_000;
-const short = (v: number) => (v >= 1000 ? `${dec((v / 1000).toFixed(1))}k` : String(Math.round(v)));
+const short = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(Math.round(v)));
 
 /** `events`: mới nhất ở đầu (Client.txt). null = phiên này chưa chết. */
 export function deathReport(events: SessionEvent[], stats: StatSheet | null, seen: SeenWaystone | null): DeathReport | null {

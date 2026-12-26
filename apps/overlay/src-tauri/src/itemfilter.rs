@@ -1,11 +1,13 @@
 //! ItemFilter NeverSink (PoE2): kiểm release mới nhất và ghi file `.filter` vào
 //! `Documents\My Games\Path of Exile 2`. Chỉ ghi khi người dùng bấm hoặc bật "tự cập nhật".
+use crate::autostrict::{self, Stage};
 use crate::config::{FilterExtra, KeepBase};
 use crate::filterextra::{self, Report};
 use crate::valuables::{self, BaseValue};
 use crate::AppState;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 const REPO: &str = "NeverSinkDev/NeverSink-Filter-for-PoE2";
@@ -36,6 +38,18 @@ pub fn filter_file_name(strictness: u8, style: &str) -> Result<String, String> {
         return Err(format!("style không hợp lệ: {style}"));
     }
     Ok(format!("{FILE_PREFIX}{s} ({}) .filter", up.to_ascii_lowercase()))
+}
+
+/// AreaLevel của ba chặng tự chặt dần: Campaign, map tier 1–10, map tier 11+.
+const STAGES: [(u32, Option<u32>); 3] = [(1, Some(64)), (65, Some(74)), (75, None)];
+
+/// Tên file sẽ cài: một mức như NeverSink, hoặc `… - AUTO[ (style) ].filter` khi tự chặt dần.
+fn installed_name(strictness: u8, style: &str, stages: Option<[u8; 3]>) -> Result<String, String> {
+    let Some(stages) = stages else { return filter_file_name(strictness, style) };
+    if stages.iter().any(|s| usize::from(*s) >= STRICTNESS.len()) {
+        return Err("strictness ngoài 0–6".into());
+    }
+    Ok(filter_file_name(0, style)?.replace(STRICTNESS[0], "AUTO"))
 }
 
 /// Đường dẫn trong repo: file gốc, hoặc `(STYLE) TÊN/<tên file>`.
@@ -164,16 +178,23 @@ fn latest_release(app: &AppHandle, force: bool) -> Result<ReleaseCache, String> 
     }
 }
 
-fn config_snapshot(app: &AppHandle) -> (u8, String, Option<String>) {
+struct Snapshot {
+    strict: u8,
+    style: String,
+    installed_tag: Option<String>,
+    stages: Option<[u8; 3]>,
+}
+
+fn config_snapshot(app: &AppHandle) -> Snapshot {
     let st = app.state::<AppState>();
     let c = st.config.lock().unwrap();
-    (c.filter_strictness, c.filter_style.clone(), c.filter_installed_tag.clone())
+    Snapshot { strict: c.filter_strictness, style: c.filter_style.clone(), installed_tag: c.filter_installed_tag.clone(), stages: c.filter_stages }
 }
 
 fn build_status(app: &AppHandle, rel: Option<&ReleaseCache>) -> Result<FilterStatus, String> {
     let dir = game_dir(app)?;
-    let (strict, style, installed_tag) = config_snapshot(app);
-    let installed_file = filter_file_name(strict, &style).ok().filter(|n| dir.join(n).is_file());
+    let Snapshot { strict, style, installed_tag, stages } = config_snapshot(app);
+    let installed_file = installed_name(strict, &style, stages).ok().filter(|n| dir.join(n).is_file());
     Ok(FilterStatus {
         latest_tag: rel.map(|r| r.tag.clone()),
         published_at: rel.map(|r| r.published_at.clone()),
@@ -224,6 +245,30 @@ fn write_filter(dir: &Path, name: &str, body: &[u8]) -> Result<(), String> {
     })
 }
 
+fn download(tag: &str, strictness: u8, style: &str) -> Result<Vec<u8>, String> {
+    let path = repo_path(strictness, style)?;
+    let resp = agent()?.get(&raw_url(tag, &path)).call().map_err(|e| format!("không tải được filter: {e}"))?;
+    let mut body = Vec::new();
+    std::io::Read::read_to_end(&mut std::io::Read::take(resp.into_reader(), MAX_BYTES), &mut body)
+        .map_err(|e| format!("lỗi đọc dữ liệu: {e}"))?;
+    if body.is_empty() {
+        return Err("file tải về rỗng".into());
+    }
+    Ok(body)
+}
+
+/// Tải các mức khác nhau (mỗi mức một lần) rồi ghép theo AreaLevel.
+fn download_merged(tag: &str, stages: [u8; 3], style: &str) -> Result<Vec<u8>, String> {
+    let mut got = std::collections::BTreeMap::new();
+    for s in stages {
+        if let std::collections::btree_map::Entry::Vacant(slot) = got.entry(s) {
+            slot.insert(String::from_utf8(download(tag, s, style)?).map_err(|_| "file filter tải về không đọc được")?);
+        }
+    }
+    let parts: Vec<Stage> = stages.iter().zip(STAGES).map(|(s, (from, to))| Stage { src: &got[s], from, to }).collect();
+    Ok(autostrict::merge(&parts)?.into_bytes())
+}
+
 /// Nút Cài và lượt tự cập nhật có thể trùng lúc: cùng ghi một file.
 static INSTALL: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
@@ -233,17 +278,13 @@ fn install_blocking(app: &AppHandle) -> Result<FilterStatus, String> {
     if !dir.is_dir() {
         return Err(format!("Không thấy thư mục {} — mở game một lần để tạo, rồi thử lại.", dir.display()));
     }
-    let (strict, style, _) = config_snapshot(app);
-    let name = filter_file_name(strict, &style)?;
-    let path = repo_path(strict, &style)?;
+    let Snapshot { strict, style, stages, .. } = config_snapshot(app);
+    let name = installed_name(strict, &style, stages)?;
     let rel = latest_release(app, true)?;
-    let resp = agent()?.get(&raw_url(&rel.tag, &path)).call().map_err(|e| format!("không tải được filter: {e}"))?;
-    let mut body = Vec::new();
-    std::io::Read::read_to_end(&mut std::io::Read::take(resp.into_reader(), MAX_BYTES), &mut body)
-        .map_err(|e| format!("lỗi đọc dữ liệu: {e}"))?;
-    if body.is_empty() {
-        return Err("file tải về rỗng".into());
-    }
+    let mut body = match stages {
+        Some(s) => download_merged(&rel.tag, s, &style)?,
+        None => download(&rel.tag, strict, &style)?,
+    };
     let (extra, league, build_dir, limiter) = {
         let st = app.state::<AppState>();
         let c = st.config.lock().unwrap();
@@ -262,9 +303,9 @@ fn install_blocking(app: &AppHandle) -> Result<FilterStatus, String> {
         } else {
             (None, None)
         };
-        let build = build_dir.filter(|_| extra.build).and_then(|d| crate::plan::pob_xml(Path::new(&d))).map(|x| valuables::build_bases(&x)).unwrap_or_default();
+        let build = build_dir.filter(|_| extra.build_bases).and_then(|d| crate::plan::pob_xml(Path::new(&d))).map(|x| valuables::build_bases(&x)).unwrap_or_default();
         let items = valuables::valued(&extra, vals.as_ref(), &valuables::base_values(&local_file(app, BASES_FILE)?), &build);
-        let (out, rep) = filterextra::inject(&src, &items, extra.min_ex, extra.high_tier);
+        let (out, rep) = filterextra::inject(&src, &items, &(&extra).into());
         body = out.into_bytes();
         let done = Installed { at: now_secs(), tag: rel.tag.clone(), min_ex: extra.min_ex, report: rep, price_error };
         write_filter(&dir, &name, &body)?;
@@ -299,15 +340,25 @@ pub async fn filter_install(app: AppHandle) -> Result<FilterStatus, String> {
 }
 
 #[tauri::command]
-pub fn set_filter_prefs(strictness: u8, style: String, auto_update: bool, mut extra: FilterExtra, state: State<AppState>) -> Result<(), String> {
+pub fn set_filter_prefs(
+    strictness: u8,
+    style: String,
+    auto_update: bool,
+    mut extra: FilterExtra,
+    stages: Option<[u8; 3]>,
+    state: State<AppState>,
+) -> Result<(), String> {
     filter_file_name(strictness, &style)?;
-    if !extra.min_ex.is_finite() || extra.min_ex < 0.1 {
+    installed_name(strictness, &style, stages)?;
+    if [extra.min_ex, extra.base_min_ex].iter().any(|x| !x.is_finite() || *x < 0.1) {
         return Err("Ngưỡng phải từ 0.1 Exalted".into());
     }
     let mut c = state.config.lock().unwrap();
     c.filter_strictness = strictness;
     c.filter_style = style.to_ascii_uppercase();
     c.filter_auto_update = auto_update;
+    c.filter_stages = stages;
+    extra.skill_gem_min = extra.skill_gem_min.min(20);
     // Danh sách tự thêm chỉ đổi qua `filter_keep`: trang Filter có thể đang giữ bản cũ.
     extra.keep = std::mem::take(&mut c.filter_extra.keep);
     c.filter_extra = extra;
@@ -348,6 +399,199 @@ pub async fn filter_base_measure(base: String, ilvl: u32, app: AppHandle, state:
     tauri::async_runtime::spawn_blocking(move || {
         let rates = crate::prices::fresh_rates(&prices, &league, &limiter)?;
         valuables::measure(&base, ilvl, league, &rates, &limiter, &path)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Một món mẫu trong khung xem trước.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PreviewItem {
+    pub label: String,
+    pub show: bool,
+    pub font_size: u32,
+    /// "rgba(r, g, b, a)"
+    pub text: String,
+    pub background: String,
+    pub border: String,
+    /// Màu cột sáng, None = không có.
+    pub beam: Option<String>,
+}
+
+/// Một loại món mẫu; chỉ ghi thuộc tính mà bộ lọc hỏi tới.
+struct Sample {
+    base: &'static str,
+    class: &'static str,
+    rarity: &'static str,
+    /// Ô trong hành trang (rộng, cao).
+    size: (u32, u32),
+    /// Có Armour, Evasion, Energy Shield.
+    defence: [u32; 3],
+    gem: u32,
+    stack: u32,
+    /// Chỉ rơi ở map.
+    map_only: bool,
+    /// ilvl thấp nhất; thường bằng area.
+    min_ilvl: u32,
+}
+
+const PLAIN: Sample =
+    Sample { base: "", class: "Stackable Currency", rarity: "Normal", size: (1, 1), defence: [0; 3], gem: 0, stack: 1, map_only: false, min_ilvl: 0 };
+const WAYSTONE: &str = "Waystone";
+
+const SAMPLES: [Sample; 16] = [
+    Sample { base: "Divine Orb", ..PLAIN },
+    Sample { base: "Exalted Orb", ..PLAIN },
+    Sample { base: "Chaos Orb", ..PLAIN },
+    Sample { base: "Orb of Augmentation", ..PLAIN },
+    Sample { base: "Desert Rune", class: "Augment", ..PLAIN },
+    Sample { base: "Omen of Whittling", class: "Omen", ..PLAIN },
+    Sample { base: "Uncut Skill Gem", class: "Uncut Skill Gems", gem: 10, ..PLAIN },
+    Sample { base: "Uncut Skill Gem", class: "Uncut Skill Gems", gem: 19, ..PLAIN },
+    Sample { base: "Heavy Belt", class: "Belts", rarity: "Unique", size: (2, 1), ..PLAIN },
+    Sample { base: "Crude Bow", class: "Bows", rarity: "Rare", size: (2, 4), ..PLAIN },
+    Sample { base: "Rusted Greathelm", class: "Helmets", rarity: "Rare", size: (2, 2), defence: [1, 0, 0], ..PLAIN },
+    Sample { base: "Rusted Cuirass", class: "Body Armours", size: (2, 3), defence: [1, 0, 0], ..PLAIN },
+    Sample { base: "Ancestral Tiara", class: "Helmets", size: (2, 2), defence: [0, 0, 1], map_only: true, min_ilvl: 82, ..PLAIN },
+    Sample { base: WAYSTONE, class: "Waystones", map_only: true, ..PLAIN },
+    Sample { base: "Gold", stack: 100, ..PLAIN },
+    Sample { base: "Gold", stack: 2500, ..PLAIN },
+];
+
+/// "r g b [a]" → "rgba(r, g, b, a)".
+fn rgba(v: &str) -> Option<String> {
+    let n: Vec<u8> = v.split_whitespace().map_while(|x| x.parse().ok()).collect();
+    let [r, g, b] = [*n.first()?, *n.get(1)?, *n.get(2)?];
+    let a = f64::from(n.get(3).copied().unwrap_or(255)) / 255.0;
+    Some(format!("rgba({r}, {g}, {b}, {})", (a * 100.0).round() / 100.0))
+}
+
+fn beam_color(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "Red" => "#ff4040",
+        "Green" => "#40d060",
+        "Blue" => "#4a7dff",
+        "Brown" => "#b07840",
+        "White" => "#ffffff",
+        "Yellow" => "#ffe040",
+        "Cyan" => "#30e0e0",
+        "Grey" => "#a0a0a0",
+        "Orange" => "#ff9020",
+        "Pink" => "#ff70c0",
+        "Purple" => "#b060ff",
+        _ => return None,
+    })
+}
+
+/// Các món mẫu hiện ra sao với filter `src` ở `area`. Món bộ đọc không chắc thì không có trong kết quả.
+fn preview(src: &str, area: u32) -> Vec<PreviewItem> {
+    let filter = filterextra::Filter::read(src);
+    SAMPLES
+        .iter()
+        .filter(|s| !s.map_only || area >= 65)
+        .filter_map(|s| {
+            let waystone = if s.base == WAYSTONE { area.saturating_sub(64).clamp(1, 16) } else { 0 };
+            let base = if waystone > 0 { format!("Waystone (Tier {waystone})") } else { s.base.to_owned() };
+            let probe = filterextra::Probe {
+                base: &base,
+                class: Some(s.class),
+                rarity: s.rarity,
+                ilvl: area.max(s.min_ilvl),
+                area,
+                gem: s.gem,
+                stack: s.stack,
+                waystone,
+                size: s.size,
+                defence: s.defence,
+            };
+            let (show, look) = filter.look_at(&probe)?;
+            let value = |key: &str| look.iter().rev().find_map(|l| l.strip_prefix(key).filter(|r| r.starts_with(char::is_whitespace)).map(str::trim));
+            // Màu mặc định của game theo loại món.
+            let color = match (s.rarity, s.class) {
+                ("Unique", _) => "175 96 37",
+                ("Rare", _) => "255 255 119",
+                (_, "Stackable Currency" | "Augment" | "Omen") => "170 158 130",
+                (_, "Uncut Skill Gems") => "27 162 155",
+                _ => "200 200 200",
+            };
+            let label = match (s.gem, s.base) {
+                (0, "Gold") => format!("{} Gold", s.stack),
+                (0, _) => base.clone(),
+                (g, _) => format!("{base} (Level {g})"),
+            };
+            Some(PreviewItem {
+                label,
+                show,
+                font_size: value("SetFontSize").and_then(|v| v.split_whitespace().next()?.parse().ok()).unwrap_or(32),
+                text: value("SetTextColor").and_then(rgba).or_else(|| rgba(color))?,
+                background: value("SetBackgroundColor").and_then(rgba).unwrap_or_else(|| "rgba(0, 0, 0, 0.9)".into()),
+                border: value("SetBorderColor").and_then(rgba).unwrap_or_else(|| "rgba(0, 0, 0, 0)".into()),
+                beam: value("PlayEffect").and_then(|v| beam_color(v.split_whitespace().next()?)).map(str::to_owned),
+            })
+        })
+        .collect()
+}
+
+/// Ô giữ một bản NeverSink tải để xem trước.
+type Slot = Arc<Mutex<Option<Arc<String>>>>;
+/// Số bản tải thử giữ trong bộ nhớ, cũ nhất bỏ trước.
+const PREVIEW_KEEP: usize = 4;
+static SOURCES: Mutex<Vec<(String, Slot)>> = Mutex::new(Vec::new());
+
+/// Mỗi khoá có khoá riêng: hai lượt trùng khoá chỉ tải một lần. Tải lỗi thì ô vẫn trống, lần sau thử lại.
+fn cached(cache: &Mutex<Vec<(String, Slot)>>, key: String, fetch: impl FnOnce() -> Result<String, String>) -> Result<Arc<String>, String> {
+    let slot = {
+        let mut list = cache.lock().unwrap_or_else(|e| e.into_inner());
+        match list.iter().find(|(k, _)| *k == key) {
+            Some((_, s)) => s.clone(),
+            None => {
+                if list.len() >= PREVIEW_KEEP {
+                    list.remove(0);
+                }
+                list.push((key, Slot::default()));
+                list[list.len() - 1].1.clone()
+            }
+        }
+    };
+    let mut got = slot.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(src) = &*got {
+        return Ok(src.clone());
+    }
+    let src = Arc::new(fetch()?);
+    *got = Some(src.clone());
+    Ok(src)
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Preview {
+    /// true: đọc từ file đã cài; false: filter gốc tải thử, chưa gồm phần app thêm.
+    pub installed: bool,
+    pub items: Vec<PreviewItem>,
+}
+
+/// Xem các món mẫu hiện ra sao ở `area`. `installed`: mức, style, chặng đang chọn đúng là của bản đã cài.
+#[tauri::command]
+pub async fn filter_preview(area: u32, installed: bool, app: AppHandle) -> Result<Preview, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let Snapshot { strict, style, stages, .. } = config_snapshot(&app);
+        let name = installed_name(strict, &style, stages)?;
+        let path = game_dir(&app)?.join(name);
+        if installed && path.is_file() {
+            let src = std::fs::read_to_string(&path).map_err(|e| format!("không đọc được filter đã cài: {e}"))?;
+            return Ok(Preview { installed: true, items: preview(&src, area) });
+        }
+        let tag = latest_release(&app, false)?.tag;
+        let level = stages.map_or_else(|| strict.to_string(), |s| format!("{s:?}"));
+        let src = cached(&SOURCES, format!("{tag}|{level}|{style}"), || {
+            let body = match stages {
+                Some(s) => download_merged(&tag, s, &style)?,
+                None => download(&tag, strict, &style)?,
+            };
+            String::from_utf8(body).map_err(|_| "file filter tải về không đọc được".into())
+        })?;
+        Ok(Preview { installed: false, items: preview(&src, area) })
     })
     .await
     .map_err(|e| e.to_string())?
@@ -420,6 +664,94 @@ mod tests {
         );
         assert!(filter_file_name(7, "").is_err());
         assert!(filter_file_name(1, "../x").is_err());
+    }
+
+    #[test]
+    fn auto_name() {
+        assert_eq!(installed_name(3, "", None).unwrap(), "NeverSink's filter 2 - 3-STRICT.filter");
+        assert_eq!(installed_name(3, "", Some([2, 3, 4])).unwrap(), "NeverSink's filter 2 - AUTO.filter");
+        assert_eq!(installed_name(3, "COBALT", Some([2, 3, 4])).unwrap(), "NeverSink's filter 2 - AUTO (cobalt) .filter");
+        assert!(installed_name(3, "", Some([2, 7, 4])).is_err());
+    }
+
+    #[test]
+    fn preview_source_is_fetched_once() {
+        let cache = Mutex::new(Vec::new());
+        let calls = std::sync::atomic::AtomicUsize::new(0);
+        let get = |key: &str, ok: bool| {
+            cached(&cache, key.into(), || {
+                calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                std::thread::sleep(std::time::Duration::from_millis(20));
+                if ok { Ok(key.to_owned()) } else { Err("mạng".into()) }
+            })
+        };
+        let n = || calls.load(std::sync::atomic::Ordering::SeqCst);
+        assert!(get("a", false).is_err(), "lỗi không được giữ lại");
+        std::thread::scope(|s| {
+            s.spawn(|| get("a", true).unwrap());
+            s.spawn(|| get("a", true).unwrap());
+        });
+        assert_eq!(n(), 2);
+        for k in ["b", "c", "d", "e"] {
+            get(k, true).unwrap();
+        }
+        assert_eq!(*get("e", true).unwrap(), "e");
+        assert_eq!(n(), 6);
+        get("a", true).unwrap();
+        assert_eq!(n(), 7, "khoá cũ nhất đã bị bỏ");
+    }
+
+    #[test]
+    fn preview_reads_the_filter() {
+        let src = "Show # deco\n\tRarity Normal\n\tClass == \"Helmets\" \"Body Armours\"\n\tSetBorderColor 1 2 3\n\tContinue\n\n\
+Show # divine\n\tAreaLevel >= 65\n\tBaseType == \"Divine Orb\"\n\tSetFontSize 45\n\tSetTextColor 255 0 0 255 # red\n\tPlayEffect Red Temp\n\n\
+Hide # white\n\tRarity Normal\n\tClass == \"Body Armours\"\n\tSetFontSize 18\n\n\
+Show # drop\n\tDropLevel < 8\n\tBaseType == \"Crude Bow\"\n";
+        let at = |area| preview(src, area);
+        let get = |l: &[PreviewItem], n: &str| l.iter().find(|i| i.label == n).cloned();
+        let (low, high) = (at(40), at(80));
+        let divine = get(&high, "Divine Orb").unwrap();
+        assert_eq!((divine.font_size, divine.text.as_str(), divine.beam.as_deref()), (45, "rgba(255, 0, 0, 1)", Some("#ff4040")));
+        assert_eq!(get(&low, "Divine Orb").unwrap().font_size, 32, "khối chỉ áp ở map");
+        let body = get(&high, "Rusted Cuirass").unwrap();
+        assert!(!body.show && body.font_size == 18 && body.border == "rgba(1, 2, 3, 1)", "{body:?}");
+        // DropLevel chưa biết: không đoán.
+        assert!(get(&high, "Crude Bow").is_none());
+        assert!(get(&high, "Waystone (Tier 16)").is_some() && low.iter().all(|i| !i.label.starts_with("Waystone")));
+        assert_eq!(high.len(), SAMPLES.len() - 1);
+    }
+
+    #[test]
+    fn samples_are_real_items() {
+        for s in SAMPLES.iter().filter(|s| s.class != "Stackable Currency" && s.class != "Omen" && s.class != "Augment" && s.gem == 0 && s.base != WAYSTONE) {
+            assert!(crate::itemdb::group_of(s.base).is_some(), "{}", s.base);
+        }
+    }
+
+    /// Món mẫu với filter thật: `NS_DIR` chứa các file NeverSink.
+    #[test]
+    #[ignore]
+    fn preview_real() {
+        let dir = std::path::PathBuf::from(std::env::var("NS_DIR").unwrap());
+        let read = |n: &str| std::fs::read_to_string(dir.join(format!("{n}.filter"))).unwrap();
+        let (a, b, c) = (read("2-SEMI-STRICT"), read("3-STRICT"), read("4-VERY-STRICT"));
+        let srcs = [&a, &b, &c];
+        let parts: Vec<Stage> = srcs.iter().zip(STAGES).map(|(s, (from, to))| Stage { src: s, from, to }).collect();
+        let merged = autostrict::merge(&parts).unwrap();
+        // Phần VPoe2 thêm vẫn chạy trên file đã ghép: rune đang ẩn ở map thành hiện.
+        let rune = filterextra::Valued { kind: filterextra::Kind::Currency, base: "Desert Rune".into(), label: "Desert Rune".into(), ex: Some(50.0), ilvl: 0, mixed: false };
+        let rules = filterextra::Rules { min_ex: 5.0, white_only: true, skill_gem_min: 19, high_tier: true };
+        let (added, rep) = filterextra::inject(&merged, &[rune], &rules);
+        assert!(rep.white_only && rep.hidden.len() == 1, "{rep:?}");
+        for area in [70, 80] {
+            assert!(preview(&added, area).iter().any(|i| i.label == "Desert Rune" && i.show));
+        }
+        for (area, one) in [(40, &a), (70, &b), (80, &c)] {
+            assert_eq!(preview(&merged, area), preview(one, area));
+            for i in preview(&merged, area) {
+                println!("{area} {} {} {} {} {:?}", if i.show { "show" } else { "HIDE" }, i.label, i.font_size, i.text, i.beam);
+            }
+        }
     }
 
     #[test]

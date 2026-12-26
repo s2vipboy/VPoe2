@@ -34,7 +34,7 @@ export function shopMocks(bad: boolean, empty: boolean) {
           { kind: "explicit", text: "25% increased Movement Speed", tier: "P2" },
           { kind: "explicit", text: `+${55 + i} to maximum Life`, tier: "P3" },
           { kind: "explicit", text: "+28% to Fire Resistance", tier: "S4" },
-        ],
+        ], equip: [["Armour", 142 + i]] as [string, number][],
       }));
       return {
         cached: false, draft: a.draft, league: "Standard", searchId: "gia", url: "https://www.pathofexile.com/trade2/search/poe2/Standard/gia",

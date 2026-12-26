@@ -1,31 +1,60 @@
 <script setup lang="ts">
-import { locale } from "../../i18n";
-// Bây giờ: việc cần làm · đang ở đâu · nhân vật · phiên chơi (spec 26 §4).
-import { computed, onMounted, ref, watch } from "vue";
-import SessionTimeline from "../session/SessionTimeline.vue";
-import { api, fmtNum, prefsOf, xpStatus, type AppState, type BuildView, type GamedataChanges, type LogSnapshot } from "../../api";
-import Tip from "../ui/Tip.vue";
-import Term from "../ui/Term.vue";
-import Ago from "../ui/Ago.vue";
-import NoticeStack, { type NoticeItem } from "../ui/NoticeStack.vue";
-import Empty from "../ui/Empty.vue";
-import Icon from "../icons/Icon.vue";
-import GemIcon from "../gems/GemIcon.vue";
-import CharacterCard from "../home/CharacterCard.vue";
-import DeathCard from "../home/DeathCard.vue";
-import { buildRev } from "../../statsStore";
+// Bây giờ (spec 35): nhân vật đang chơi. Đồ và chỉ số · Skill · Cây passive · Nhật ký map. Build mục tiêu nằm ở mục Build.
+import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { api, prefsOf, xpStatus, type AppState, type BuildView, type GamedataChanges, type LogSnapshot } from "../../api";
+import { character, loadCharacter, whole } from "../../characterStore";
+import { mainSkillOf } from "../../character";
+import { gemInfo } from "../../gems";
+import { nowStats } from "../../statsStore";
 import { firstStepText } from "../../levelingGuide";
 import { findArea, nextArea } from "../../campaign";
 import { changeCount, gdStatus, gdUnseen } from "../../gamedata";
 import { goTo } from "../../nav";
+import { gemVi } from "../../terms";
+import { useVisited } from "../../visited";
+import CharacterImport from "../now/CharacterImport.vue";
+import GearDoll from "../gear/GearDoll.vue";
+import SkillGroups from "../gems/SkillGroups.vue";
+import PassiveTree from "../PassiveTree.vue";
+import JournalPage from "../session/JournalPage.vue";
+import StatsPanel from "../stats/StatsPanel.vue";
+import StatsTable from "../stats/StatsTable.vue";
+import Ago from "../ui/Ago.vue";
+import Empty from "../ui/Empty.vue";
+import NoticeStack, { type NoticeItem } from "../ui/NoticeStack.vue";
+import Term from "../ui/Term.vue";
+import Tip from "../ui/Tip.vue";
 
-const props = defineProps<{ state: AppState; build: BuildView | null; buildError?: string | null; snapshot: LogSnapshot | null }>();
+const props = defineProps<{ active: boolean; sub: string; state: AppState; build: BuildView | null; buildError?: string | null; snapshot: LogSnapshot | null }>();
 const emit = defineEmits<{ (e: "sync"): void; (e: "refresh"): void }>();
+const seen = useVisited(() => (props.active ? props.sub : null));
 
+const st = computed(() => props.snapshot?.state ?? null);
 // Client.txt 1.0 có thể chỉ ghi mã vùng ("G1_town") mà không có "You have entered …" → lấy tên từ lộ trình.
 const zoneName = computed(() => st.value?.zone ?? findArea(st.value)?.area.name ?? null);
-// Level nhân vật thật (Client.txt) trước, level của build PoB sau.
-const whoLevel = computed(() => st.value?.charLevel ?? props.build?.measured.level ?? null);
+
+// ---- Nhân vật ----
+const isSupport = (n: string) => gemInfo(n)?.support ?? false;
+const skills = computed(() => whole.value?.skills ?? []);
+const mainSkill = computed(() => mainSkillOf(skills.value, isSupport));
+const level = computed(() => Math.max(whole.value?.level ?? 0, st.value?.charLevel ?? 0) || null);
+/** Đã lên level từ lúc nạp: đồ, gem, cây ở đây có thể cũ. */
+const behind = computed(() => {
+  const a = whole.value?.level, b = st.value?.charLevel;
+  return a && b && b > a ? b - a : 0;
+});
+/** Gem 1.0 mới mà mã của poe.ninja không ghi: nhóm chỉ còn support. */
+const lost = computed(() => skills.value.filter((g) => g.enabled && g.gems.every((x) => isSupport(x.name))).length);
+/** Người chơi vừa bấm nạp: đo luôn, khỏi phải bấm thêm. */
+const stats = ref<InstanceType<typeof StatsTable> | null>(null);
+async function measureNew() {
+  await loadCharacter();
+  await nextTick();
+  void stats.value?.run();
+}
+watch([() => character.value?.at, () => props.build], () => { nowStats.err.value = null; });
+const who = computed(() => [whole.value?.ascendancy ?? whole.value?.class ?? st.value?.charClass ?? "Nhân vật", level.value && `lv ${level.value}`].filter(Boolean).join(", "));
+const tree = computed(() => (whole.value?.tree ? [whole.value.tree] : []));
 
 // ---- Cần làm: mỗi dòng một nút sửa ngay tại chỗ ----
 const todoErr = ref<string | null>(null);
@@ -58,13 +87,6 @@ function openQuest() {
   api.panelOpen("quest").catch((e) => { todoErr.value = String(e); });
 }
 
-const st = computed(() => props.snapshot?.state ?? null);
-const session = computed(() => props.snapshot?.session ?? null);
-
-const TL_KEY = "home.timelineOpen";
-const tlOpen = ref(localStorage.getItem(TL_KEY) === "1");
-watch(tlOpen, (v) => localStorage.setItem(TL_KEY, v ? "1" : "0"));
-
 const xp = computed(() => {
   const s = st.value;
   if (!s || s.charLevel == null || s.areaLevel == null) return null;
@@ -74,14 +96,6 @@ const xp = computed(() => {
   const tip = `Chênh ${r.diff >= 0 ? "+" : ""}${r.diff} (ngưỡng an toàn ±${r.safe}). Công thức PoE1, chưa xác nhận cho PoE2.`;
   return { label, color, tip };
 });
-
-const stage = computed(() => {
-  const i = props.snapshot?.stageIndex;
-  if (i == null || !props.build) return null;
-  return props.build.stages[i] ?? null;
-});
-const stageGems = computed(() => stage.value?.gems[0] ?? []);
-
 const next = computed(() => {
   const s = st.value;
   if (!s?.zone) return null;
@@ -89,65 +103,6 @@ const next = computed(() => {
   if (step) return step;
   const n = nextArea(findArea(s));
   return n ? n.area.name : null;
-});
-
-const resTile = computed(() => {
-  const r = props.build?.measured.resists;
-  if (!r || (r.fire == null && r.cold == null && r.lightning == null && r.chaos == null)) return null;
-  const missing: { k: string; d: number }[] = [];
-  for (const [k, v] of [["Fire", r.fire], ["Cold", r.cold], ["Lightning", r.lightning]] as const) {
-    if (v != null && v < 75) missing.push({ k, d: v - 75 });
-  }
-  if (r.chaos != null && r.chaos < 0) missing.push({ k: "Chaos", d: r.chaos });
-  missing.sort((a, b) => a.d - b.d);
-  if (!missing.length) return { value: "OK", sub: "75%", state: "ok" as const, missing: "" };
-  const miss = missing.map((m) => `${m.k === "Lightning" ? "Light" : m.k} ${m.d}`.replace("-", "−")).join(" · ");
-  const names = new Set(missing.map((m) => m.k));
-  const vals = { Fire: r.fire, Cold: r.cold, Lightning: r.lightning } as Record<string, number | null | undefined>;
-  const okList = ["Fire", "Cold", "Lightning"]
-    .filter((k) => !names.has(k) && vals[k] != null)
-    .map((k) => `${k === "Lightning" ? "Light" : k} ${vals[k]}`);
-  return { value: "Thiếu", sub: okList.join(" · "), state: "bad" as const, missing: miss };
-});
-
-const spirit = computed(() => props.build?.measured.spiritFree ?? null);
-
-function mmss(sec: number | null | undefined) {
-  if (sec == null) return "?";
-  const s = Math.round(sec);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-}
-// Thời gian phiên = từ lúc bắt đầu tới sự kiện cuối trong Client.txt (không tới "bây giờ":
-// log cũ hoặc đã thoát game thì đếm tới hiện tại sẽ sai).
-const lastEventMs = computed(() => {
-  const s = session.value;
-  if (!s) return NaN;
-  const stamps = [
-    ...(s.events ?? []).map((e) => e.at),
-    ...s.maps.map((m) => m.enteredAt),
-    st.value?.zoneAt,
-    st.value?.levelAt,
-  ];
-  let best = NaN;
-  for (const a of stamps) {
-    const t = a ? new Date(a).getTime() : NaN;
-    if (!Number.isNaN(t) && !(t <= best)) best = t;
-  }
-  return best;
-});
-const elapsed = computed(() => {
-  const t = session.value?.startedAt ? new Date(session.value.startedAt).getTime() : NaN;
-  const end = lastEventMs.value;
-  if (Number.isNaN(t) || Number.isNaN(end)) return "?";
-  const min = Math.max(0, Math.floor((end - t) / 60000));
-  return min >= 60 ? `${Math.floor(min / 60)}h${String(min % 60).padStart(2, "0")}` : `${min}m`;
-});
-function hm(ms: number) {
-  return Number.isNaN(ms) ? "?" : new Date(ms).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", hour12: false });
-}
-const elapsedTip = computed(() => {
-  const s = session.value?.startedAt ? new Date(session.value.startedAt).getTime() : NaN;
-  return `Phiên: ${hm(s)} → ${hm(lastEventMs.value)} (sự kiện cuối)`;
 });
 
 const gdChanges = ref<GamedataChanges | null>(null);
@@ -167,7 +122,7 @@ const todos = computed<NoticeItem[]>(() => {
   if (props.buildError) out.push({ key: "build", kind: "error", text: props.buildError, action: "Chọn build", run: () => goTo("build:library") });
   if (!c.clientLogPath) out.push({ key: "log", kind: "warn", text: "Chưa nối Client.txt nên chưa biết bạn đang ở đâu", action: "Chọn file", run: pickLog });
   if (props.state.hotkeyErrors.length) out.push({ key: "keys", kind: "warn", text: `${props.state.hotkeyErrors.length} phím tắt bị app khác giữ`, action: "Sửa phím", run: () => goTo("settings:keys") });
-  if (!props.build && !props.buildError) out.push({ key: "build", kind: "warn", text: "Chưa chọn build", action: "Chọn build", run: () => goTo("build:library") });
+  if (!props.build && !props.buildError) out.push({ key: "build", kind: "warn", text: "Chưa chọn build mục tiêu", action: "Chọn build", run: () => goTo("build:library") });
   if (c.clientLogPath && !c.autoFollow) out.push({ key: "follow", kind: "info", text: "Tự theo dõi Client.txt đang tắt", action: "Bật", run: followLog });
   if (gdUnseen.value) {
     const touched = gdChanges.value?.touched.length;
@@ -181,82 +136,87 @@ const todos = computed<NoticeItem[]>(() => {
 </script>
 
 <template>
-  <div class="now">
-    <section v-if="todos.length || todoErr">
-      <h2>Cần làm</h2>
-      <NoticeStack :items="todos" />
-      <div v-if="todoErr" class="error">{{ todoErr }}</div>
-    </section>
+  <div class="page">
+    <div v-show="sub === 'here'" class="now">
+      <section v-if="todos.length || todoErr">
+        <NoticeStack :items="todos" />
+        <div v-if="todoErr" class="error">{{ todoErr }}</div>
+      </section>
 
-    <section>
-      <h2>Đang ở</h2>
-      <div class="line">
-        <b class="zone">{{ zoneName ?? "Chưa biết vùng" }}</b>
-        <span v-if="st?.areaLevel != null" class="dim">vùng lv {{ st.areaLevel }}</span>
-        <span v-if="st?.charName || whoLevel != null" class="dim">{{ st?.charName ?? "Nhân vật" }}<template v-if="whoLevel != null"> lv {{ whoLevel }}</template></span>
-        <Tip v-if="xp" :text="xp.tip"><span :style="{ color: xp.color }">{{ xp.label }}</span></Tip>
-      </div>
-      <div v-if="next">Tiếp: <b>{{ next }}</b></div>
-      <div v-if="stageGems.length" class="gems"><GemIcon v-for="g in stageGems" :key="g" :name="g" :size="28" /></div>
-      <div class="acts">
-        <button class="primary" @click="openQuest">Mở bảng Nhiệm vụ</button>
-        <button @click="goTo('settings:keys')">Bật/tắt bảng</button>
-        <button v-if="state.config.clientLogPath" @click="emit('sync')">Đọc Client.txt</button>
-        <button @click="api.showWindow('item')">Kiểm giá<template v-if="state.config.hotkeys.price"> ({{ state.config.hotkeys.price }})</template></button>
-        <span v-if="snapshot" class="dim small">{{ snapshot.live ? "Đang theo dõi" : "Đọc" }} <Ago :at="snapshot.readAt" /></span>
-      </div>
-    </section>
+      <section class="where">
+        <span class="line">
+          <span class="dim">Đang ở</span> <b :title="snapshot?.live ? 'Đang theo dõi Client.txt' : undefined">{{ zoneName ?? "Chưa biết vùng" }}</b>
+          <span v-if="st?.areaLevel != null" class="dim">lv {{ st.areaLevel }}</span>
+          <Tip v-if="xp" :text="xp.tip"><span :style="{ color: xp.color }">{{ xp.label }}</span></Tip>
+          <template v-if="next"><span class="dim">Tiếp</span> <b>{{ next }}</b></template>
+          <span v-if="snapshot && !snapshot.live" class="dim">đọc <Ago :at="snapshot.readAt" /></span>
+        </span>
+        <span class="acts">
+          <button v-if="state.config.clientLogPath && !snapshot?.live" type="button" @click="emit('sync')">Đọc Client.txt</button>
+          <button type="button" title="Mở bảng Nhiệm vụ" @click="openQuest">Nhiệm vụ</button>
+          <button type="button" @click="api.showWindow('item')">{{ `Kiểm giá ${state.config.hotkeys.price ?? ""}`.trim() }}</button>
+        </span>
+      </section>
 
-    <section>
-      <h2>Nhân vật</h2>
-      <Empty v-if="!build" icon="sword" text="Chọn build để xem DPS, EHP, kháng" action="Chọn build" @action="goTo('build:library')" />
+      <section v-if="!character" class="pane focus none">
+        <h2>Chưa có nhân vật của bạn</h2>
+        <p class="dim">Nạp nhân vật của bạn để thấy đồ, chỉ số, skill và cây passive hiện tại.</p>
+        <CharacterImport :who="null" :active="false" @loaded="measureNew" />
+        <p class="dim">Hoặc trỏ vào một món trong game, bấm {{ state.config.hotkeys.price || "phím Kiểm giá" }} rồi chọn "Tôi đang mặc món này".</p>
+      </section>
       <template v-else>
-        <div class="line stats" role="button" tabindex="0" title="Xem chỉ số đầy đủ" @click="goTo('build:stats')">
-          <span><Term en="DPS" /> <b>{{ fmtNum(build.measured.dps) }}</b></span>
-          <span><Term en="EHP" /> <b>{{ fmtNum(build.measured.ehp) }}</b></span>
-          <span><Term en="Resist" :vi="null" />
-            <b v-if="resTile?.state === 'bad'" class="low">{{ resTile.missing }}</b>
-            <b v-else :class="{ ok: resTile?.state === 'ok' }">{{ resTile?.value ?? "—" }}</b></span>
-          <span><Term en="Spirit" /> <b :class="{ low: spirit != null && spirit < 0 }">{{ spirit ?? "—" }}</b></span>
+        <div v-if="character.worn" class="warnbox">Mới biết {{ character.gear.length }} món bạn đã bấm "Tôi đang mặc món này", chỉ số còn lại tính theo build mục tiêu. Nạp cả nhân vật để có đủ đồ, skill và cây passive.</div>
+        <div v-else-if="behind" class="warnbox">Bạn đã lên {{ behind }} level từ lúc nạp. Bấm Nạp lại để có đồ và cây mới.</div>
+        <CharacterImport :who="character" :active="active && sub === 'here'" @loaded="measureNew" />
+        <div class="cols">
+          <section class="pane">
+            <GearDoll :gear="character.gear" :other="build?.gear.length ? build.gear : null" mode="now" :partial="!!character.worn">
+              <h2>{{ who }}</h2>
+              <div v-if="mainSkill" class="dim"><Term :en="mainSkill" :vi="gemVi(mainSkill)" /></div>
+            </GearDoll>
+          </section>
+          <section class="pane"><h2>Chỉ số</h2><StatsTable ref="stats" who :build="build" /></section>
         </div>
-        <div v-if="build.measured.redText.length" class="warnbox" :title="build.measured.redText.join('\n')">
-          {{ build.measured.redText.length }} cơ chế PoB2 chưa mô phỏng
-        </div>
-        <CharacterCard :char-level="st?.charLevel" :build-key="buildRev" />
+        <StatsPanel v-if="nowStats.sheet.value" :sheet="nowStats.sheet.value" />
+        <p class="dim">Vừa đổi một món: trỏ vào món đó trong game, bấm {{ state.config.hotkeys.price || "phím Kiểm giá" }} rồi chọn "Tôi đang mặc món này".</p>
       </template>
-    </section>
+    </div>
 
-    <DeathCard v-if="session?.deaths" :events="session.events ?? []" :has-build="!!build" />
+    <div v-if="seen.has('skills')" v-show="sub === 'skills'">
+      <Empty v-if="!skills.length" icon="search" text="Chưa biết bạn đang dùng gem nào" action="Nạp nhân vật" @action="goTo('now:here')" />
+      <template v-else>
+        <div v-if="lost" class="warnbox">{{ lost }} nhóm thiếu skill chính: nguồn chưa nhận ra gem mới của bản 1.0. Xuất mã từ PoB2 rồi nạp lại nếu cần đủ.</div>
+        <SkillGroups :groups="skills" :spirit-free="nowStats.sheet.value?.spiritUnreserved ?? null" :spirit-total="nowStats.sheet.value?.spirit ?? null" :main-skill="mainSkill" />
+      </template>
+    </div>
 
-    <section v-if="session">
-      <h2>Phiên chơi</h2>
-      <div class="line">
-        <Tip :text="elapsedTip"><span>Thời gian <b>{{ elapsed }}</b></span></Tip>
-        <span>Map <b>{{ session.mapsCount }}</b></span>
-        <span>Trung bình <b>{{ mmss(session.avgMapSeconds) }}</b></span>
-        <span>Chết <b :class="{ low: session.deaths > 0 }">{{ session.deaths }}</b></span>
-        <span>Lên level <b>{{ session.levelUps }}</b></span>
-      </div>
-      <button type="button" class="jbtn" @click="goTo('now:journal')">Nhật ký map</button>
-      <button type="button" class="fold" :aria-expanded="tlOpen" @click="tlOpen = !tlOpen">
-        <Icon :name="tlOpen ? 'chevron-down' : 'chevron-right'" :size="14" /> Dòng thời gian
-      </button>
-      <SessionTimeline v-if="tlOpen" :events="session.events ?? []" :sync-key="state.config.hotkeys.levelSync" />
-    </section>
+    <!-- Cây vẽ theo cỡ khung: dựng lại mỗi lần mở. -->
+    <div v-if="sub === 'tree' && active">
+      <Empty v-if="!tree.length" icon="search" text="Chưa biết cây passive của bạn" action="Nạp nhân vật" @action="goTo('now:here')" />
+      <div v-else class="tree"><PassiveTree :specs="tree" /></div>
+    </div>
+
+    <div v-if="seen.has('journal')" v-show="sub === 'journal'">
+      <JournalPage :active="active && sub === 'journal'" :has-log="!!state.config.clientLogPath" :has-build="!!build || !!character" :sync-key="state.config.hotkeys.levelSync" :snapshot="snapshot" />
+    </div>
   </div>
 </template>
 
 <style scoped>
-.now { display: flex; flex-direction: column; gap: var(--s5); max-width: 860px; }
-h2 { margin: 0 0 var(--s2); }
-.line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4); font-variant-numeric: tabular-nums; }
-.zone { font-size: var(--fs-l); }
-.stats { cursor: pointer; border-radius: 6px; }
-.stats:hover { background: var(--hover); }
-.stats b { font-size: var(--fs-l); margin-left: var(--s1); }
-.gems { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
-.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s3); }
-.small { font-size: var(--fs-s); }
-.jbtn { margin: var(--s2) var(--s2) 0 0; }
-.fold { display: inline-flex; align-items: center; gap: var(--s1); margin-top: var(--s2); background: transparent; border-color: transparent; color: var(--dim); }
+.page { flex: 1 0 auto; display: flex; flex-direction: column; }
+.page > * { width: 100%; }
+.now { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--s3); }
+p { margin: 0; }
+.where { display: flex; align-items: center; justify-content: space-between; gap: var(--s1) var(--s3); }
+.line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); min-width: 0; }
+.acts { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s1) var(--s2); }
+.none { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2); padding: var(--s5); text-align: center; }
+.none > .ci { width: 100%; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(min-content, 1fr); gap: var(--s3); }
+.cols > .pane { display: flex; flex-direction: column; }
+.tree { height: max(420px, calc(100vh / var(--zoom, 1) - 120px)); display: flex; flex-direction: column; }
+@container (max-width: 600px) {
+  .where { flex-wrap: wrap; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+}
 </style>

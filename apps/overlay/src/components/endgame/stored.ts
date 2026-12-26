@@ -1,6 +1,6 @@
 // Trạng thái nhớ trong localStorage, dùng chung trong cửa sổ và đồng bộ giữa bảng với cửa sổ chính.
 import { ref, watch, type Ref } from "vue";
-import type { Effects } from "../../endgame";
+import type { Effects, Section } from "../../endgame";
 
 function stored<T>(key: string, init: T): Ref<T> {
   const read = (): T => {
@@ -20,9 +20,7 @@ function stored<T>(key: string, init: T): Ref<T> {
   return v;
 }
 
-export const tab = stored<string>("endgame.tab", "progress");
-export const farmSeg = stored<string>("endgame.farmSeg", "farms");
-export const trialSeg = stored<"sekhemas" | "chaos">("endgame.trialSeg", "sekhemas");
+export const section = stored<Section>("endgame.section", "progress");
 /** mục đang mở/đóng theo người dùng */
 export const open = stored<Record<string, boolean>>("endgame.open", {});
 

@@ -2,7 +2,7 @@
 
 [English](guide.md) · **Tiếng Việt** · [Về trang chính](../README.vi.md)
 
-**Mục lục:** [10 phút đầu tiên](#10-phút-đầu-tiên) · [Nhờ AI dựng build](#nhờ-ai-dựng-build) · [Kiểm giá một món](#kiểm-giá-một-món-alte) · [Dịch món](#dịch-món-altd) · [Craft một món](#craft-một-món) · [Nên nâng ô nào trước](#nên-nâng-ô-nào-trước) · [Chợ](#chợ-altm) · [Trade với khách](#trade-với-khách-altt) · [Bảng hướng dẫn trong game](#bảng-hướng-dẫn-trong-game-alt1-đến-alt4) · [Tìm nhanh](#tìm-nhanh-altf) · [Item filter và lọc kho](#item-filter-và-lọc-kho) · [Khi game có patch mới](#khi-game-có-patch-mới) · [Bảng phím](#bảng-phím) · [Gặp trục trặc](#gặp-trục-trặc)
+**Mục lục:** [10 phút đầu tiên](#10-phút-đầu-tiên) · [Nhờ AI dựng build](#nhờ-ai-dựng-build) · [Kiểm giá một món](#kiểm-giá-một-món-alte) · [Craft một món](#craft-một-món) · [Tìm hiệu ứng](#tìm-hiệu-ứng) · [Nên nâng ô nào trước](#nên-nâng-ô-nào-trước) · [Chợ](#chợ-altm) · [Trade với khách](#trade-với-khách-altt) · [Bảng hướng dẫn trong game](#bảng-hướng-dẫn-trong-game-alt1-đến-alt4) · [Tìm nhanh](#tìm-nhanh-altf) · [Item filter và lọc kho](#item-filter-và-lọc-kho) · [Khi game có patch mới](#khi-game-có-patch-mới) · [Bảng phím](#bảng-phím) · [Gặp trục trặc](#gặp-trục-trặc)
 
 Ảnh trong bài dùng dữ liệu mẫu, không phải giá thật.
 
@@ -17,9 +17,15 @@
 
 Lần đầu so món, app có thể liệt kê vài hiệu ứng của build mà pob2 chưa tính được. Đọc qua rồi bấm **Tôi hiểu, cứ tính**. App nhớ lựa chọn này.
 
+**Bây giờ và Build:** mục **Bây giờ** là nhân vật bạn đang chơi: đồ đang mặc kèm rune trong ổ, chỉ số, skill, cây passive. Dán link poe.ninja ở đó, lần sau chỉ bấm **Nạp lại**. Mục **Build** là mục tiêu: **Tổng quan** đặt đồ của build cạnh bảng chỉ số, món bạn đã có thì có dấu tick; **Skill** và **Cây passive** chỉ ra phần còn thiếu. Rê chuột lên một món để đọc chỉ số, bấm vào để so với món cùng ô.
+
+<img src="images/now-vi.webp" width="560" alt="Trang Bây giờ: đồ đang mặc và bảng chỉ số so với mục tiêu">
+
+**Bảng chỉ số** có ba cột: **Bây giờ**, **Mục tiêu**, **Còn cách**. Kháng dưới 75% và Spirit âm hiện màu đỏ.
+
 ## Nhờ AI dựng build
 
-<img src="images/ai-vi.png" width="560" alt="Thẻ Nhờ AI dựng build trong app">
+<img src="images/ai-vi.webp" width="560" alt="Thẻ Nhờ AI dựng build trong app">
 
 Codex, Antigravity và vài AI khác chạy được pob2 ngay trên máy bạn: bỏ điểm passive thừa, lấy node mạnh hơn, đo lại sau mỗi bước. VPoe2 soạn sẵn câu lệnh để AI làm đúng việc và đỡ tốn hạn mức.
 
@@ -27,60 +33,72 @@ Vào **Build → Chọn build**, bấm mở thẻ **Nhờ AI dựng build**. T�
 
 ## Kiểm giá một món (`Alt+E`)
 
-<img src="images/price-vi.png" width="330" alt="Cửa sổ Kiểm giá">
+<img src="images/price-vi.webp" width="330" alt="Cửa sổ Kiểm giá">
 
 Rê chuột vào món đồ, bấm `Alt+E`. Không cần bấm vào món.
 
+1. **Đọc món.** Mỗi dòng có câu tiếng Việt bên dưới; từ gạch chân thì bấm vào để xem giải thích. **P1** là Prefix tier 1, **S2** là Suffix tier 2; rê chuột lên đó để xem mọi tier.
+2. **Chọn dòng để tìm.** Bấm vào một dòng để tìm theo dòng đó (dòng xanh), sửa min và max bên phải. App chọn sẵn những dòng thường quyết định giá. Vũ khí tìm theo DPS, giáp tìm theo Armour, Evasion, Energy Shield.
+3. **Bấm Tìm giá.** Mỗi lần bấm là một lượt tìm trên chợ chính thức.
+
 | Bạn thấy | Ý nghĩa |
 |---|---|
-| Thẻ kết luận trên cùng | Nên mặc, giữ để craft, bán hay bỏ, kèm lý do |
-| DPS, EHP, Life đổi bao nhiêu | So với món bạn đang mặc ở ô đó, do pob2 tính |
-| **Tìm giá** | Tìm món tương tự trên chợ chính thức. Mỗi lần bấm là một lượt tìm |
-| **Bộ lọc** | Tick chỉ số muốn giữ khi tìm, sửa min và max |
-| **Mua** / **Hỏi mua** | Tin mua ngay thì mở trang chợ để bạn tự bấm mua. Tin hẹn gặp thì gửi một tin nhắn cho người bán |
-| **Tôi đang mặc món này** | Thay đúng một ô trong đồ đang so. Bấm nhầm thì **Hoàn tác** |
-| **Build khác dùng được** | Món này có hợp build nào bạn đã lưu không |
+| Số to | **Giá thường gặp**: giá giữa của 5 giá rẻ nhất, mỗi người bán tính một giá, đã bỏ tin mồi |
+| **So với món này** | Tin đó hơn (▲) và kém (▼) món của bạn mấy dòng. Rê chuột lên tin để xem từng dòng, xanh là hơn, đỏ là kém |
+| **Mua ngay** | Tin Instant Buyout: mở trang chợ để bạn tự bấm mua |
+| **Gặp mua** | Tin In Person: gửi một tin nhắn cho người bán |
+| Dòng cuối | Thay món đang mặc bằng món này thì DPS, EHP, Life đổi bao nhiêu, do pob2 tính |
+| Nút ⋯ | Tôi đang mặc món này, Thêm vào kho, Theo dõi giá, Luôn hiện base này trong filter, Craft tiếp món này |
+
+<img src="images/compare-vi.webp" width="360" alt="Bảng so từng dòng giữa món của người bán và món của bạn">
+
+Khi đang chơi, cửa sổ mở cạnh Inventory hoặc Stash và game không mất tiêu điểm: tiếng không tắt, nhân vật vẫn điều khiển được. Bấm vào game hoặc Esc thì cửa sổ tự đóng, bấm ghim thì giữ lại. Cửa sổ chỉ mượn bàn phím lúc bạn gõ vào ô. Muốn như cũ thì tắt **Kiểm giá không làm game mất tiêu điểm** ở **Cài đặt → Chung**.
 
 Cùng phím đó dùng cho loại khác:
-- **Currency, rune, essence:** hiện giá theo poe.ninja, 1 Divine đổi được bao nhiêu viên, có nút thêm vào kho.
+- **Currency, rune, essence:** công dụng, giá theo poe.ninja, có nút thêm vào kho.
 - **Unique:** hiện giá poe.ninja ngay. Chưa nhận dạng thì liệt kê các unique có thể.
 - **Waystone:** **Chạy được**, **Cẩn thận** hoặc **Bỏ**, kèm mod nào nguy hiểm với build của bạn.
 
-**Mẹo:** bấm nhanh qua nhiều món cũng được, app bỏ các món trước và chỉ tính món cuối.
+**Mẹo:** bấm nhanh qua nhiều món cũng được, app bỏ các món trước và chỉ tính món cuối. Món vừa soi nằm lại trong clipboard, như khi bạn tự bấm Ctrl+C.
 
-## Dịch món (`Alt+D`)
-
-<img src="images/translate-vi.png" width="420" alt="Bảng Dịch món: dòng tiếng Anh, bên dưới là câu tiếng Việt">
-
-Rê chuột vào món đồ, bấm `Alt+D`. Mỗi dòng chỉ số có câu tiếng Việt bên dưới. Từ có gạch chân thì bấm vào để xem giải thích. Phím này không kiểm giá; muốn xem giá thì bấm **Kiểm giá món này**.
-
-Câu tiếng Việt cũng hiện ở các chỗ khác trong app:
-- **Cây passive:** bấm vào một node, thẻ của node đứng yên để bạn đọc và bấm từ khoá.
-- **Build → Skill:** bấm tên gem để xem chỉ số theo level của gem.
-
-Vài câu ít gặp chưa có bản dịch, app để nguyên tiếng Anh.
+Không cần câu tiếng Việt thì tắt **Tiếng Việt bên cạnh thuật ngữ** ở Cài đặt → Chung.
 
 ## Craft một món
 
-1. `Alt+E` lên một base trắng (Normal) hoặc Magic.
-2. App xếp các mod đáng săn cho build của bạn, ghi mỗi mod tăng bao nhiêu DPS, EHP. Tick những mod bạn muốn, tối đa 3 Prefix và 3 Suffix.
-3. Bấm **Cách craft**. Sau khoảng 10 giây có các lộ trình: dùng currency nào, theo thứ tự nào, tỉ lệ trúng từng bước và chi phí thường gặp.
-4. Bấm **Giá mua sẵn** để so với việc mua luôn.
-5. Base đáng giữ thì bấm **Luôn hiện base này**: item filter sẽ không ẩn nó nữa (có tác dụng từ lần cài filter sau).
+<img src="images/craft-vi.webp" width="560" alt="Bàn craft: món và các bước bên trái, currency bên phải">
 
-Tỉ lệ là **ước tính**: GGG chưa công bố trọng số mod của bản 1.0.
+**Đi từng bước (Đồ → Craft).** Bạn thử trên bản sao của món, app không làm gì trong game.
+
+1. Ctrl+C món trong game rồi bấm **Lấy món vừa copy**. Hoặc `Alt+E` rồi ⋯ → **Craft tiếp món này**. Cũng có thể bắt đầu từ một base trắng.
+2. Chọn cách craft bên phải: Orb, Omen, Essence, Desecrate, Socket, hoặc Instill cho Amulet. Cách chưa dùng được thì mờ đi và ghi lý do.
+3. App hiện các mod có thể ra và tỉ lệ từng tier. Bấm tier bạn muốn thử. Với Chaos Orb và Orb of Annulment, bấm mod bị mất trước.
+4. Bên trái cộng dồn tiền từng bước. Dừng tay khoảng một giây thì pob2 đo món đó so với món đang mặc.
+
+Bấm nhầm thì **Lùi 1 bước**. **Lưu** để mở lại sau ở **Đã lưu**.
+
+**Để pob2 tìm cách giúp.** Bấm **Tìm lộ trình**, chọn base và các mod cần. pob2 đưa ra các lộ trình kèm chi phí; **Thử mọi cách** chơi thử từng cách trên hàng nghìn base trắng, mất tới khoảng một phút.
+
+**Base này có đáng craft không?** `Alt+E` lên một base trắng hoặc Magic: app xếp các mod đáng săn cho build của bạn, ghi mỗi mod tăng bao nhiêu DPS, EHP.
+
+Tỉ lệ luôn là **ước tính**: GGG chưa công bố trọng số mod. Vài thứ pob2 chưa mô phỏng được: Desecrate trên món đã đủ mod, Quality từ Catalyst, và các Essence of the Abyss, Hysteria, Delirium, Horror, Insanity.
+
+## Tìm hiệu ứng
+
+Vào **Đồ → Tìm hiệu ứng**, gõ thứ bạn cần, ví dụ `fire resistance` hoặc `kháng lửa`. App liệt kê rune, soul core, idol và unique có hiệu ứng đó kèm giá poe.ninja. Lọc thêm theo ô đồ, số tiền và level. Với unique, **Xem tin rẻ nhất** là một lượt tìm trên chợ.
 
 ## Nên nâng ô nào trước
 
-<img src="images/upgrade-vi.png" width="560" alt="Danh sách ô nên nâng, xếp theo mức tăng">
+<img src="images/upgrade-vi.webp" width="560" alt="Danh sách ô nên nâng, xếp theo mức tăng">
 
-1. **Build → Nâng cấp → Nên nâng ô nào trước?** App thử từng ô ngay trên máy, khoảng 10 giây mỗi ô, rồi xếp theo mức tăng.
-2. Bấm vào một ô để tính trọng số: chỉ số nào đáng tiền nhất cho ô đó.
-3. Đặt ngân sách rồi tìm. App chấm 10 món đắt nhất vẫn trong ngân sách. Kết quả xếp theo mức tăng, hoặc theo mức tăng trên mỗi Exalted.
+1. **Build → Nâng cấp → Nên nâng ô nào trước?** pob2 thử từng ô ngay trên máy, khoảng 10 giây mỗi ô: thay bằng món của build, và thay bằng một món Rare khá. Số của từng ô không cộng lại được, vì mỗi lần chỉ thay một món.
+2. Bấm **Tìm món** ở một ô để xem chỉ số nào đáng tiền nhất cho ô đó.
+3. Đặt ngân sách rồi tìm. App chấm 10 món đắt nhất vẫn trong ngân sách. Kết quả xếp theo mức tăng, hoặc theo mức tăng trên mỗi Exalted, và có nút mua ngay tại đó.
+
+Trang này còn hai tab: **So một món** (dán món bất kỳ để so) và **Instill Amulet** (passive nào đáng Instill nhất, cần ba emotion nào).
 
 ## Chợ (`Alt+M`)
 
-<img src="images/shop-vi.png" width="380" alt="Bảng Chợ với danh sách tin">
+<img src="images/shop-vi.webp" width="380" alt="Bảng Chợ với danh sách tin">
 
 - **Tìm món:** gõ tên món, base hoặc loại đồ, thêm chỉ số, đặt giá tối đa, bấm **Tìm**.
 - **Đổi currency:** xem tỉ giá và người đổi.
@@ -90,7 +108,7 @@ Bạn không cần đăng nhập, và app không bao giờ hỏi mật khẩu.
 
 ## Trade với khách (`Alt+T`)
 
-<img src="images/trade-vi.png" width="360" alt="Bảng Trade, mỗi khách một thẻ">
+<img src="images/trade-vi.webp" width="360" alt="Bảng Trade, mỗi khách một thẻ">
 
 Cần bật **Tự theo dõi Client.txt** (Cài đặt → Game). Có người nhắn mua, bảng tự hiện một thẻ: món gì, giá bao nhiêu, nằm ở đâu trong kho.
 
@@ -108,46 +126,48 @@ Mỗi lần bấm chỉ gửi đúng **một** dòng chat. App không bao giờ 
 
 ## Bảng hướng dẫn trong game (`Alt+1` đến `Alt+4`)
 
-<img src="images/endgame-vi.png" width="400" alt="Bảng Endgame">
+<img src="images/endgame-vi.webp" width="400" alt="Bảng Endgame">
 
 | Phím | Bảng | Có gì |
 |---|---|---|
 | `Alt+1` | Nhiệm vụ | Việc cần làm ở vùng đang đứng, phần thưởng vĩnh viễn, đường tới vùng kế, bố cục map |
 | `Alt+2` | Skill & Passive | Gem nên có và node nên cộng tiếp theo level |
-| `Alt+3` | Endgame | Tiến trình, cách farm, Trial, boss |
+| `Alt+3` | Endgame | Tự đổi theo nơi bạn đứng: tầng Trial, đòn của boss, ghi chú và lịch sử của map, bước kế khi ở hideout |
 | `Alt+4` | Atlas | Node nên cộng theo kiểu farm |
 
+- Ở bảng Endgame, **Mục khác** mở phần bạn muốn đọc; đổi vùng thì bảng tự quay lại.
 - Bảng không làm game mất điều khiển: đang chạy vẫn mở được.
 - **Ghim:** bảng luôn hiện khi chơi. **Khoá chuột:** click xuyên qua bảng xuống game, chỉ thanh tiêu đề còn bấm được.
 - `Ctrl+Shift+H` ẩn hết, bấm lần nữa thì hiện lại.
-- Muốn có nút bấm thay cho phím: bật **Thanh nút** ở Cài đặt → Bảng & phím tắt.
+- Muốn có nút bấm thay cho phím: bật **Thanh nút** ở Cài đặt → Bảng & phím tắt. Nút bánh răng trên thanh đổi cỡ (Lớn, Vừa, Nhỏ), hướng và chữ.
 
 ## Tìm nhanh (`Alt+F`)
 
-<img src="images/search-vi.png" width="420" alt="Tìm nhanh, gõ không dấu">
+<img src="images/search-vi.webp" width="420" alt="Tìm nhanh, gõ không dấu">
 
 Gõ tên boss, currency, gem, node, mod hoặc câu hỏi về cơ chế. Gõ không dấu được, ví dụ `khang toi da`. Không cần mạng. `Esc` để đóng.
 
 ## Item filter và lọc kho
 
-**Item filter:** vào **Đồ → Filter & lọc kho**, chọn độ gắt rồi bấm **Cài filter**. Trong game: **Options → Item Filter**, chọn đúng tên file app ghi. App lấy filter của NeverSink và thêm một phần giữ lại món đáng giá theo giá hôm nay.
+**Item filter:** vào **Đồ → Filter & lọc kho → Kiểu và mức lọc**, chọn style bằng hình, chọn độ gắt rồi bấm **Cài filter** ở góc trên. **Món giữ lại** là phần app thêm vào, **Giá base trắng** là các base đang có giá. Trong game: **Options → Item Filter**, chọn đúng tên file app ghi. App lấy filter của NeverSink và thêm một phần giữ lại món đáng giá theo giá hôm nay.
 
-**Lọc trong kho:** chọn mod bạn muốn tránh, mở kho có waystone, bấm **Dán vào ô tìm**. Waystone không có mod đó sẽ sáng lên.
+Chọn **Tự chặt dần** để dùng một file cho cả league: filter tự đổi mức khi vào map, và lần nữa từ map tier 11, không phải tải lại. Khung xem trước cho biết các món hay gặp trông ra sao, kể cả style bạn chưa cài.
+
+**Lọc trong kho** (tab cuối của trang này): chọn mod bạn muốn tránh, mở kho có waystone, bấm **Dán vào ô tìm**. Waystone không có mod đó sẽ sáng lên.
 
 ## Khi game có patch mới
 
-<img src="images/update-vi.png" width="520" alt="Mục Cập nhật tất cả">
+<img src="images/update-vi.webp" width="520" alt="Mục Cập nhật tất cả">
 
 **Cài đặt → Dữ liệu & sự cố → Cập nhật tất cả.** Một nút cho pob2, dữ liệu game, giá và item filter. Việc nào lỗi thì ghi rõ, các việc khác vẫn chạy tiếp. Có bản VPoe2 mới thì app báo, bạn tự tải.
 
-Vài ngày đầu sau patch, Path of Building và ExileDB có thể chưa theo kịp, nên số có thể lệch. Dòng **Dữ liệu game** ghi **Chờ nguồn** nghĩa là ExileDB chưa có patch mới; không phải app lỗi, vài ngày sau bấm lại.
+Vài ngày đầu sau patch, Path of Building và ExileDB có thể chưa theo kịp, nên số có thể lệch. App tự sửa các mod Ring và Amulet mà bản 1.0.1 đã đổi khi pob2 còn dùng số cũ. Dòng **Dữ liệu game** ghi **Chờ nguồn** nghĩa là ExileDB chưa có patch mới; không phải app lỗi, vài ngày sau bấm lại.
 
 ## Bảng phím
 
 | Phím | Làm gì |
 |---|---|
 | `Alt+E` | Kiểm giá món đang rê chuột |
-| `Alt+D` | Dịch chỉ số của món sang tiếng Việt |
 | `Alt+M` | Chợ |
 | `Alt+T` | Bật, tắt bảng Trade |
 | `Alt+F` | Tìm nhanh |

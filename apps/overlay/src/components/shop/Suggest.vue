@@ -84,13 +84,13 @@ function onKey(e: KeyboardEvent) {
 .box input { flex: 1; min-width: 0; min-height: var(--ctl); }
 .list {
   position: absolute; left: 0; right: 0; top: 100%; z-index: 5; max-height: 260px; overflow-y: auto;
-  background: var(--bg-solid); border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--pop); border: 1px solid var(--border); border-radius: var(--radius);
 }
 .list button { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: var(--ctl); border: 0; border-radius: 0; background: transparent; text-align: left; }
-.list button.on, .list button:hover { background: var(--active); }
+.list button.on, .list button:hover { background: var(--up); }
 .list img { width: 20px; height: 20px; object-fit: contain; flex: none; }
 .l { min-width: 0; overflow-wrap: anywhere; }
-.s { display: block; font-size: var(--fs-s); color: var(--dim); }
-.head { padding: var(--s1) var(--s2); font-size: var(--fs-s); color: var(--dim); border-bottom: 1px solid var(--border-faint); }
+.s { display: block; font-size: var(--fs); color: var(--dim); }
+.head { padding: var(--s1) var(--s2); font-size: var(--fs); color: var(--dim); border-bottom: 1px solid var(--border-faint); }
 .none { padding: var(--s2); }
 </style>

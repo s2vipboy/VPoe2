@@ -1,38 +1,23 @@
 <script setup lang="ts">
-import { isEn } from "../i18n";
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
+// Hướng dẫn → Campaign: sáu Act trên một hàng, dưới là bảng vùng; bấm một vùng để xem các bước, bố cục, ghi chú.
+import { computed, nextTick, reactive, ref, watch } from "vue";
 import { type LogSnapshot } from "../api";
-import { areaKey, campaign, findArea, loadNotes, saveNote, type Area, type Reward, type RewardKind } from "../campaign";
+import { areaKey, campaign, findArea, loadNotes, saveNote, shortReward, type Act, type Area, type RewardKind } from "../campaign";
+import AreaDetail from "./campaign/AreaDetail.vue";
 import Icon from "./icons/Icon.vue";
-import ZoneLayouts from "./campaign/ZoneLayouts.vue";
-import StepGuide from "./campaign/StepGuide.vue";
-import Empty from "./ui/Empty.vue";
-import Hint from "./ui/Hint.vue";
-import IconBtn from "./ui/IconBtn.vue";
-import Tip from "./ui/Tip.vue";
-import Term from "./ui/Term.vue";
-import guideData from "../data/leveling-guide.json";
 
-const guideCount = new Map<string, number>();
-for (const p of guideData.pages as { areaId: string | null; lines: unknown[] }[]) {
-  if (p.areaId) guideCount.set(p.areaId.toLowerCase(), (guideCount.get(p.areaId.toLowerCase()) ?? 0) + p.lines.length);
-}
-const stepCount = (id: string | null) => (id ? (guideCount.get(id.toLowerCase()) ?? 0) : 0);
-
-const props = defineProps<{ snapshot: LogSnapshot | null }>();
-const emit = defineEmits<{ (e: "sync"): void }>();
+const props = defineProps<{ active: boolean; snapshot: LogSnapshot | null }>();
+defineEmits<{ (e: "sync"): void }>();
 
 const KINDS: { kind: RewardKind; label: string; vi?: string; color: string }[] = [
-  { kind: "passive", label: "Passive", color: "#5fb0ff" },
-  { kind: "spirit", label: "Spirit", color: "#c9a5ff" },
-  { kind: "resist", label: "Resist", vi: "Kháng tính", color: "#ffb15f" },
-  { kind: "gem", label: "Gem", color: "#59c9a5" },
-  { kind: "ascendancy", label: "Ascendancy", color: "#e6c35c" },
-  { kind: "other", label: "Other", vi: "Khác", color: "#aaa" },
+  { kind: "passive", label: "Passive", color: "var(--k-passive)" },
+  { kind: "spirit", label: "Spirit", color: "var(--k-spirit)" },
+  { kind: "resist", label: "Resist", vi: "Kháng tính", color: "var(--k-resist)" },
+  { kind: "gem", label: "Gem", color: "var(--k-gem)" },
+  { kind: "ascendancy", label: "Ascendancy", color: "var(--k-ascendancy)" },
+  { kind: "other", label: "Other", vi: "Khác", color: "var(--k-other)" },
 ];
-const colorOf = (k: RewardKind) => KINDS.find((x) => x.kind === k)?.color ?? "#aaa";
-
-const rewardTitle = (r: Reward) => (isEn() ? undefined : r.vi || undefined);
+const colorOf = (k: RewardKind) => KINDS.find((x) => x.kind === k)?.color ?? "var(--k-other)";
 const FKEY = "campaignRewardFilter";
 function loadFilter(): RewardKind[] {
   try {
@@ -48,292 +33,106 @@ function toggleKind(k: RewardKind) {
   shown.value = shown.value.includes(k) ? shown.value.filter((x) => x !== k) : [...shown.value, k];
   localStorage.setItem(FKEY, JSON.stringify(shown.value));
 }
+const rewards = (a: Area) => a.rewards.filter((r) => shown.value.includes(r.kind));
 
 const cur = computed(() => findArea(props.snapshot?.state));
+/** "Ogham (lv 1–15)" → tên và phần trong ngoặc. */
+const nameOf = (a: Act) => a.title.replace(/\s*\(.*$/, "");
+const rangeOf = (a: Act) => /\((.*)\)/.exec(a.title)?.[1] ?? "";
 
-// mở/đóng act
-const open = reactive<Record<number, boolean>>({});
-watch(
-  cur,
-  (v) => {
-    if (v) open[v.act.act] = true;
-  },
-  { immediate: true },
-);
-if (!cur.value && campaign.acts.length) open[campaign.acts[0].act] = true;
-
-// thứ tự lộ trình để đánh dấu "đã qua"
-function isDone(ai: number, zi: number): boolean {
-  const c = cur.value;
-  if (!c) return false;
-  return ai < c.actIndex || (ai === c.actIndex && zi < c.areaIndex);
+const actIndex = ref(cur.value?.actIndex ?? 0);
+const act = computed(() => campaign.acts[actIndex.value]);
+const opened = ref<string | null>(null);
+function pickAct(i: number) {
+  actIndex.value = i;
+  opened.value = null;
 }
-const isCur = (ai: number, zi: number) => cur.value?.actIndex === ai && cur.value?.areaIndex === zi;
+const toggle = (a: Area) => { opened.value = opened.value === areaKey(a) ? null : areaKey(a); };
+const isCur = (i: number) => cur.value?.actIndex === actIndex.value && cur.value.areaIndex === i;
+function isDone(i: number): boolean {
+  const c = cur.value;
+  return !!c && (actIndex.value < c.actIndex || (actIndex.value === c.actIndex && i < c.areaIndex));
+}
 
-// ghi chú
 const notes = reactive<Record<string, string>>(loadNotes());
-const noteOpen = reactive<Record<string, boolean>>({});
-function onNote(a: Area, ev: Event) {
-  const t = (ev.target as HTMLTextAreaElement).value;
+function onNote(a: Area, t: string) {
   notes[areaKey(a)] = t;
   saveNote(areaKey(a), t);
 }
 
-function scrollToCurrent() {
-  void nextTick(() => document.querySelector(".cmp-area.cur")?.scrollIntoView({ block: "center" }));
-}
-watch(() => [cur.value?.actIndex, cur.value?.areaIndex], scrollToCurrent);
-// Tab nằm trong v-show: lúc ẩn thì cuộn không có tác dụng → cuộn lại mỗi khi tab vừa hiện ra.
+// Đổi vùng hoặc mở lại trang: về đúng Act, cuộn tới vùng đang đứng.
 const root = ref<HTMLElement | null>(null);
-let wasHidden = true;
-let ro: ResizeObserver | null = null;
-onUnmounted(() => ro?.disconnect());
-onMounted(() => {
-  scrollToCurrent();
-  if (!root.value) return;
-  ro = new ResizeObserver(() => {
-    const hidden = !root.value || root.value.offsetHeight === 0;
-    if (wasHidden && !hidden) scrollToCurrent();
-    wasHidden = hidden;
-  });
-  ro.observe(root.value);
-});
+async function toCurrent() {
+  if (!cur.value || !props.active) return;
+  if (actIndex.value !== cur.value.actIndex) pickAct(cur.value.actIndex);
+  await nextTick();
+  root.value?.querySelector("tr.cur")?.scrollIntoView({ block: "nearest" });
+}
+watch(() => [props.active, cur.value?.actIndex, cur.value?.areaIndex], () => void toCurrent(), { immediate: true, flush: "post" });
 </script>
 
 <template>
-  <div ref="root">
-      <div class="panel cmp-head">
-        <Empty v-if="!snapshot" icon="map" text="Chưa biết vùng" action="Đồng bộ" @action="emit('sync')" />
-        <template v-else>
-          <div class="cmp-top">
-            <div class="cmp-title">
-              <b>{{ cur ? cur.area.name : snapshot.state.zone ?? "Chưa biết vùng" }}</b>
-              <span v-if="cur" class="pill dim">Act {{ cur.act.act }}</span>
-              <span v-if="cur?.area.level ?? snapshot.state.areaLevel" class="pill dim">
-                Lv {{ cur?.area.level ?? snapshot.state.areaLevel }}
-              </span>
-            </div>
-            <div class="row">
-              <span v-if="snapshot.live" class="pill live">LIVE</span>
-              <IconBtn icon="refresh" tip="Đồng bộ Client.txt" @click="emit('sync')" />
-            </div>
-          </div>
-          <Hint v-if="!cur" text="Vùng hiện tại không nằm trong lộ trình campaign." />
+  <div ref="root" class="cp">
+    <Teleport v-if="active && !snapshot?.live" defer to="#page-actions">
+      <button type="button" title="Đọc Client.txt một lần để biết bạn đang ở vùng nào" @click="$emit('sync')">Tìm vùng đang đứng</button>
+    </Teleport>
+    <div class="acts" role="tablist" aria-label="Act">
+      <button v-for="(a, i) in campaign.acts" :key="a.act" type="button" role="tab" :aria-selected="i === actIndex" :class="{ on: i === actIndex }" :title="rangeOf(a)" @click="pickAct(i)">
+        <b>Act {{ a.act }}</b><span class="dim">{{ nameOf(a) }}</span>
+      </button>
+    </div>
+    <div v-if="!act.complete" class="dim">Dữ liệu act này chưa đầy đủ cho 1.0, kiểm lại trong game.</div>
+    <table class="dt zt">
+      <thead><tr><th>Vùng</th><th class="n">Lv</th><th>Boss</th><th>Thưởng</th></tr></thead>
+      <tbody>
+        <template v-for="(a, i) in act.areas" :key="areaKey(a)">
+          <tr :class="{ cur: isCur(i), done: isDone(i), open: opened === areaKey(a) }" @click="toggle(a)">
+            <td>
+              <button type="button" class="zn" :aria-expanded="opened === areaKey(a)" :title="isCur(i) ? 'Bạn đang ở đây' : undefined" @click.stop="toggle(a)">{{ a.name }}</button>
+              <span v-if="notes[areaKey(a)]" class="nt" title="Có ghi chú"><Icon name="save" :size="14" /></span>
+            </td>
+            <td class="n dim">{{ a.level }}</td>
+            <td :class="{ dim: a.town }" :title="a.boss ?? undefined">{{ a.town ? "Thị trấn" : a.boss }}</td>
+            <td :title="rewards(a).map((r) => r.label).join('\n') || undefined">
+              <span v-for="(r, k) in rewards(a)" :key="k" class="rw"><i :style="{ background: colorOf(r.kind) }" />{{ shortReward(r.label) }}</span>
+            </td>
+          </tr>
+          <tr v-if="opened === areaKey(a)" class="dtl"><td colspan="4"><AreaDetail :area="a" :note="notes[areaKey(a)] ?? ''" :color="colorOf" @note="onNote(a, $event)" /></td></tr>
         </template>
-        <div class="cmp-zl"><ZoneLayouts :area-code="snapshot?.state?.areaCode" storage-key="campaign" :default-open="false" /></div>
-      </div>
-
-      <div class="chips">
-        <button
-          v-for="k in KINDS"
-          :key="k.kind"
-          class="kchip"
-          :class="{ active: shown.includes(k.kind) }"
-          @click="toggleKind(k.kind)"
-        >
-          <span class="dot" :style="{ background: k.color }"></span><Term :en="k.label" :vi="k.vi" />
-        </button>
-      </div>
-
-      <div v-for="(act, ai) in campaign.acts" :key="act.act" class="cmp-act">
-        <h3 class="cmp-act-h" role="button" tabindex="0" :aria-expanded="!!open[act.act]" @click="open[act.act] = !open[act.act]">
-          <Icon :name="open[act.act] ? 'chevron-down' : 'chevron-right'" :size="14" /> Act {{ act.act }} — {{ act.title }}
-        </h3>
-        <template v-if="open[act.act]">
-          <Hint v-if="act.complete === false" text="Dữ liệu act này chưa đầy đủ cho 1.0 — kiểm lại trong game" />
-          <div
-            v-for="(area, zi) in act.areas"
-            :key="area.id ?? area.name"
-            class="cmp-area"
-            :class="{ cur: isCur(ai, zi), done: isDone(ai, zi) }"
-          >
-            <div class="cmp-row">
-              <b class="zname">{{ area.name }}</b>
-              <span v-if="area.level != null" class="dim">Lv {{ area.level }}</span>
-              <span v-if="area.town" class="badge">Town</span>
-              <span v-if="area.waypoint" class="badge">WP</span>
-              <span v-if="area.boss" class="badge boss">Boss: {{ area.boss }}</span>
-              <Tip v-if="stepCount(area.id)" text="Số dòng hướng dẫn từng bước"><span class="badge">{{ stepCount(area.id) }} bước</span></Tip>
-              <span class="cmp-note-btn" :class="{ has: !!notes[areaKey(area)] }">
-                <IconBtn
-                  :icon="notes[areaKey(area)] ? 'save' : 'plus'"
-                  tip="Ghi chú"
-                  @click="noteOpen[areaKey(area)] = !noteOpen[areaKey(area)]"
-                />
-              </span>
-            </div>
-            <div v-if="area.steps.length" class="cmp-steps">
-              <Tip v-if="area.steps.length > 1" :text="area.steps.join('\n')"><span class="dim">{{ area.steps[0] }} …</span></Tip>
-              <span v-else class="dim">{{ area.steps[0] }}</span>
-            </div>
-            <div class="cmp-rewards">
-              <template v-for="(r, i) in area.rewards" :key="i">
-                <span v-if="shown.includes(r.kind)" class="pill" :title="rewardTitle(r)">
-                  <span class="dot" :style="{ background: colorOf(r.kind) }"></span>{{ r.label }}
-                </span>
-              </template>
-            </div>
-            <textarea
-              v-if="noteOpen[areaKey(area)]"
-              class="cmp-note"
-              rows="3"
-              placeholder="Ghi chú riêng cho vùng này..."
-              :value="notes[areaKey(area)] ?? ''"
-              @input="onNote(area, $event)"
-            ></textarea>
-            <div v-else-if="notes[areaKey(area)]" class="dim cmp-note-text">{{ notes[areaKey(area)] }}</div>
-          </div>
-        </template>
-      </div>
-
-      <!-- Mẹo đi từng vùng (Exile-UI): phụ, để cuối và thu gọn sẵn -->
-      <StepGuide :area-code="snapshot?.state?.areaCode" storage-key="campaign" title="Tricks" title-vi="Mẹo đi nhanh ở vùng hiện tại" :default-open="false" />
-
-      <div class="dim cmp-foot">
-        <Tip :text="campaign.sources.join('\n')"><span>Patch {{ campaign.patch }} · v{{ campaign.version }}</span></Tip>
-      </div>
+      </tbody>
+    </table>
+    <div class="ft">
+      <span class="dim">Hiện thưởng</span>
+      <button v-for="k in KINDS" :key="k.kind" type="button" class="k" :class="{ on: shown.includes(k.kind) }" :aria-pressed="shown.includes(k.kind)" :title="k.vi" @click="toggleKind(k.kind)"><i :style="{ background: k.color }" />{{ k.label }}</button>
+      <span class="dim src" :title="campaign.sources.join('\n')">Patch {{ campaign.patch }}</span>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-.cmp-head {
-  background: #1c1b19;
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.cmp-head .row {
-  align-items: center;
-}
-.kchip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #1c1b19;
-  color: var(--text);
-  border: 1px solid var(--border-soft);
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: var(--fs-s);
-  opacity: 0.6;
-}
-.kchip.active {
-  background: var(--active);
-  opacity: 1;
-}
-.dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex: none;
-}
-.pill {
-  display: inline-flex;
-  white-space: nowrap;
-  flex: none;
-  align-items: center;
-  gap: 5px;
-  background: var(--hover);
-  border: 1px solid var(--border-soft);
-  border-radius: 999px;
-  padding: 0 8px;
-  font-size: var(--fs-s);
-  margin: 2px 4px 2px 0;
-}
-.pill.live {
-  color: var(--ok);
-}
-.badge {
-  font-size: var(--fs-s);
-  color: var(--dim);
-}
-.zname {
-  font-size: var(--fs-m);
-  font-weight: 700;
-}
-.cmp-act-h {
-  cursor: pointer;
-  user-select: none;
-  font-size: var(--fs-m);
-  font-weight: 600;
-  color: var(--dim);
-  letter-spacing: 0.04em;
-}
-.cmp-area {
-  padding: 2px 10px;
-  margin: 0;
-  border-radius: 8px;
-}
-.cmp-area.cur {
-  background: var(--active);
-}
-.cmp-area.done {
-  opacity: 0.55;
-}
-.cmp-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-.cmp-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-.cmp-title {
-  display: flex;
-  flex-wrap: wrap;
-  min-width: 0;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--fs-l);
-}
-.cmp-zl {
-  max-width: 260px;
-}
-.cmp-zl :deep(img) {
-  max-height: 120px;
-  width: auto;
-}
-.cmp-note-btn {
-  margin-left: auto;
-  opacity: 0;
-  transition: opacity 0.12s;
-}
-.cmp-area:hover .cmp-note-btn,
-.cmp-area:focus-within .cmp-note-btn,
-.cmp-note-btn.has {
-  opacity: 0.8;
-}
-.cmp-steps {
-  margin: 0;
-  font-size: var(--fs-m);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cmp-note {
-  width: 100%;
-  box-sizing: border-box;
-  margin-top: 4px;
-}
-.cmp-note-text {
-  white-space: pre-wrap;
-  font-size: var(--fs-s);
-  margin-top: 4px;
-}
-.cmp-foot {
-  font-size: var(--fs-s);
-  margin-top: 12px;
-}
+.cp { container-type: inline-size; }
+.acts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s2); margin-bottom: var(--s1); }
+.acts button { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; padding: var(--s1) var(--s3); font-weight: 400; text-align: left; background: var(--cut); border-color: var(--border-soft); }
+.acts span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acts .on { border-color: var(--gold); }
+.acts .on b { color: var(--gold); }
+@container (max-width: 560px) { .acts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.zt { width: 100%; table-layout: fixed; }
+.zt th { text-align: left; }
+.zt th:nth-child(1) { width: 28%; padding-left: 5px; } .zt th:nth-child(2) { width: 40px; text-align: right; } .zt th:nth-child(3) { width: 32%; }
+.zt td { height: 27px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+tbody tr:not(.dtl) { cursor: pointer; }
+tbody tr:not(.dtl):hover, tr.open { background: var(--raise); }
+tr.cur { background: var(--up); }
+.zn { min-height: 27px; max-width: 100%; padding: 0 var(--s1); text-align: left; background: transparent; border-color: transparent; overflow: hidden; text-overflow: ellipsis; }
+.done .zn { color: var(--dim); font-weight: 400; }
+.cur .zn { color: var(--gold); }
+.nt { color: var(--gold); vertical-align: middle; }
+.rw { margin-right: var(--s3); }
+i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
+.dtl td { height: auto; padding: 0; border-top: 0; background: var(--cut); }
+.ft { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); margin-top: 3px; }
+.k { padding: 0; font-weight: 400; background: transparent; border-color: transparent; opacity: 0.5; }
+.k.on { opacity: 1; }
+.src { margin-left: auto; }
 </style>

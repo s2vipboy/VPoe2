@@ -1,4 +1,4 @@
-// Các dòng hiện ở chế độ "Dịch món" (spec 34 §8). Không phụ thuộc Vue để test chạy được bằng node.
+// Các dòng của món kèm nghĩa Việt (spec 34 §8). Không phụ thuộc Vue để test chạy được bằng node.
 import type { ParsedItem } from "./api";
 
 export interface ItemLine {

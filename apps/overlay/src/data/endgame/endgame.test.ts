@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 const read = (url) => JSON.parse(readFileSync(url, 'utf8'))
 const NAMES = ['sources', 'progress', 'farms', 'tablets', 'waystones', 'maps', 'trials', 'trial-ratings', 'bosses', 'atlas-plans']
 const data = Object.fromEntries(NAMES.map((n) => [n, read(new URL(`./${n}.json`, import.meta.url))]))
-const atlasUrl = new URL('../../../public/atlas/atlas.json', import.meta.url)
+const atlasUrl = new URL('../../../public/atlas-tree/atlas.json', import.meta.url)
 const trialsUrl = new URL('../../../public/atlas/trials.json', import.meta.url)
 const CONF = ['high', 'medium', 'low']
 

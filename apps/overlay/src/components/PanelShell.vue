@@ -7,6 +7,7 @@ import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 import { api, type PanelId, type PanelPatch } from "../api";
 import { panelOf, watchPanels } from "../panels";
 import { pageZoom, wantHeight } from "../fitHeight";
+import { useKeyboardLoan } from "../keyboardLoan";
 import { applyPrefs, watchPrefs } from "../theme";
 import Icon from "./icons/Icon.vue";
 
@@ -88,25 +89,7 @@ function sendHitRects() {
 }
 watch(compact, () => void nextTick(fit));
 
-// ---- Gõ chữ: bảng không giành focus của game, nên chỉ mượn bàn phím khi người dùng bấm vào ô nhập ----
-const isText = (t: EventTarget | null): t is HTMLElement =>
-  t instanceof HTMLTextAreaElement || (t instanceof HTMLInputElement && !["checkbox", "radio", "range", "button"].includes(t.type));
-let typing = false;
-async function textDown(e: PointerEvent) {
-  if (!isText(e.target) || typing) return;
-  typing = true;
-  const el = e.target;
-  await api.panelKeyboard(true).catch(() => {});
-  el.focus();
-}
-function textOut(e: FocusEvent) {
-  if (!typing || isText(e.relatedTarget)) return;
-  typing = false;
-  api.panelKeyboard(false).catch(() => {});
-}
-function textKey(e: KeyboardEvent) {
-  if (typing && e.key === "Escape" && isText(e.target)) e.target.blur();
-}
+const { loan, textKey } = useKeyboardLoan();
 
 // ---- Nút kéo ở chế độ chữ: giữ + kéo = dời; bấm nhả tại chỗ = bản đầy đủ ----
 let downAt: { x: number; y: number } | null = null;
@@ -152,7 +135,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="root" class="shell pshell" :class="{ compact }">
+  <div ref="root" class="shell pshell" :class="{ compact }" v-on="loan" @keydown="textKey">
     <header v-show="!compact" ref="head" class="ph" data-tauri-drag-region>
       <span class="name" data-tauri-drag-region>{{ title }}</span>
       <slot name="tabs" />
@@ -186,23 +169,26 @@ onUnmounted(() => {
       v-if="compact" ref="grip" type="button" class="grip" title="Kéo để dời · bấm để xem bản đầy đủ" aria-label="Dời hoặc mở bản đầy đủ"
       @pointerdown="gripDown" @pointermove="gripMove" @pointerup="gripUp" @keydown.enter="fullView"
     ><Icon name="grip" :size="14" /></button>
-    <div v-show="!collapsed || compact" ref="body" class="pbody" @pointerdown="textDown" @focusout="textOut" @keydown="textKey">
+    <div v-show="!collapsed || compact" ref="body" class="pbody">
       <div ref="inner"><slot :compact="compact" /></div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.pshell { position: relative; }
+.pshell { position: relative; container-type: inline-size; }
 .ph {
   display: flex; align-items: center; gap: var(--s2); height: 32px; flex: none; padding: 0 var(--s1) 0 var(--s3);
   border-bottom: 1px solid var(--border-faint); user-select: none; cursor: move;
 }
-.name { font: 600 var(--fs-m) var(--font-head); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.name { font: 600 var(--fs) var(--font-head); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Chật thì bỏ tên bảng, giữ tab. */
+@container (max-width: 410px) { .name:has(+ :not(.acts)) { display: none; } }
 .acts { margin-left: auto; flex: none; display: flex; align-items: center; cursor: default; }
 .pbody { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s2) var(--s3) var(--s3); }
 /* Chế độ chữ: nền trong suốt, viền chữ tối cho dễ đọc trên nền game. */
-.pshell.compact { background: transparent; border-color: transparent; }
+.pshell.compact { border-color: transparent; }
+.pshell.compact::before { display: none; }
 .compact .pbody { padding: var(--s1) var(--s2) var(--s1) 34px; scrollbar-width: none; }
 .compact, .compact :deep(*) { text-shadow: 0 0 2px #000, 0 1px 2px #000; }
 .compact :deep(.ms-col) { background: transparent; border: none; padding: 0 var(--s1); }

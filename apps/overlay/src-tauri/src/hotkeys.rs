@@ -29,7 +29,7 @@ const fn act(id: &'static str, label: &'static str, group: &'static str, default
 
 pub const ACTIONS: [ActionDef; 18] = [
     act("price", "Kiểm giá", "Trong game", "Alt+E"),
-    act("translate", "Dịch món", "Trong game", "Alt+D"),
+    act("translate", "Kiểm giá (phím thứ hai)", "Trong game", ""),
     act("search", "Tìm nhanh", "Trong game", "Alt+F"),
     act("shop", "Chợ: tìm món, đổi currency", "Trong game", "Alt+M"),
     act("quest", "Nhiệm vụ", "Bảng", "Alt+1"),
@@ -308,8 +308,8 @@ fn run(app: &AppHandle, id: &'static str) {
         "levelSync" => level_sync_hotkey(app),
         // Chưa chấp nhận disclosure: mở cửa sổ chính thay vì làm việc.
         _ if !accepted => show_overlay(app),
-        "price" => check_item_hotkey(app, false),
-        "translate" => check_item_hotkey(app, true),
+        "price" => check_item_hotkey(app),
+        "translate" => check_item_hotkey(app),
         "cmdHideout" | "cmdExit" | "cmdReply" | "cmdStashRegex" => crate::chat::hotkey(app, id),
         panel => {
             if let Err(e) = panels::toggle(app, panel) {
@@ -320,32 +320,8 @@ fn run(app: &AppHandle, id: &'static str) {
     let _ = app.emit("hotkey", serde_json::json!({ "action": id }));
 }
 
-/// Đặt cửa sổ item cạnh con trỏ (x+24, y-40), kẹp trong màn hình chứa con trỏ.
-fn place_item_near_cursor(app: &AppHandle, w: &tauri::WebviewWindow) {
-    use windows_sys::Win32::Foundation::POINT;
-    use windows_sys::Win32::UI::WindowsAndMessaging::GetCursorPos;
-    let mut pt = POINT { x: 0, y: 0 };
-    if unsafe { GetCursorPos(&mut pt) } == 0 {
-        return;
-    }
-    let mons = app.available_monitors().unwrap_or_default();
-    let mon = mons.iter().find(|m| {
-        let (p, s) = (m.position(), m.size());
-        pt.x >= p.x && pt.x < p.x + s.width as i32 && pt.y >= p.y && pt.y < p.y + s.height as i32
-    });
-    let scale = mon.map(|m| m.scale_factor()).unwrap_or(1.0);
-    let (mut x, mut y) = (pt.x + (24.0 * scale) as i32, pt.y - (40.0 * scale) as i32);
-    if let (Some(m), Ok(sz)) = (mon, w.outer_size()) {
-        let (p, s) = (m.position(), m.size());
-        x = x.min(p.x + s.width as i32 - sz.width as i32).max(p.x);
-        y = y.min(p.y + s.height as i32 - sz.height as i32).max(p.y);
-    }
-    let _ = w.set_position(tauri::PhysicalPosition::new(x, y));
-}
-
-/// Hotkey kiểm giá và dịch món (`translate`): 1 Ctrl+C / Ctrl+Alt+C + 1 lần đọc clipboard, chỉ khi game đang active. Log không chứa text món đồ.
-fn check_item_hotkey(app: &AppHandle, translate: bool) {
-    let mode = if translate { "translate" } else { "price" };
+/// Hotkey kiểm giá: 1 Ctrl+C / Ctrl+Alt+C + 1 lần đọc clipboard, chỉ khi game đang active. Log không chứa text món đồ.
+fn check_item_hotkey(app: &AppHandle) {
     let advanced = app.state::<AppState>().config.lock().unwrap().advanced_copy;
     // Bấm lại phím khi cửa sổ Kiểm đồ của app đang active: trả focus cho game rồi mới copy.
     if app.get_webview_window("item").is_some_and(|w| w.is_focused().unwrap_or(false)) {
@@ -356,10 +332,10 @@ fn check_item_hotkey(app: &AppHandle, translate: bool) {
             log_line(app, &format!("copy skip: {reason} (advanced: {advanced})"));
             // Hiện cửa sổ Kiểm đồ (không lấy focus khỏi game) để người chơi thấy lý do.
             if let Some(w) = app.get_webview_window("item") {
-                place_item_near_cursor(app, &w);
-                let _ = panels::show_inactive(&w);
+                crate::itemwin::place(app, &w);
+                crate::itemwin::show_notice(app, &w);
             }
-            let _ = app.emit("item-copy-skipped", serde_json::json!({ "reason": reason, "mode": mode }));
+            let _ = app.emit("item-copy-skipped", serde_json::json!({ "reason": reason }));
         }
         Ok(clip) => {
             let class = clip.item.as_ref().map(|i| i.item_class.clone()).unwrap_or_default();
@@ -367,19 +343,15 @@ fn check_item_hotkey(app: &AppHandle, translate: bool) {
                 app,
                 &format!("copy ok (lớp: {class:?}, advanced: {advanced}, parse lỗi: {})", clip.error.is_some()),
             );
-            let payload = serde_json::json!({ "text": clip.text, "item": clip.item, "error": clip.error, "mode": mode });
+            let payload = serde_json::json!({ "text": clip.text, "item": clip.item, "error": clip.error });
             let state = app.state::<AppState>();
-            // Món chỉ để dịch thì không lưu: cửa sổ nạp lại sẽ mở nó ở chế độ kiểm giá và chạy pob2.
-            if !translate {
-                *state.last_item.lock().unwrap() = Some(clip);
-            }
+            *state.last_item.lock().unwrap() = Some(clip);
             let main_visible = app.get_webview_window("main").and_then(|w| w.is_visible().ok()).unwrap_or(false);
-            if !translate && main_visible && state.route_craft.load(Ordering::Relaxed) {
+            if main_visible && state.route_craft.load(Ordering::Relaxed) {
                 let _ = app.emit_to("main", "item-copied", payload);
             } else if let Some(w) = app.get_webview_window("item") {
-                place_item_near_cursor(app, &w);
-                let _ = w.show();
-                let _ = w.set_focus();
+                crate::itemwin::place(app, &w);
+                crate::itemwin::show(app, &w);
                 let _ = app.emit_to("item", "item-copied", payload);
             }
         }

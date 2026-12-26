@@ -35,7 +35,7 @@ pub const DEFS: [PanelDef; 8] = [
     PanelDef { min_w: 40.0, min_h: 40.0, resizable: false, ..def("bar", "Thanh nút", 64.0, 440.0) },
     def("quest", "Nhiệm vụ", 400.0, 380.0),
     def("skills", "Skill & Passive", 420.0, 460.0),
-    def("endgame", "Endgame", 460.0, 560.0),
+    def("endgame", "Endgame", 520.0, 560.0),
     def("atlas", "Atlas", 720.0, 600.0),
     // Không đổi cỡ bằng tay: rộng cố định, cao vừa đúng số thẻ (giao diện tự co).
     PanelDef { resizable: false, ..def("trade", "Trade", 490.0, 140.0) },
@@ -261,14 +261,27 @@ pub fn show_inactive(w: &WebviewWindow) -> Result<(), String> {
 
 /// Ẩn cửa sổ dù nó được hiện bằng tauri hay bằng `show_inactive` (tauri không biết lần hiện đó).
 pub fn hide_any(w: &WebviewWindow) {
-    use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_HIDE};
     if find(w.label()).is_none_or(|d| d.focusable) {
         let _ = w.hide();
     }
+    hide_inactive(w);
+}
+
+/// Ẩn cửa sổ được hiện bằng `show_inactive` hay `show_at`.
+pub fn hide_inactive(w: &WebviewWindow) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_HIDE};
     if let Ok(hwnd) = raw_hwnd(w) {
         // SAFETY: như `show_inactive`.
         unsafe { ShowWindow(hwnd, SW_HIDE) };
     }
+}
+
+/// Đặt chỗ, cỡ và hiện trên cùng trong một lần gọi, không lấy foreground. Không gọi từ luồng chính.
+pub fn show_at(w: &WebviewWindow, (x, y): (i32, i32), (width, height): (i32, i32)) -> Result<(), String> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_SHOWWINDOW};
+    // SAFETY: hwnd của app; chỉ đổi chỗ, cỡ và trạng thái hiện.
+    unsafe { SetWindowPos(raw_hwnd(w)?, HWND_TOPMOST, x, y, width, height, SWP_NOACTIVATE | SWP_SHOWWINDOW) };
+    Ok(())
 }
 
 pub fn set_on_top(w: &WebviewWindow, on: bool) -> Result<(), String> {
@@ -302,6 +315,16 @@ fn set_ex_style(w: &WebviewWindow, bits: u32, on: bool) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// Khoá/mở việc cửa sổ nhận tiêu điểm khi bấm vào nó.
+pub fn set_no_activate(w: &WebviewWindow, on: bool) -> Result<(), String> {
+    set_ex_style(w, windows_sys::Win32::UI::WindowsAndMessaging::WS_EX_NOACTIVATE, on)
+}
+
+/// Cửa sổ không giành tiêu điểm của game: bảng không nhận focus, và Kiểm giá lúc đang chơi.
+fn borrows_keyboard(app: &AppHandle, label: &str) -> bool {
+    find(label).map_or_else(|| label == crate::itemwin::LABEL && crate::itemwin::passive(app), |d| !d.focusable)
 }
 
 /// Tạo cửa sổ của bảng nếu chưa có. Chỉ gọi khi đang giữ `SHOWN` (chống tạo hai lần), không gọi từ luồng chính.
@@ -512,11 +535,13 @@ pub fn search_blurred(app: &AppHandle) {
 /// Bảng không nhận focus vẫn có ô nhập: người dùng bấm vào ô thì tạm cho bảng nhận bàn phím, xong thì khoá lại
 /// và trả foreground cho game nếu bảng còn đang giữ. Không gọi từ luồng chính.
 fn set_keyboard(app: &AppHandle, label: &str, on: bool) {
-    use windows_sys::Win32::UI::WindowsAndMessaging::{SetForegroundWindow, WS_EX_NOACTIVATE};
-    let Some(d) = find(label).filter(|d| !d.focusable) else { return };
-    let Some(w) = app.get_webview_window(d.id) else { return };
+    use windows_sys::Win32::UI::WindowsAndMessaging::SetForegroundWindow;
+    if !borrows_keyboard(app, label) {
+        return;
+    }
+    let Some(w) = app.get_webview_window(label) else { return };
     if on {
-        let _ = set_ex_style(&w, WS_EX_NOACTIVATE, false);
+        let _ = set_no_activate(&w, false);
         if let Ok(hwnd) = raw_hwnd(&w) {
             // SAFETY: hwnd của app, người dùng vừa bấm vào nó.
             if unsafe { SetForegroundWindow(hwnd) } == 0 {
@@ -526,7 +551,7 @@ fn set_keyboard(app: &AppHandle, label: &str, on: bool) {
         return;
     }
     let holding = w.hwnd().is_ok_and(|h| h.0 as isize == foreground_hwnd() as isize);
-    let _ = set_ex_style(&w, WS_EX_NOACTIVATE, true);
+    let _ = set_no_activate(&w, true);
     if holding {
         crate::copy::focus_game();
     }
@@ -534,7 +559,7 @@ fn set_keyboard(app: &AppHandle, label: &str, on: bool) {
 
 /// Bảng mất focus theo cách nào cũng khoá lại (vd người dùng bấm thẳng vào game).
 pub fn keyboard_lost(app: &AppHandle, label: &str) {
-    if find(label).is_some_and(|d| !d.focusable) {
+    if borrows_keyboard(app, label) {
         let (app, label) = (app.clone(), label.to_owned());
         std::thread::spawn(move || {
             // Chờ qua lần chuyển focus giữa cửa sổ và webview con.
@@ -623,7 +648,7 @@ enum Fg {
     Other,
 }
 
-fn foreground_hwnd() -> windows_sys::Win32::Foundation::HWND {
+pub fn foreground_hwnd() -> windows_sys::Win32::Foundation::HWND {
     // SAFETY: không tham số.
     unsafe { windows_sys::Win32::UI::WindowsAndMessaging::GetForegroundWindow() }
 }
@@ -642,7 +667,7 @@ fn foreground() -> Fg {
     }
 }
 
-fn cursor_pos() -> Option<(i32, i32)> {
+pub fn cursor_pos() -> Option<(i32, i32)> {
     use windows_sys::Win32::Foundation::POINT;
     use windows_sys::Win32::UI::WindowsAndMessaging::GetCursorPos;
     let mut p = POINT { x: 0, y: 0 };

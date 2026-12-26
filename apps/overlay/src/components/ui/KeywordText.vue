@@ -10,6 +10,12 @@ const open = ref<string | null>(null);
 const card = computed(() => (open.value ? keywordCard(open.value) : null));
 const related = computed(() => (card.value?.related ?? []).flatMap((k) => { const c = keywordCard(k); return c ? [{ key: k, term: c.term }] : []; }));
 
+/** Bấm vào từ khoá hay thẻ giải thích thì không lan ra ngoài; bấm chữ thường vẫn tới dòng chứa nó. */
+function hold(e: MouseEvent) {
+  if (!(e.target as HTMLElement).closest(".kw, .kwt-card")) return;
+  e.stopPropagation();
+  e.preventDefault();
+}
 function pick(key: string) {
   open.value = open.value === key ? null : key;
   emit("resized");
@@ -17,7 +23,7 @@ function pick(key: string) {
 </script>
 
 <template>
-  <span class="kwt" @click.stop.prevent>
+  <span class="kwt" @click="hold">
     <span class="kwt-line">
       <template v-for="(p, i) in parts" :key="i">
         <button

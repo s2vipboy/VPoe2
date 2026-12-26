@@ -9,6 +9,42 @@
     "facts"
    ]
   },
+  "Ornate Dagger": {
+   "r": "good",
+   "why": "+50% damage.",
+   "src": [
+    "lt",
+    "facts"
+   ]
+  },
+  "Sekhema's Cloak": {
+   "r": "good",
+   "why": "Hồi sinh 1 lần, đầy Honour.",
+   "src": [
+    "effect"
+   ]
+  },
+  "Sanguine Vial": {
+   "r": "good",
+   "why": "Quái ít máu hơn 30%.",
+   "src": [
+    "mx-sek"
+   ]
+  },
+  "Earned Honour": {
+   "r": "good",
+   "why": "Hồi Honour mỗi phòng.",
+   "src": [
+    "lt"
+   ]
+  },
+  "Black Pearl": {
+   "r": "good",
+   "why": "Bẫy gây nửa damage.",
+   "src": [
+    "mx-sek"
+   ]
+  },
   "Silver Tongue": {
    "r": "good",
    "why": "Merchant giảm nửa giá.",
@@ -21,14 +57,6 @@
   "All-Seeing Eye": {
    "r": "good",
    "why": "Lộ cả bản đồ trial.",
-   "src": [
-    "lt",
-    "facts"
-   ]
-  },
-  "Ornate Dagger": {
-   "r": "good",
-   "why": "+50% damage.",
    "src": [
     "lt",
     "facts"
@@ -48,39 +76,11 @@
     "facts"
    ]
   },
-  "Earned Honour": {
-   "r": "good",
-   "why": "Hồi Honour mỗi phòng.",
-   "src": [
-    "lt"
-   ]
-  },
   "Raincaller": {
    "r": "good",
    "why": "Sacred Water x2.",
    "src": [
     "lt"
-   ]
-  },
-  "Sanguine Vial": {
-   "r": "good",
-   "why": "Quái ít máu hơn 30%.",
-   "src": [
-    "mx-sek"
-   ]
-  },
-  "Black Pearl": {
-   "r": "good",
-   "why": "Bẫy gây nửa damage.",
-   "src": [
-    "mx-sek"
-   ]
-  },
-  "Sekhema's Cloak": {
-   "r": "good",
-   "why": "Hồi sinh 1 lần, đầy Honour.",
-   "src": [
-    "effect"
    ]
   },
   "Orbala's Leathers": {
@@ -121,6 +121,44 @@
   }
  },
  "afflictions": {
+  "Branded Balbalakh": {
+   "r": "avoid",
+   "why": "Không hồi được Honour.",
+   "src": [
+    "effect"
+   ]
+  },
+  "Unassuming Brick": {
+   "r": "avoid",
+   "why": "Không nhận thêm Boon.",
+   "src": [
+    "effect"
+   ]
+  },
+  "Blunt Sword": {
+   "r": "avoid",
+   "why": "Bạn và minion yếu đi 40% damage.",
+   "src": [
+    "mx-sek",
+    "lt",
+    "facts"
+   ]
+  },
+  "Ghastly Scythe": {
+   "r": "avoid",
+   "why": "Hết Honour là kết thúc trial.",
+   "src": [
+    "effect"
+   ]
+  },
+  "Corrosive Concoction": {
+   "r": "avoid",
+   "why": "Mất hết Armour, Evasion, ES.",
+   "src": [
+    "effect",
+    "facts"
+   ]
+  },
   "Myriad Aspersions": {
    "r": "avoid",
    "why": "Mỗi Affliction kéo thêm một cái nữa.",
@@ -146,15 +184,6 @@
     "lt"
    ]
   },
-  "Blunt Sword": {
-   "r": "avoid",
-   "why": "Bạn và minion yếu đi 40% damage.",
-   "src": [
-    "mx-sek",
-    "lt",
-    "facts"
-   ]
-  },
   "Veiled Sight": {
    "r": "avoid",
    "why": "Không thấy phòng trên bản đồ.",
@@ -162,40 +191,11 @@
     "lt"
    ]
   },
-  "Ghastly Scythe": {
-   "r": "avoid",
-   "why": "Hết Honour là kết thúc trial.",
-   "src": [
-    "effect"
-   ]
-  },
-  "Branded Balbalakh": {
-   "r": "avoid",
-   "why": "Không hồi được Honour.",
-   "src": [
-    "effect"
-   ]
-  },
   "Orb of Negation": {
    "r": "avoid",
    "why": "Relic thường mất tác dụng.",
    "src": [
     "effect"
-   ]
-  },
-  "Unassuming Brick": {
-   "r": "avoid",
-   "why": "Không nhận thêm Boon.",
-   "src": [
-    "effect"
-   ]
-  },
-  "Corrosive Concoction": {
-   "r": "avoid",
-   "why": "Mất hết Armour, Evasion, ES.",
-   "src": [
-    "effect",
-    "facts"
    ]
   },
   "Sharpened Arrowhead": {

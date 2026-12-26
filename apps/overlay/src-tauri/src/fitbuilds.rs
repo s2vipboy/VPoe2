@@ -126,7 +126,7 @@ fn hash_text(text: &str) -> u64 {
 fn cache_key(text: &str, builds: &[BuildSummary]) -> String {
     let mut k = format!("{:x}", hash_text(text));
     for b in builds {
-        let m = check::current_xml(Path::new(&b.dir))
+        let m = check::goal_xml(Path::new(&b.dir))
             .map(|(_, t)| format!("{:?}", t))
             .unwrap_or_else(|e| format!("err:{e}"));
         k.push_str(&format!("|{}@{m}", b.dir));
@@ -144,7 +144,7 @@ fn run_build(
     tmp_s: &str,
 ) -> Result<Vec<SlotResult>, String> {
     let target = format!("fit{idx}");
-    pob2svc::with_build(dir, &target, |pob, _| what_if_build(pob, &target, slots, tmp_s))
+    pob2svc::with_goal(dir, &target, |pob, _| what_if_build(pob, &target, slots, tmp_s))
 }
 
 fn what_if_build(pob: &Pob2, target: &str, slots: &[&'static str], tmp_s: &str) -> Result<Vec<SlotResult>, String> {

@@ -43,6 +43,9 @@ pub struct Preview {
     pub patch: Option<String>,
     #[serde(skip)]
     measured: Value,
+    /// Link đã nạp, để nhân vật cập nhật được về sau.
+    #[serde(skip)]
+    link: Option<String>,
 }
 
 /// XML đang xem trước. Tạo xong thì bỏ.
@@ -137,6 +140,7 @@ fn measure(pob: &Pob2) -> Result<Preview, String> {
         red_text,
         patch,
         measured,
+        link: None,
     })
 }
 
@@ -151,22 +155,36 @@ fn set_main(xml: &str, group: usize) -> Option<String> {
     Some(format!("{}{group}{}", &xml[..from], &xml[to..]))
 }
 
+/// XML của một link hoặc mã, kèm link (nếu là link). Mã thì giải nén ngay, không cần pob2.
+pub fn fetch_xml(text: &str) -> Result<(String, Option<String>), String> {
+    let src = source_of(text)?;
+    let BuildSource::Url(link) = &src else { return Ok((pobimport::decode_code(text.trim())?, None)) };
+    let xml = pob2svc::with_pob(|pob| {
+        pob.load(&src, SLOT).map_err(load_err)?;
+        let v = pob.run(&["export", "--format", "xml", "--target", SLOT], T).map_err(pob2_err)?;
+        pobimport::decode_code(v.get("code").and_then(Value::as_str).ok_or("pob2 không xuất được build")?)
+    })?;
+    Ok((xml, Some(link.clone())))
+}
+
 pub fn read_blocking(text: &str) -> Result<Preview, String> {
     let src = source_of(text)?;
     *DRAFT.lock().unwrap() = None;
-    let (xml, p) = pob2svc::with_pob(|pob| {
+    let link = if let BuildSource::Url(u) = &src { Some(u.clone()) } else { None };
+    let (xml, mut p) = pob2svc::with_pob(|pob| {
         pob.load(&src, SLOT).map_err(load_err)?;
         let v = pob.run(&["export", "--format", "xml", "--target", SLOT], T).map_err(pob2_err)?;
         let xml = pobimport::decode_code(v.get("code").and_then(Value::as_str).ok_or("pob2 không xuất được build")?)?;
         Ok((xml, measure(pob)?))
     })?;
+    p.link = link;
     *DRAFT.lock().unwrap() = Some((xml, p.clone()));
     Ok(p)
 }
 
 /// Đổi skill chính của bản xem trước rồi đo lại.
 pub fn main_blocking(cache: &Path, group: usize) -> Result<Preview, String> {
-    let (xml, _) = DRAFT.lock().unwrap().clone().ok_or("Đọc lại link hoặc mã trước.")?;
+    let (xml, old) = DRAFT.lock().unwrap().clone().ok_or("Đọc lại link hoặc mã trước.")?;
     let xml = set_main(&xml, group).ok_or("Build này không đổi được skill chính.")?;
     std::fs::create_dir_all(cache).map_err(|e| e.to_string())?;
     let tmp = cache.join("newbuild.xml");
@@ -180,7 +198,7 @@ pub fn main_blocking(cache: &Path, group: usize) -> Result<Preview, String> {
         measure(pob)
     });
     let _ = std::fs::remove_file(&tmp);
-    let p = p?;
+    let p = Preview { link: old.link, ..p? };
     *DRAFT.lock().unwrap() = Some((xml, p.clone()));
     Ok(p)
 }
@@ -229,7 +247,7 @@ fn create(root: &Path, name: &str, league: Option<&str>, mine: bool, xml: &str, 
         crate::config::write_atomic(&dir.join("pob.xml"), xml)?;
         crate::config::write_atomic(&dir.join("plan.json"), serde_json::to_string_pretty(&plan).map_err(|e| e.to_string())? + "\n")?;
         if mine {
-            pobimport::save_current(&dir, xml, None)?;
+            crate::character::replace(&dir, xml, p.link.as_deref())?;
         }
         Ok(())
     };
@@ -314,7 +332,7 @@ mod tests {
             class: Some("Duelist".into()), ascendancy: None, level: Some(80),
             skills: vec![SkillPick { group: 2, name: "Stampede".into(), supports: 5 }], main_group: 2,
             dps: 10.0, ehp: 20.0, missing: vec![], red_text: false, patch: Some("1.0.0".into()),
-            measured: json!({"level": 80, "dps": 10.0}),
+            measured: json!({"level": 80, "dps": 10.0}), link: None,
         }
     }
 

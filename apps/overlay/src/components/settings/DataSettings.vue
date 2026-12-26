@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import Icon from "../icons/Icon.vue";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { api, type GamedataChanges, type GdChanged } from "../../api";
 import { nameColor } from "../../rarity";
 import { changeCount, gdStatus, loadGamedata } from "../../gamedata";
 import { resetGemIcons } from "../../gemIcons";
+import { useUpdates } from "../../updates";
 import Ago from "../ui/Ago.vue";
-import Hint from "../ui/Hint.vue";
-import IconBtn from "../ui/IconBtn.vue";
-import Empty from "../ui/Empty.vue";
-import UpdateAll from "./UpdateAll.vue";
+import Row from "../ui/Row.vue";
+import Switch from "../ui/Switch.vue";
 
 const busy = ref(false);
 const err = ref<string | null>(null);
@@ -101,64 +100,43 @@ async function reload() {
   await loadChanges();
 }
 onMounted(reload);
+// "Cập nhật tất cả" vừa chạy xong: đọc lại.
+const { busy: updating } = useUpdates();
+watch(updating, (b) => { if (!b) void reload(); });
 </script>
 
 <template>
-  <div>
-    <UpdateAll @done="reload" />
-    <h3>
-      Dữ liệu game
-      <Hint>
-        <div>Gem, unique, base, rune, anoint. Chỉ lưu trên máy, không đưa vào app.</div>
-        <div>Tự kiểm tối đa 1 lần/ngày khi mở app, chạy nền, không bật cửa sổ.</div>
-      </Hint>
-    </h3>
-    <div class="row status">
-      <template v-if="gdStatus?.build">
-        <b>Patch {{ gdStatus.patch }}</b>
-        <span class="dim">theo ExileDB</span>
-        <span class="dim">build {{ gdStatus.build }}</span>
-        <span v-if="gdStatus.fetchedAt" class="dim small">· tải <Ago :at="gdStatus.fetchedAt" /></span>
-      </template>
-      <span v-else class="dim">Chưa tải</span>
-      <IconBtn icon="refresh" :tip="busy ? 'Đang kiểm…' : 'Kiểm ngay'" :disabled="busy" @click="checkNow" />
-      <span v-if="gdStatus?.lastCheckAt" class="dim small">kiểm <Ago :at="gdStatus.lastCheckAt" /></span>
-    </div>
-    <label class="row">
-      <input type="checkbox" :checked="gdStatus?.autoCheck ?? true" @change="setAuto(($event.target as HTMLInputElement).checked)" />
-      Tự kiểm khi mở app
-    </label>
+  <section class="pane">
+    <h2>Dữ liệu game</h2>
+    <Row
+      :label="gdStatus?.build ? `Patch ${gdStatus.patch} (theo ExileDB), build ${gdStatus.build}` : 'Chưa tải'"
+      hint="Gem, unique, base, rune, anoint. Chỉ lưu trên máy."
+    >
+      <span v-if="gdStatus?.lastCheckAt" class="dim">kiểm <Ago :at="gdStatus.lastCheckAt" /></span>
+      <button type="button" :disabled="busy" @click="checkNow">{{ busy ? "Đang kiểm…" : "Kiểm ngay" }}</button>
+    </Row>
+    <Row label="Tự kiểm khi mở app" hint="Tối đa 1 lần mỗi ngày"><Switch :model-value="gdStatus?.autoCheck ?? true" label="Tự kiểm khi mở app" @update:model-value="setAuto" /></Row>
+    <Row
+      v-if="gdStatus?.build" :label="`Đối chiếu với PoB2 ${gdStatus.pobVersion ?? ''}`.trim()"
+      hint="So gem và unique trong build, công thức anoint. Lệch thì chỉ báo, không tự sửa."
+    >
+      <span v-if="gdStatus.verifiedAt" :class="gdStatus.verify.length ? 'draft' : 'ok'">{{ gdStatus.verify.length ? "có lệch" : "khớp" }}</span>
+      <button type="button" :disabled="verifying" @click="verifyNow">{{ verifying ? "Đang đối chiếu…" : "Đối chiếu" }}</button>
+    </Row>
+    <ul v-if="gdStatus?.verify.length"><li v-for="(v, i) in gdStatus.verify" :key="i">{{ v }}</li></ul>
+    <Row label="Icon skill và gem" hint="Tải lần đầu khi cần rồi lưu trên máy">
+      <span v-if="iconMsg" class="ok" role="status">{{ iconMsg }}</span>
+      <button v-else type="button" @click="clearIcons">Xoá ảnh đã lưu</button>
+    </Row>
     <div v-if="gdStatus?.engineNote" class="warnbox">{{ gdStatus.engineNote }}</div>
-    <div v-if="gdStatus?.build" class="row status">
-      <span class="dim">Đối chiếu PoB2{{ gdStatus.pobVersion ? " " + gdStatus.pobVersion : "" }}:</span>
-      <template v-if="gdStatus.verifiedAt">
-        <span v-if="!gdStatus.verify.length" class="ok-txt">khớp</span>
-        <span v-else class="warn-txt">có lệch</span>
-        <span class="dim small"><Ago :at="gdStatus.verifiedAt" /></span>
-      </template>
-      <span v-else class="dim">chưa chạy</span>
-      <IconBtn icon="check" :tip="verifying ? 'Đang đối chiếu…' : 'Đối chiếu gem build, anoint, unique với PoB2'" :disabled="verifying" @click="verifyNow" />
-      <Hint text="So level yêu cầu và cost của gem trong build, công thức anoint, unique trong build giữa ExileDB và engine PoB2 trên máy. Lệch thì không tự sửa bên nào." />
-    </div>
-    <ul v-if="gdStatus?.verify.length" class="vlist small">
-      <li v-for="(v, i) in gdStatus.verify" :key="i">{{ v }}</li>
-    </ul>
-    <div v-if="err" class="errbox">{{ err }}</div>
-    <div v-else-if="gdStatus?.lastError" class="errbox">Lần kiểm trước lỗi: {{ gdStatus.lastError }}</div>
+    <div v-if="err" class="error" role="alert">{{ err }}</div>
+    <div v-else-if="gdStatus?.lastError" class="error">Lần kiểm trước lỗi: {{ gdStatus.lastError }}</div>
+  </section>
+  <section v-if="changes && total" class="pane">
+      <h2>Thay đổi patch</h2>
+      <div class="dim">{{ changes.from.patch }} ({{ changes.from.build }}) → {{ changes.to.patch }} ({{ changes.to.build }}), {{ total }} mục</div>
 
-    <div class="row status">
-      <span class="dim">Icon skill và gem</span>
-      <Hint text="Ảnh tải lần đầu khi cần rồi lưu trên máy. Không có mạng thì hiện hình lục giác theo màu." />
-      <IconBtn icon="trash" tip="Xoá ảnh đã lưu" @click="clearIcons" />
-      <span v-if="iconMsg" class="dim small">{{ iconMsg }}</span>
-    </div>
-
-    <h3>Thay đổi patch</h3>
-    <Empty v-if="!changes || !total" icon="check" text="Chưa có thay đổi" />
-    <template v-else>
-      <div class="dim small">{{ changes.from.patch }} ({{ changes.from.build }}) → {{ changes.to.patch }} ({{ changes.to.build }}) · {{ total }} mục</div>
-
-      <div v-if="changes.touched.length" class="card touched">
+      <div v-if="changes.touched.length" class="touched">
         <div class="ttl">Chạm tới build của bạn</div>
         <div v-for="t in changes.touched" :key="t.section + t.name" class="tline">
           <b :style="{ color: nameColor(t.name) }">{{ t.name }}</b>
@@ -177,31 +155,26 @@ onMounted(reload);
           </span>
         </button>
         <div v-if="open[sec.id]" class="secbody">
-          <div v-if="sec.s.added.length" class="small"><span class="add">Mới:</span> {{ sec.s.added.join(", ") }}</div>
-          <div v-if="sec.s.removed.length" class="small"><span class="rem">Bỏ:</span> {{ sec.s.removed.join(", ") }}</div>
-          <div v-for="c in sec.s.changed" :key="c.name" class="cline small" :title="changedTip(c)">
+          <div v-if="sec.s.added.length"><span class="add">Mới:</span> {{ sec.s.added.join(", ") }}</div>
+          <div v-if="sec.s.removed.length"><span class="rem">Bỏ:</span> {{ sec.s.removed.join(", ") }}</div>
+          <div v-for="c in sec.s.changed" :key="c.name" class="cline" :title="changedTip(c)">
             <b :style="{ color: nameColor(c.name) }">{{ c.name }}</b> <span class="dim">{{ line(c) }}</span>
             <a v-if="c.page" class="src link" role="button" tabindex="0" @click="openPage(c.page)">ExileDB</a>
           </div>
         </div>
       </div>
-      <div v-if="changes.verify.length" class="dim small">Lệch với pob2: {{ changes.verify.join("; ") }}</div>
-    </template>
-  </div>
+      <div v-if="changes.verify.length" class="dim">Lệch với pob2: {{ changes.verify.join("; ") }}</div>
+  </section>
 </template>
 
 <style scoped>
-.status { align-items: center; gap: 6px; }
-.touched { border-color: var(--gold); margin: 6px 0; }
-.ttl { color: var(--gold); font-weight: 600; margin-bottom: 4px; }
-.tline, .cline { overflow-wrap: anywhere; margin: 2px 0; }
-.cline { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sechead { background: none; border: none; padding: 2px 0; color: inherit; cursor: pointer; }
-.secbody { margin-left: 14px; }
+.touched { margin: var(--s2) 0; }
+.ttl { color: var(--gold); font-weight: 600; }
+.tline { overflow-wrap: anywhere; margin: var(--s1) 0; }
+.cline { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 28px; }
+.sechead { display: flex; align-items: center; gap: var(--s1); padding: 0; background: transparent; border-color: transparent; }
+.secbody { margin-left: var(--s4); }
 .add { color: var(--ok); }
-.ok-txt { color: var(--ok); }
-.warn-txt { color: var(--amber); }
-.vlist { margin: 2px 0 6px 18px; padding: 0; }
 .rem { color: var(--warn); }
-.src { margin-left: 6px; font-size: var(--fs-s); cursor: pointer; }
+.src { margin-left: var(--s2); }
 </style>

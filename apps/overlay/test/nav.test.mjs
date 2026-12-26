@@ -4,8 +4,8 @@ import { gearViewOf, resolvePage } from "../src/nav.ts";
 
 test("tên tab cũ → trang mới", () => {
   const cases = {
-    home: "now:here", now: "now:here", "now:journal": "now:journal", build: "build:stats", campaign: "guide:campaign", stash: "gear:stash", craft: "gear:craft",
-    regex: "gear:filter", "gear:regex": "gear:filter", market: "gear:trades", "gear:market": "gear:trades",
+    home: "now:here", now: "now:here", "now:journal": "now:journal", "now:tree": "now:tree", "build:gear": "build:overview", "build:stats": "build:overview", build: "build:overview", campaign: "guide:campaign", stash: "gear:stash", craft: "gear:craft",
+    regex: "gear:filter", "gear:regex": "gear:filter", "gear:effects": "gear:effects", market: "gear:trades", "gear:market": "gear:trades",
     "gear:watch": "gear:trades", settings: "settings:general", "settings:keys": "settings:keys", "settings:game": "settings:game",
     "settings:build": "build:library", "settings:data": "settings:data", "settings:trouble": "settings:data",
     "settings:about": "settings:data",
@@ -23,7 +23,7 @@ test("trang mới giữ nguyên, mục trơn dùng trang đã nhớ", () => {
 test("đoạn Filter | Regex theo tên được yêu cầu", () => {
   assert.equal(gearViewOf("regex"), "regex");
   assert.equal(gearViewOf("gear:regex"), "regex");
-  assert.equal(gearViewOf("gear:filter"), "filter");
+  assert.equal(gearViewOf("gear:filter"), "look");
   assert.equal(gearViewOf("gear"), null);
 });
 

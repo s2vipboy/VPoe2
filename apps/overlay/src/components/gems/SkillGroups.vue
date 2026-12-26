@@ -3,17 +3,20 @@ import { computed, ref, watch } from "vue";
 import type { GemRef, SkillGroup } from "../../api";
 import { gemColors, gemInfo } from "../../gems";
 import Pill from "../ui/Pill.vue";
-import Term from "../ui/Term.vue";
 import Tip from "../ui/Tip.vue";
 import { gemVi, tagTerms } from "../../terms";
 import GemDetail from "./GemDetail.vue";
 import GemIcon from "./GemIcon.vue";
 
-import SpiritBar from "../stats/SpiritBar.vue";
+import { spiritBar } from "../../meters";
+import Meter from "../stats/Meter.vue";
 
 const props = defineProps<{
   groups: SkillGroup[]; spiritFree?: number | null; spiritTotal?: number | null; mainSkill?: string | null;
+  /** Gem nhân vật chưa có, dạng "nhóm:vị trí" (`missingGems`). */
+  missing?: Set<string> | null;
 }>();
+const lacks = (i: number, v: View, g: GemRef) => !!props.missing?.has(`${i}:${v.g.gems.indexOf(g)}`);
 
 interface View {
   g: SkillGroup;
@@ -69,7 +72,7 @@ const persistent = (g: GemRef) => { const i = gemInfo(g.name); return !!i?.persi
 <template>
   <div class="sg">
     <div v-if="spiritTotal != null && spiritFree != null" class="sg-top">
-      <SpiritBar :total="spiritTotal" :free="spiritFree" />
+      <div v-if="spiritTotal != null" class="meters"><Meter v-bind="spiritBar(spiritTotal, spiritFree)" /></div>
     </div>
     <div v-else-if="spiritFree != null" class="sg-top"><Pill color="var(--k-spirit)">Spirit dư: {{ spiritFree }}</Pill></div>
     <div class="sg-grid">
@@ -79,6 +82,7 @@ const persistent = (g: GemRef) => { const i = gemInfo(g.name); return !!i?.persi
           <button type="button" class="sg-b sg-head" :class="{ off: !v.main.enabled }" :aria-expanded="open === `${i}:-1`" @click="toggle(`${i}:-1`)">
             <GemIcon :name="v.main.name" :size="24" />
             <span class="sg-name" :style="{ color: color(v.main) }" :class="{ strike: !v.main.enabled }">{{ v.main.name }}</span>
+            <span v-if="lacks(i, v, v.main)" class="sg-no">thiếu</span>
             <span v-if="lq(v.main)" class="sg-lq">{{ lq(v.main) }}</span>
           </button>
           <template #tip>
@@ -91,7 +95,7 @@ const persistent = (g: GemRef) => { const i = gemInfo(g.name); return !!i?.persi
           </template>
         </Tip>
         <div v-if="v.main && (v.isMain || persistent(v.main) || isTrigger(v) || v.g.label)" class="sg-meta">
-          <Pill v-if="v.isMain" color="var(--gold)"><Term en="Main Skill" /></Pill>
+          <Pill v-if="v.isMain" color="var(--gold)">Main Skill</Pill>
           <Pill v-if="persistent(v.main)" color="var(--k-spirit)">Spirit</Pill>
           <span v-if="isTrigger(v)" class="sg-trig" title="Gem có tag Trigger (dữ liệu gem PoB2)">(trigger)</span>
           <span v-if="v.g.label" class="dim">{{ v.g.label }}</span>
@@ -101,6 +105,7 @@ const persistent = (g: GemRef) => { const i = gemInfo(g.name); return !!i?.persi
             <button type="button" class="sg-b sg-s" :class="{ off: !s.enabled }" :aria-expanded="open === `${i}:${j}`" @click="toggle(`${i}:${j}`)">
               <GemIcon :name="s.name" :size="16" :support="isSupport(s) ? true : undefined" />
               <span class="sg-sn" :class="{ strike: !s.enabled }">{{ s.name }}</span>
+              <span v-if="lacks(i, v, s)" class="sg-no">thiếu</span>
               <span v-if="persistent(s)" class="sg-sp">Spirit</span>
             </button>
             <template #tip>
@@ -122,24 +127,25 @@ const persistent = (g: GemRef) => { const i = gemInfo(g.name); return !!i?.persi
 
 <style scoped>
 .sg { display: flex; flex-direction: column; gap: 8px; }
-.sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-items: start; }
-.sg-card { background: #1c1b19; border: 1px solid var(--border-soft); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; align-items: start; }
+.sg-card { background: var(--cut); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 8px 10px; min-width: 0; }
 .sg-card.off, .off { opacity: 0.4; }
 .sg-det { grid-column: 1 / -1; }
 .sg-b { width: 100%; min-height: 28px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .sg-b:hover .sg-sn, .sg-b[aria-expanded="true"] .sg-sn { color: var(--text); }
 .sg-b:hover .sg-name, .sg-b:hover .sg-sn { text-decoration: underline dotted; text-underline-offset: 3px; }
 .sg-tipwrap { display: block; min-width: 0; }
-.sg-head { display: flex; gap: 6px; align-items: center; min-width: 0; }
-.sg-name { font-weight: 700; font-size: var(--fs-m); min-width: 0; flex: 1; overflow-wrap: anywhere; line-height: 1.2; }
-.sg-lq { margin-left: auto; font-size: var(--fs-s); color: var(--dim); white-space: nowrap; }
-.sg-meta { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin-top: 4px; font-size: var(--fs-s); }
+.sg-head { display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: center; min-width: 0; }
+.sg-name { font-weight: 600; font-size: var(--fs); min-width: min-content; flex: 1 1 96px; line-height: 1.2; }
+.sg-lq { margin-left: auto; font-size: var(--fs); color: var(--dim); white-space: nowrap; }
+.sg-meta { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin-top: 4px; font-size: var(--fs); }
 .sg-trig { font-style: italic; color: var(--dim); }
 .strike { text-decoration: line-through; }
 .sg-sup { display: flex; flex-direction: column; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-soft); }
 .sg-s { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.sg-sn { font-size: var(--fs-s); line-height: 14px; color: var(--dim); min-width: 0; overflow-wrap: anywhere; }
-.sg-sp { font-size: var(--fs-s); color: var(--k-spirit); margin-left: auto; }
+.sg-sn { font-size: var(--fs); line-height: 1.2; padding: 3px 0; color: var(--dim); min-width: min-content; }
+.sg-sp { font-size: var(--fs); color: var(--k-spirit); margin-left: auto; }
+.sg-no { flex: none; font-size: var(--fs); color: var(--amber); }
 .sg-tt { display: flex; flex-direction: column; gap: 2px; }
 .sg-tt .dim { color: var(--dim); }
 </style>

@@ -7,9 +7,10 @@ use windows_sys::Win32::System::DataExchange::GetClipboardSequenceNumber;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP,
 };
-use windows_sys::Win32::Foundation::HWND;
+use windows_sys::Win32::Foundation::{HWND, POINT, RECT};
+use windows_sys::Win32::Graphics::Gdi::ClientToScreen;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    FindWindowW, GetClassNameW, GetForegroundWindow, GetWindowTextW, SetForegroundWindow,
+    FindWindowW, GetClassNameW, GetClientRect, GetForegroundWindow, GetWindowTextW, SetForegroundWindow,
 };
 
 const VK_SHIFT: u16 = 0x10;
@@ -49,9 +50,19 @@ pub fn game_is_foreground() -> bool {
     }
 }
 
-fn game_window() -> HWND {
+pub fn game_window() -> HWND {
     let class: Vec<u16> = "POEWindowClass\0".encode_utf16().collect();
     unsafe { FindWindowW(class.as_ptr(), std::ptr::null()) }
+}
+
+/// Vùng vẽ của game trên màn hình: trái, trên, phải, dưới (điểm ảnh thật). `None` = không có game hoặc đang thu nhỏ.
+pub fn game_rect() -> Option<(i32, i32, i32, i32)> {
+    let hwnd = game_window();
+    let mut r = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+    let mut p = POINT { x: 0, y: 0 };
+    // SAFETY: r, p hợp lệ trên stack; hwnd null hay đã đóng thì hai hàm trả 0.
+    let ok = !hwnd.is_null() && unsafe { GetClientRect(hwnd, &mut r) != 0 && ClientToScreen(hwnd, &mut p) != 0 };
+    (ok && r.right > 0 && r.bottom > 0).then_some((p.x, p.y, p.x + r.right, p.y + r.bottom))
 }
 
 /// Có cửa sổ game (class `POEWindowClass`) đang tồn tại.
@@ -159,27 +170,47 @@ fn send_ctrl_c(advanced: bool) -> bool {
     }
 }
 
-/// Ctrl+C (hoặc Ctrl+Alt+C nếu `advanced`) trong game rồi đọc clipboard 1 lần; sau đó trả lại chữ hoặc ảnh người dùng đang có. `Err(reason)`: `not-game` | `send-failed` | `timeout`.
+const TICK: Duration = Duration::from_millis(20);
+
+/// Chờ clipboard đổi (tối đa 1 giây) rồi đứng yên 60 ms: game ghi nhiều định dạng một lượt, đọc ngay thì món dài có thể thiếu chữ.
+/// Chỉ xem số thứ tự, không đọc nội dung. false = game không copy gì.
+fn wait_copied(before: u32, seq: impl Fn() -> u32, sleep: impl Fn()) -> bool {
+    if !(0..50).any(|_| {
+        let changed = seq() != before;
+        if !changed {
+            sleep();
+        }
+        changed
+    }) {
+        return false;
+    }
+    let (mut last, mut still) = (seq(), 0);
+    for _ in 0..25 {
+        if still == 3 {
+            break;
+        }
+        sleep();
+        let now = seq();
+        still = if now == last { still + 1 } else { 0 };
+        last = now;
+    }
+    true
+}
+
+/// Ctrl+C (hoặc Ctrl+Alt+C nếu `advanced`) trong game rồi đọc clipboard đúng 1 lần (luật GGG: một lần mỗi lần bấm phím).
+/// Vì vậy không giữ hộ chữ người dùng đang copy: món nằm lại trong clipboard như khi tự bấm Ctrl+C. `Err(reason)`: `not-game` | `send-failed` | `timeout`.
 pub fn copy_item_from_game(advanced: bool) -> Result<ClipRead, &'static str> {
     if !game_is_foreground() {
         return Err("not-game");
     }
-    let previous = hold_clipboard();
     let before = unsafe { GetClipboardSequenceNumber() };
     if !send_ctrl_c(advanced) {
         return Err("send-failed");
     }
-    let mut waited = 0;
-    while unsafe { GetClipboardSequenceNumber() } == before {
-        if waited >= 1000 {
-            return Err("timeout");
-        }
-        std::thread::sleep(Duration::from_millis(20));
-        waited += 20;
+    if !wait_copied(before, || unsafe { GetClipboardSequenceNumber() }, || std::thread::sleep(TICK)) {
+        return Err("timeout");
     }
-    let read = read_clipboard_once();
-    return_clipboard(previous);
-    Ok(read)
+    Ok(read_clipboard_once())
 }
 
 /// Đọc clipboard text đúng 1 lần và parse.
@@ -189,7 +220,7 @@ pub fn read_clipboard_once() -> ClipRead {
         Err(e) => ClipRead { text: String::new(), item: None, error: Some(format!("không đọc được clipboard: {e}")) },
         Ok(text) => match item_text::parse(&text) {
             Ok(item) => ClipRead { text, item: Some(item), error: None },
-            Err(e) => ClipRead { text, item: None, error: Some(e.to_string()) },
+            Err(_) => ClipRead { text, item: None, error: Some("Chữ trong clipboard không phải món đồ trong game.".into()) },
         },
     }
 }
@@ -197,6 +228,20 @@ pub fn read_clipboard_once() -> ClipRead {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn waits_until_the_copy_is_complete() {
+        use std::cell::Cell;
+        // Số thứ tự clipboard theo từng nhịp 20 ms: đổi ở nhịp 2, còn ghi thêm ở nhịp 4 và 5, rồi yên.
+        let at = |seqs: &'static [u32]| {
+            let t = Cell::new(0usize);
+            let done = wait_copied(7, || seqs[t.get().min(seqs.len() - 1)], || t.set(t.get() + 1));
+            (done, t.get())
+        };
+        assert_eq!(at(&[7, 7, 8, 8, 9, 10]), (true, 8));
+        assert_eq!(at(&[8]), (true, 3));
+        assert_eq!(at(&[7]), (false, 50));
+    }
 
     #[test]
     fn game_window_detection() {

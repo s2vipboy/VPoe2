@@ -18,7 +18,7 @@ const snapshot = useSnapshot();
     <template #default="{ compact }">
       <LevelMilestone :char-level="snapshot?.state.charLevel" :allocated="snapshot?.state.allocated" :compact="compact" />
       <details v-if="!compact" class="miles">
-        <summary>Mốc passive của build, tính thứ tự bằng pob2</summary>
+        <summary class="dim">Mốc passive của build</summary>
         <PassiveMilestones />
       </details>
     </template>
@@ -26,5 +26,5 @@ const snapshot = useSnapshot();
 </template>
 
 <style scoped>
-.miles summary { color: var(--dim); font-size: var(--fs-s); }
+.miles { margin-top: var(--s3); border-top: 1px solid var(--border-faint); }
 </style>

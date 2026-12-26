@@ -16,9 +16,9 @@ defineEmits<{ (e: "action"): void }>();
 .n { display: flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s2); border-radius: var(--radius); margin-bottom: var(--s2); border: 1px solid var(--border-soft); }
 .n svg { flex: none; }
 .t { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: var(--s1) 0; }
-.warn { background: rgba(232, 180, 90, 0.1); }
+.warn { background: var(--amber-bg); }
 .warn svg { color: var(--amber); }
-.error { background: rgba(236, 111, 90, 0.12); }
+.error { background: var(--warn-bg); }
 .error svg { color: var(--warn); }
 .info svg { color: var(--ok); }
 </style>

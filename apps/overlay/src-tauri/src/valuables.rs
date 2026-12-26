@@ -3,7 +3,7 @@
 //! Chỉ gọi mạng khi người dùng cài filter hoặc bấm đo một base (và khi tự cập nhật filter đang bật).
 
 use crate::config::{FilterExtra, KeepBase};
-use crate::filterextra::{Kind, Valued};
+use crate::filterextra::{gem_level, Kind, Valued, SKILL_GEM};
 use crate::itemdb::{base_in, is_gear};
 use crate::ninja::{self, NinjaErr};
 use crate::prices::estimate;
@@ -277,7 +277,7 @@ pub fn measure(base: &str, ilvl: u32, league: String, rates: &BTreeMap<String, f
 
 // ---------- ghép danh sách ----------
 
-/// Mọi thứ đáng hiện từ `min_ex` trở lên theo các mục đang bật.
+/// Mọi thứ đáng hiện từ `min_ex` (base trắng: `base_min_ex`) trở lên theo các mục đang bật.
 pub fn valued(p: &FilterExtra, vals: Option<&Valuables>, bases: &[BaseValue], build: &[String]) -> Vec<Valued> {
     let min = p.min_ex;
     let mut out = Vec::new();
@@ -305,7 +305,8 @@ pub fn valued(p: &FilterExtra, vals: Option<&Valuables>, bases: &[BaseValue], bu
         }
     }
     if let Some(v) = vals.filter(|_| p.currency) {
-        out.extend(v.stacks().filter(|(_, ex)| *ex >= min).map(|(n, ex)| Valued {
+        let low_gem = |n: &str| gem_level(n).is_some_and(|(b, lv)| b == SKILL_GEM && lv < p.skill_gem_min);
+        out.extend(v.stacks().filter(|(n, ex)| *ex >= min && !low_gem(n)).map(|(n, ex)| Valued {
             kind: Kind::Currency,
             base: n.clone(),
             label: n.clone(),
@@ -315,7 +316,7 @@ pub fn valued(p: &FilterExtra, vals: Option<&Valuables>, bases: &[BaseValue], bu
         }));
     }
     if p.base {
-        out.extend(bases.iter().filter(|b| b.ex.is_some_and(|x| x >= min)).map(|b| Valued {
+        out.extend(bases.iter().filter(|b| b.ex.is_some_and(|x| x >= p.base_min_ex)).map(|b| Valued {
             kind: Kind::Base,
             base: b.base.clone(),
             label: b.base.clone(),
@@ -325,7 +326,7 @@ pub fn valued(p: &FilterExtra, vals: Option<&Valuables>, bases: &[BaseValue], bu
         }));
     }
     let keep = |base: &str, ilvl: u32| Valued { kind: Kind::Keep, base: base.to_owned(), label: base.to_owned(), ex: None, ilvl, mixed: false };
-    if p.build {
+    if p.build_bases {
         out.extend(build.iter().filter(|b| is_gear(b)).map(|b| keep(b, BUILD_ILVL)));
     }
     out.extend(p.keep.iter().map(|KeepBase { base, ilvl }| keep(base, *ilvl)));
@@ -357,7 +358,7 @@ mod tests {
     use serde_json::json;
 
     fn extra() -> FilterExtra {
-        FilterExtra { build: true, ..Default::default() }
+        FilterExtra { build_bases: true, ..Default::default() }
     }
 
     #[test]
@@ -368,7 +369,7 @@ mod tests {
             {"name":"Troll","baseType":"Wide Belt","primaryValue":1687,"listingCount":4},
             {"name":"Vaaled","baseType":"Fur Plate","primaryValue":5,"listingCount":40,"corrupted":true},
             {"name":"Solo","baseType":"Silver Charm","primaryValue":4,"listingCount":40}]});
-        let part = Part { at: 1, uniques: parse_uniques(&v), stacks: vec![("Divine Orb".into(), 300.0), ("Scrap".into(), 0.1)] };
+        let part = Part { at: 1, uniques: parse_uniques(&v), stacks: vec![("Divine Orb".into(), 300.0), ("Scrap".into(), 0.1), ("Uncut Skill Gem (Level 7)".into(), 11.0), ("Uncut Skill Gem (Level 19)".into(), 6.0)] };
         let vals = Valuables { league: "L".into(), parts: [("UniqueAccessories".to_owned(), part)].into() };
         let names = |n: Option<&str>, b: &str| unique_matches(&vals, "UniqueAccessories", n, b).iter().map(|u| u.name.clone()).collect::<Vec<_>>();
         assert_eq!(names(Some("Headhunter"), "Heavy Belt"), ["Headhunter"]);
@@ -378,8 +379,12 @@ mod tests {
         let got: Vec<_> = out.iter().map(|x| (x.kind, x.base.as_str(), x.mixed)).collect();
         assert_eq!(
             got,
-            [(Kind::Unique, "Heavy Belt", true), (Kind::Unique, "Silver Charm", false), (Kind::Unique, "Wide Belt", true), (Kind::Currency, "Divine Orb", false), (Kind::Keep, "Heavy Belt", false)]
+            [(Kind::Unique, "Heavy Belt", true), (Kind::Unique, "Silver Charm", false), (Kind::Unique, "Wide Belt", true), (Kind::Currency, "Divine Orb", false), (Kind::Currency, "Uncut Skill Gem (Level 19)", false), (Kind::Keep, "Heavy Belt", false)]
         );
+        // Base trắng có ngưỡng riêng (mặc định 10).
+        let b = |base: &str, ex: f64| BaseValue { base: base.into(), ilvl: 82, ex: Some(ex), total: 1, at: "2026-12-25".into() };
+        let whites = valued(&extra(), None, &[b("Vaal Greaves", 33.0), b("Gemini Bow", 8.0)], &[]);
+        assert_eq!(whites.iter().map(|x| x.base.as_str()).collect::<Vec<_>>(), ["Vaal Greaves"]);
         // Không có giá: vẫn còn base của build và base tự chọn.
         assert_eq!(valued(&extra(), None, &[], &["Heavy Belt".into()]).len(), 1);
     }
@@ -409,6 +414,23 @@ mod tests {
         }
     }
 
+    /// Đo giá thật vài base: `BASES="Warlord Cuirass|81;..."`, 1 lượt tìm mỗi base, giãn 15 giây.
+    #[test]
+    #[ignore]
+    fn live_measure() {
+        let dir = std::env::temp_dir().join(format!("vpoe2-measure-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (limiter, league) = (Mutex::default(), "Conquerors of Wraeclast");
+        let rates = crate::prices::fresh_rates(&dir.join("prices.json"), league, &limiter).unwrap();
+        for (i, b) in std::env::var("BASES").unwrap().split(';').enumerate() {
+            if i > 0 {
+                std::thread::sleep(std::time::Duration::from_secs(15));
+            }
+            let (base, ilvl) = b.split_once('|').unwrap();
+            println!("{:?}", measure(base, ilvl.parse().unwrap(), league.into(), &rates, &limiter, &dir.join("b.json")));
+        }
+    }
+
     /// Lấy giá thật (~45 giây) rồi chèn vào các filter trong `FILTER_DIR`, ghi ra `<n>.out.filter` để kiểm bằng công cụ khác.
     #[test]
     #[ignore]
@@ -422,7 +444,7 @@ mod tests {
         let items = valued(&extra(), Some(&vals), &base_values(Path::new("khong-co")), &build);
         for n in ["0", "2", "3", "4", "5", "6", "m4", "c2"] {
             let src = std::fs::read_to_string(dir.join(format!("{n}.filter"))).unwrap();
-            let (out, r) = crate::filterextra::inject(&src, &items, 5.0, true);
+            let (out, r) = crate::filterextra::inject(&src, &items, &(&extra()).into());
             eprintln!("{n}: {} món, ẩn {}, mờ {}, bỏ {} tên, tier cao {}", items.len(), r.hidden.len(), r.raised.len(), r.skipped.len(), r.high_tier);
             std::fs::write(dir.join(format!("{n}.out.filter")), out).unwrap();
         }

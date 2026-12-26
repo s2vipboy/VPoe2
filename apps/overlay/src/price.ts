@@ -41,8 +41,8 @@ export function briefFilter(text: string, min?: number | null, max?: number | nu
   return name + range;
 }
 
-/** Chợ chỉ đếm tới 10.000 tin. */
-export const countListings = (n: number) => (n >= 10000 ? "hơn 10.000 tin" : `${n} tin`);
+/** Chợ chỉ đếm tới 10,000 tin. */
+export const countListings = (n: number) => (n >= 10000 ? "hơn 10,000 tin" : `${n} tin`);
 
 /** Số giây phải chờ trong lỗi giới hạn tần suất ("Chợ yêu cầu chờ N giây"). */
 export function waitSeconds(err: string): number | null {
@@ -72,16 +72,13 @@ export function since(at: string | number | null | undefined, now = Date.now()):
 /** Phần trăm hiển thị 1 số lẻ: làm tròn ra 0 thì không xanh không đỏ. */
 export const deltaClass = (v: number) => (Math.abs(v) < 0.05 ? "" : v > 0 ? "up" : "down");
 
-/** Kết luận từ ΔDPS% và ΔEHP% (ngưỡng ±0,5%). "Tốt hơn" chỉ khi DPS thật sự tăng. */
-export function verdictOf(dps: number, ehp: number): { label: string; color: string } {
-  const up = (v: number) => v > 0.5, down = (v: number) => v < -0.5;
-  if (!up(dps) && !up(ehp) && !down(dps) && !down(ehp)) return { label: "Ngang", color: "var(--dim)" };
-  if (!down(dps) && !down(ehp)) return { label: up(dps) ? "Tốt hơn" : "Trâu hơn", color: "var(--ok)" };
-  if (!up(dps) && !up(ehp)) return { label: "Tệ hơn", color: "var(--warn)" };
-  return { label: "Đổi", color: "var(--amber)" };
-}
-
 // ---- Hằng dùng chung cho Kiểm giá và Chợ ----
+/** Hai loại tin, gọi đúng tên trong game; nút bấm mới dịch (Mua ngay, Gặp mua). */
+export const SALE = { instant: "Instant Buyout", person: "In Person" };
+/** Bộ lọc "Loại tin" của chợ. */
+export const STATUS = [["available", "Mọi loại tin"], ["securable", SALE.instant], ["onlineleague", SALE.person]];
+/** Chữ nút hỏi người bán, theo trạng thái dòng chat vừa gửi. */
+export const askLabel = (s?: string) => (s === "sent" ? "Đã gửi" : s === "copied" ? "Đã chép" : "Gặp mua");
 /** Bộ lọc "Đăng trong" của chợ. */
 export const LISTED = [
   ["1hour", "1 giờ"], ["3hours", "3 giờ"], ["12hours", "12 giờ"], ["1day", "1 ngày"], ["3days", "3 ngày"],
@@ -93,4 +90,51 @@ export function num(v: string): number | null {
   if (v.trim() === "") return null;
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
+}
+
+// ---- Giá thường gặp (spec 36 §2) ----
+export type Trust = "high" | "mid" | "low";
+export interface Estimate {
+  /** Giá thường gặp, rẻ nhất và đắt nhất trong nhóm đã tính. Cùng đơn vị `unit`. */
+  mid: number; low: number; high: number;
+  /** "exalted" khi quy đổi được, không thì loại tiền phổ biến nhất. */
+  unit: string;
+  trust: Trust;
+  sellers: number;
+  /** Mọi giá đã tính (một giá mỗi người bán), rẻ trước. */
+  all: number[];
+  /** Giá mồi đã bỏ. */
+  bait: number | null;
+}
+type Offer = { amount: number; currency: string; seller: string; id: string };
+
+/** Một giá mỗi người bán, bỏ tin mồi, lấy giữa 5 giá rẻ nhất. `rates`: loại tiền → Exalted. null = không có giá nào dùng được. */
+export function estimate(listings: Offer[], total: number, rates: Record<string, number>): Estimate | null {
+  const ex = (c: string) => (c === "exalted" ? 1 : rates[c] > 0 ? rates[c] : null);
+  const count = new Map<string, number>();
+  for (const l of listings) count.set(l.currency, (count.get(l.currency) ?? 0) + 1);
+  const top = [...count].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (!top) return null;
+  // Loại tiền phổ biến nhất chưa có tỉ giá: tính riêng trong loại đó còn hơn chỉ dựa vào vài tin quy đổi được.
+  const unit = ex(top) == null ? top : "exalted";
+  const best = new Map<string, number>();
+  for (const l of listings) {
+    const v = unit === "exalted" ? (ex(l.currency) ?? 0) * l.amount : l.currency === unit ? l.amount : 0;
+    const who = l.seller || l.id;
+    if (v > 0 && v < (best.get(who) ?? Infinity)) best.set(who, v);
+  }
+  let all = [...best.values()].sort((a, b) => a - b);
+  if (!all.length) return null;
+  const bait = all.length >= 4 && all[0] < all[1] / 2 ? all[0] : null;
+  if (bait != null) all = all.slice(1);
+  const near = all.slice(0, 5), n = near.length;
+  const low = near[0], high = near[n - 1], spread = high / low;
+  const mid = n % 2 ? near[(n - 1) / 2] : (near[n / 2 - 1] + near[n / 2]) / 2;
+  const trust = total >= 20 && all.length >= 8 && spread <= 3 ? "high" : total >= 5 && all.length >= 4 && spread <= 6 ? "mid" : "low";
+  return { mid, low, high, unit, trust, sellers: best.size, all, bait };
+}
+
+/** Exalted → số và loại tiền dễ đọc: từ 1 Divine trở lên thì ghi Divine. */
+export function nice(v: number, unit: string, divine: number | null | undefined): { amount: number; currency: string } {
+  return unit === "exalted" && divine && v >= divine ? { amount: v / divine, currency: "divine" } : { amount: v, currency: unit };
 }

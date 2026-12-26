@@ -15,16 +15,16 @@ const seen = useVisited(() => (props.active ? props.sub : null));
 
 <template>
   <div>
-    <CampaignTab v-if="seen.has('campaign')" v-show="sub === 'campaign'" :snapshot="snapshot" @sync="$emit('sync')" />
-    <EndgameView v-if="seen.has('endgame')" v-show="sub === 'endgame'" wide />
+    <CampaignTab v-if="seen.has('campaign')" v-show="sub === 'campaign'" :active="active && sub === 'campaign'" :snapshot="snapshot" @sync="$emit('sync')" />
+    <EndgameView v-if="seen.has('endgame')" v-show="sub === 'endgame'" />
     <div v-if="seen.has('atlas')" v-show="sub === 'atlas'" class="atlas"><AtlasView /></div>
     <LevelingTab
-      v-if="seen.has('leveling')" v-show="sub === 'leveling'" :build="build" :client-log-path="clientLogPath"
+      v-if="seen.has('leveling')" v-show="sub === 'leveling'" :active="active && sub === 'leveling'" :build="build" :client-log-path="clientLogPath"
       @open-settings="goTo('settings:game')"
     />
   </div>
 </template>
 
 <style scoped>
-.atlas { display: flex; height: calc(100vh - 150px); min-height: 400px; }
+.atlas { display: flex; height: max(300px, calc(100vh / var(--zoom, 1) - 116px)); }
 </style>

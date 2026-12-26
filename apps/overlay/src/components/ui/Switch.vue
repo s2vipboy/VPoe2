@@ -12,9 +12,10 @@ defineEmits<{ (e: "update:modelValue", v: boolean): void }>();
 
 <style scoped>
 .sw { display: inline-flex; align-items: center; justify-content: center; padding: 0 2px; background: transparent; border-color: transparent; flex: none; }
-.sw:hover:not(:disabled) { background: var(--hover); border-color: transparent; }
-.track { width: 34px; height: 18px; border-radius: 9px; background: #3a3731; position: relative; transition: background-color 140ms ease-out; }
-.knob { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--text); transition: transform 140ms ease-out; }
-.on .track { background: var(--gold); }
-.on .knob { transform: translateX(16px); background: var(--accent-ink); }
+.sw:hover:not(:disabled) { border-color: transparent; }
+.sw:hover:not(:disabled) .track { border-color: var(--gold); }
+.track { box-sizing: border-box; width: 34px; height: 20px; border: 1px solid var(--dim); border-radius: var(--radius); position: relative; transition: background-color 140ms ease-out; }
+.knob { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--dim); transition: transform 140ms ease-out; }
+.on .track { background: var(--gold); border-color: var(--gold); }
+.on .knob { transform: translateX(14px); background: var(--accent-ink); }
 </style>

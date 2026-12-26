@@ -69,50 +69,36 @@ function toggle() {
 </script>
 
 <template>
-  <div v-if="areaCode" class="zl">
-    <div class="zl-head">
-      <span class="zl-title" role="button" tabindex="0" @click="toggle"><Icon :name="open ? 'chevron-down' : 'chevron-right'" :size="14" /> Bố cục vùng</span>
-      <template v-if="open && files.length">
-        <button v-if="path" class="zl-btn" @click="up">◀ Quay lại</button>
-        <button class="zl-btn" title="Chú giải ký hiệu" @click="big = '/zones/explanation.jpg'">?</button>
-      </template>
+  <section v-if="areaCode" class="zl">
+    <div class="hd">
+      <button type="button" class="fold" :aria-expanded="open" @click="toggle"><Icon :name="open ? 'chevron-down' : 'chevron-right'" :size="14" />Bố cục vùng</button>
+      <span v-if="open && files.length" class="r">
+        <button v-if="path" type="button" class="lk" @click="up">Quay lại</button>
+        <button type="button" class="lk" @click="big = '/zones/explanation.jpg'">Chú giải</button>
+      </span>
     </div>
     <template v-if="open">
-      <div v-if="!files.length" class="zl-empty">Chưa có ảnh bố cục cho vùng này</div>
-      <template v-else>
-        <div class="zl-row">
-          <img
-            v-for="n in items"
-            :key="areaCode + n"
-            :src="url(n)"
-            :class="{ kids: hasKids(n) }"
-            :title="hasKids(n) ? 'Bấm để xem chi tiết hơn' : 'Bấm để phóng to'"
-            loading="lazy"
-            role="button"
-            tabindex="0"
-            @click="click(n)"
-          />
-        </div>
-      </template>
+      <div v-if="!files.length" class="dim">Chưa có ảnh bố cục cho vùng này</div>
+      <div v-else class="imgs">
+        <button v-for="n in items" :key="areaCode + n" type="button" :class="{ kids: hasKids(n) }" :title="hasKids(n) ? 'Bấm để xem chi tiết hơn' : 'Bấm để phóng to'" @click="click(n)"><img :src="url(n)" loading="lazy" alt="" /></button>
+      </div>
     </template>
-    <div v-if="big" class="zl-over" role="button" tabindex="0" aria-label="Đóng ảnh" @click="big = null">
-      <img :src="big" />
+    <div v-if="big" class="over" role="button" tabindex="0" aria-label="Đóng ảnh" @click="big = null" @keydown.esc="big = null">
+      <img :src="big" alt="" />
     </div>
-  </div>
+  </section>
 </template>
 
 <style scoped>
-.zl { margin-top: 8px; }
-.zl-head { display: flex; align-items: center; gap: 6px; }
-.zl-title { cursor: pointer; font-weight: 600; flex: 1; }
-.zl-btn { padding: 0 6px; font-size: var(--fs-s); }
-.zl-empty { opacity: 0.5; font-size: var(--fs-s); margin-top: 4px; }
-.zl-row { display: flex; gap: 6px; overflow-x: auto; margin-top: 4px; padding-bottom: 4px; }
-.zl-row img { height: 96px; flex: none; cursor: zoom-in; border: 1px solid var(--border, #444); border-radius: 3px; }
-.zl-row img.kids { cursor: pointer; border-color: var(--gold, #c9a227); }
-.zl-over {
-  position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 0, 0.88);
-  display: flex; align-items: center; justify-content: center; overflow: auto; cursor: zoom-out;
-}
-.zl-over img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.zl { border-top: 1px solid var(--border-faint); padding-top: var(--s1); }
+.hd, .r { display: flex; align-items: center; gap: var(--s3); }
+.r { margin-left: auto; }
+.fold { display: inline-flex; align-items: center; gap: var(--s1); padding: 0; background: transparent; border-color: transparent; }
+.fold:hover:not(:disabled) { border-color: transparent; color: var(--gold); }
+.imgs { display: flex; gap: var(--s2); overflow-x: auto; padding: var(--s1) 0; }
+.imgs button { flex: none; height: 96px; padding: 0; overflow: hidden; cursor: zoom-in; background: var(--well); }
+.imgs button.kids { cursor: pointer; border-color: var(--gold); }
+.imgs img { display: block; height: 100%; }
+.over { position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 0, 0.88); display: flex; align-items: center; justify-content: center; overflow: auto; cursor: zoom-out; }
+.over img { max-width: 100%; max-height: 100%; object-fit: contain; }
 </style>

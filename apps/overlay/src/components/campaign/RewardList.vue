@@ -48,33 +48,26 @@ const groups = computed(() => {
 </script>
 
 <template>
+  <!-- .rc: PanelShell chừa vùng này nhận chuột khi bảng đang bấm xuyên. -->
   <div v-if="shown.length" class="rc" :class="{ compact }">
     <component :is="g.later ? 'details' : 'div'" v-for="g in groups" :key="String(g.later)">
-      <summary v-if="g.later">Thưởng các vùng sau ({{ g.rows.length }})</summary>
-      <div v-for="r in g.rows" :key="r.id" class="rc-row" :class="{ here: r.here }">
-        <span class="rc-rew">
-          <span v-for="(w, i) in r.rewards" :key="i" class="rc-pill" :title="isEn() ? undefined : w.vi">
-            <span class="dot" :style="{ background: KIND_COLOR[w.kind] }" />{{ w.label }}
-          </span>
-        </span>
-        <span class="rc-how"><b>{{ r.area }}</b><template v-if="r.how"> · {{ r.how }}</template></span>
+      <summary v-if="g.later" class="dim">Thưởng các vùng sau ({{ g.rows.length }})</summary>
+      <div v-for="r in g.rows" :key="r.id" class="rw">
+        <div class="names">
+          <span v-for="(w, i) in r.rewards" :key="i" :title="isEn() ? undefined : w.vi"><i :style="{ background: KIND_COLOR[w.kind] }" /><b>{{ w.label }}</b></span>
+        </div>
+        <div class="dim"><template v-if="!r.here">{{ r.area }}<template v-if="r.how">: </template></template>{{ r.how || (r.here ? r.area : "") }}</div>
       </div>
     </component>
   </div>
 </template>
 
 <style scoped>
-.rc { margin: 8px 0; padding: 6px 10px; background: #1c1b19; border: 1px solid var(--border-soft); border-radius: 10px; font-size: var(--fs-m); }
-.rc-row { display: flex; flex-direction: column; gap: 2px; padding: 4px 0; }
-.rc-row + .rc-row { border-top: 1px solid var(--border-faint); }
-summary { min-height: 28px; line-height: 28px; cursor: pointer; color: var(--dim); }
-.rc-rew { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--text); font-weight: 600; }
-.rc-pill { display: inline-flex; align-items: center; gap: 5px; }
-.dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
-.rc-how { color: var(--dim); font-size: var(--fs-s); }
-.rc-how b { color: var(--text); font-weight: 500; }
-.rc-row.here .rc-how b { color: var(--ok); }
-.rc.compact { background: transparent; border: none; padding: 0 4px; margin: 2px 0; }
-.rc.compact .rc-row { padding: 1px 0; }
-.rc.compact .rc-row + .rc-row { border-top: none; }
+.rc { border-top: 1px solid var(--border-faint); padding-top: var(--s1); }
+.rw { padding: var(--s1) 0; }
+.names { display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
+.names span { display: inline-flex; align-items: center; gap: var(--s2); }
+i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.rc.compact { border: 0; padding: 0; }
+.rc.compact .rw { padding: 2px 0; }
 </style>

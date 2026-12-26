@@ -11,7 +11,7 @@ test("gom chỗ yếu của build, không đoán đòn giết", () => {
   const r = deathReport(events, stats, null);
   assert.equal(r.zone, "Bastille");
   assert.equal(r.timesHere, 2);
-  assert.deepEqual(r.build, ["Cold Resistance 50%, thiếu 25", "Chaos Resistance -20%", "Chịu đòn Cold kém nhất: tối đa 2,1k một đòn"]);
+  assert.deepEqual(r.build, ["Cold Resistance 50%, thiếu 25", "Chaos Resistance -20%", "Chịu đòn Cold kém nhất: tối đa 2.1k một đòn"]);
   assert.equal(deathReport([ev("map", 0)], stats, null), null);
   assert.deepEqual(deathReport(events, null, null).build, []);
 });

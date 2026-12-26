@@ -436,10 +436,12 @@ pub fn touches_build(ch: &Changes, refs: &BuildRefs) -> Vec<Touched> {
 
 // ---------- kiểm / tải ----------
 
-fn parse_dataset(name: &str, body: &str) -> Result<Value, String> {
+/// `before`: số dòng của bản đang dùng. Bản mới rỗng hay hụt quá nửa là file tải dở, không nhận.
+fn parse_dataset(name: &str, body: &str, before: usize) -> Result<Value, String> {
     let v: Value = serde_json::from_str(body).map_err(|e| format!("{name}: JSON hỏng: {e}"))?;
-    if !v.get("records").map(Value::is_array).unwrap_or(false) {
-        return Err(format!("{name}: thiếu records"));
+    let n = v.get("records").and_then(Value::as_array).ok_or_else(|| format!("{name}: thiếu records"))?.len();
+    if n == 0 || n * 2 < before {
+        return Err(format!("{name}: chỉ có {n} dòng, bản đang dùng có {before}. Giữ bản cũ."));
     }
     Ok(v)
 }
@@ -470,7 +472,8 @@ fn download_all(
             metas.insert(name.to_string(), DatasetMeta { etag: etag.map(str::to_owned), count, url });
         } else if r.status == 200 {
             let body = r.body.ok_or_else(|| format!("{name}: rỗng"))?;
-            parse_dataset(name, &body)?;
+            let before = old_file.as_deref().and_then(read_json).map_or(0, |v| records(&v).len());
+            parse_dataset(name, &body, before)?;
             write_atomic(&dest, &body)?;
             metas.insert(name.to_string(), DatasetMeta { etag: r.etag, count, url });
         } else {
@@ -1403,6 +1406,14 @@ mod tests {
         assert_eq!(o.changed_count, 0);
         assert!(!t.0.join("1.0.0.3").join("changes.json").exists());
         assert!(t.0.join("1.0.0.3").join("gems.json").exists());
+    }
+
+    #[test]
+    fn short_file_is_refused() {
+        let body = |n: usize| json!({ "records": vec![json!({ "name": "x" }); n] }).to_string();
+        assert!(parse_dataset("gems", &body(0), 0).is_err());
+        assert!(parse_dataset("gems", &body(4), 10).is_err());
+        assert!(parse_dataset("gems", &body(5), 10).is_ok() && parse_dataset("gems", &body(1), 0).is_ok());
     }
 
     #[test]

@@ -93,11 +93,12 @@ onBeforeUnmount(hide);
 .tvi { cursor: help; }
 .tvi:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
 .tip-box {
-  position: fixed; z-index: 10000; max-width: 260px; padding: 5px 8px; border-radius: 4px;
-  background: #0d0b09; color: var(--text, #ddd); border: 1px solid var(--border-soft, #444);
-  font-size: var(--fs-s); line-height: 1.4; font-weight: normal; text-transform: none; letter-spacing: 0;
+  position: fixed; z-index: 10000; max-width: 340px; padding: 6px 10px; border-radius: var(--rs);
+  background: var(--pop); color: var(--text); border: 1px solid var(--border);
+  font-size: var(--fs); line-height: 1.4; font-weight: 400; text-transform: none; letter-spacing: 0;
   pointer-events: none; white-space: normal; overflow-wrap: anywhere; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
-.tip-box.interactive { pointer-events: auto; max-width: 320px; }
+.tip-box.interactive { pointer-events: auto; max-width: 380px; }
+.tip-box.title-tip { white-space: pre-line; }
 .tip-text { white-space: pre-line; }
 </style>

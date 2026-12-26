@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { briefFilter, changedSinceSearch, countListings, deltaClass, draftKey, gearText, lineMatches, since, verdictOf, waitSeconds } from "../src/price.ts";
+import { briefFilter, changedSinceSearch, countListings, deltaClass, draftKey, estimate, gearText, lineMatches, nice, since, waitSeconds } from "../src/price.ts";
 import { byDay, cardButtons, mainAction, sparkPoints, waitingBuyers } from "../src/trade.ts";
 
 const draft = { rows: [{ enabled: true, min: 10 }], status: "available" };
@@ -30,7 +30,7 @@ test("tóm tắt dòng lọc", () => {
 
 test("số tin chạm trần của chợ", () => {
   assert.equal(countListings(37), "37 tin");
-  assert.equal(countListings(10000), "hơn 10.000 tin");
+  assert.equal(countListings(10000), "hơn 10,000 tin");
 });
 
 test("lỗi giới hạn tần suất có số giây", () => {
@@ -45,12 +45,7 @@ test("tô sáng dòng khớp bộ lọc, kể cả dòng tổng", () => {
   assert.ok(!lineMatches("+9 to Intelligence", ["+18 to Strength"]));
 });
 
-test("DPS không đổi thì không 'Tốt hơn' và số 0 trung tính", () => {
-  assert.equal(verdictOf(0, 7).label, "Trâu hơn");
-  assert.equal(verdictOf(3, 0).label, "Tốt hơn");
-  assert.equal(verdictOf(0.2, -0.2).label, "Ngang");
-  assert.equal(verdictOf(0, -3).label, "Tệ hơn");
-  assert.equal(verdictOf(3, -3).label, "Đổi");
+test("số 0 trung tính, không xanh không đỏ", () => {
   assert.equal(deltaClass(0), "");
   assert.equal(deltaClass(-0.01), "");
   assert.equal(deltaClass(1), "up");
@@ -102,4 +97,29 @@ test("nói đúng đang so với đồ nào", () => {
   assert.match(gearText(null), /build mẫu, chưa phải/);
   assert.equal(gearText({ at: now / 1000 - 300, worn: null }, now), "So với đồ thật, cập nhật 5 phút trước");
   assert.match(gearText({ at: 0, worn: ["Ring 1", "Boots"] }, now), /build mẫu, đã thay 2 ô .*Ring 1, Boots/);
+});
+
+const offers = (list) => list.map(([amount, seller, currency = "exalted"], i) => ({ id: `t${i}`, amount, currency, seller }));
+
+test("giá thường gặp: một giá mỗi người bán, bỏ tin mồi, quy đổi tiền", () => {
+  // A đăng ba tin rẻ: chỉ tính một.
+  const e = estimate(offers([[4, "A"], [4, "A"], [5, "A"], [10, "B"], [11, "C"], [12, "D"], [0.05, "E", "divine"], [30, "F"]]), 40, { divine: 300 });
+  assert.equal(e.bait, 4);
+  assert.deepEqual([e.all, e.mid, e.low, e.high, e.sellers, e.unit], [[10, 11, 12, 15, 30], 12, 10, 30, 6, "exalted"]);
+  assert.equal(e.trust, "mid");
+  // Ba giá thì chưa đủ để gọi giá rẻ là mồi.
+  assert.equal(estimate(offers([[1, "A"], [10, "B"], [11, "C"]]), 3, {}).bait, null);
+});
+
+test("giá thường gặp: độ tin cậy và loại tiền chưa có tỉ giá", () => {
+  const eight = Array.from({ length: 9 }, (_, i) => [10 + i, `s${i}`]);
+  assert.equal(estimate(offers(eight), 25, {}).trust, "high");
+  assert.equal(estimate(offers(eight), 6, {}).trust, "mid");
+  assert.equal(estimate(offers([[10, "A"], [11, "B"]]), 2, {}).trust, "low");
+  const m = estimate(offers([[2, "A", "mirror"], [3, "B", "mirror"], [500, "C"]]), 3, {});
+  assert.deepEqual([m.unit, m.mid], ["mirror", 2.5]);
+  assert.equal(estimate([], 0, {}), null);
+  assert.deepEqual(nice(600, "exalted", 300), { amount: 2, currency: "divine" });
+  assert.deepEqual(nice(299, "exalted", 300), { amount: 299, currency: "exalted" });
+  assert.deepEqual(nice(2.5, "mirror", 300), { amount: 2.5, currency: "mirror" });
 });

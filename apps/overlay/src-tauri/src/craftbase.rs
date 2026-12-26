@@ -303,7 +303,7 @@ pub fn inspect_blocking(build: Option<&Path>, cache: &Path, text: &str, vals: Op
     let seen = seen?;
     let base = seen["baseType"].as_str().filter(|b| !b.is_empty()).ok_or("pob2 không nhận ra base này")?.to_owned();
     let ilvl = item.item_level.unwrap_or(1).clamp(1, 100);
-    let pool = run(&["craft", "inspect", "--base", &base, "--ilvl", &ilvl.to_string()])?;
+    let pool = crate::patch101::fixed(run(&["craft", "inspect", "--base", &base, "--ilvl", &ilvl.to_string()])?);
     let fams = families(&pool);
     if fams.is_empty() {
         return Err(format!("pob2 không có danh sách mod của {base}"));

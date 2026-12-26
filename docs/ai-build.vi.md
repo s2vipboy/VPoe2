@@ -4,7 +4,7 @@
 
 AI chạy [pob2](https://github.com/Path-of-Agents/pob4agents) trên máy bạn, đọc một build có sẵn, thử từng thay đổi và đo DPS, EHP thật. Xong bạn dán mã vào VPoe2.
 
-<img src="images/ai-vi.png" width="560" alt="Thẻ Nhờ AI dựng build trong VPoe2">
+<img src="images/ai-vi.webp" width="560" alt="Thẻ Nhờ AI dựng build trong VPoe2">
 
 **Mục lục:** [Ví dụ thật](#ví-dụ-thật) · [Chọn AI](#chọn-ai) · [Chuẩn bị](#chuẩn-bị-một-lần) · [Làm một build](#làm-một-build) · [Nên trả lời AI thế nào](#nên-trả-lời-ai-thế-nào) · [Từng AI](#từng-ai) · [Nên cho quyền gì](#nên-cho-quyền-gì) · [Lỗi hay gặp](#lỗi-hay-gặp)
 

@@ -31,12 +31,12 @@ onBeforeUnmount(() => document.removeEventListener("click", onDoc, true));
 .wd { position: relative; display: inline-block; --c: var(--amber); }
 .wd.bad { --c: var(--warn); }
 .dot {
-  min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; font-size: var(--fs-s); line-height: 16px;
-  background: var(--c); color: #111; border: 0; font-weight: 700; cursor: pointer;
+  min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--radius); font-size: var(--fs); line-height: 16px;
+  background: var(--c); color: var(--accent-ink); border: 0; font-weight: 600; cursor: pointer;
 }
 .pop {
   position: absolute; right: 0; top: 22px; z-index: 50; width: 240px; max-width: 70vw; padding: 6px 8px;
-  background: #0d0b09; border: 1px solid var(--c); border-radius: 4px; font-size: var(--fs-s); text-align: left;
+  background: var(--pop); border: 1px solid var(--c); border-radius: var(--rs); font-size: var(--fs); text-align: left;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 .pi + .pi { margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--border-soft); }

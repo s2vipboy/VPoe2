@@ -1,13 +1,15 @@
 // Bản nháp bộ lọc và kết quả tìm của món đang xem. Chỉ gọi mạng khi người dùng bấm.
 import { computed, onUnmounted, reactive, ref, shallowRef } from "vue";
 import { api, type PriceListing, type PriceMode, type PriceResult, type QueryDraft } from "../../api";
-import { changedSinceSearch, draftKey, waitSeconds } from "../../price";
+import { changedSinceSearch, draftKey, estimate, waitSeconds } from "../../price";
+import { rates, useRates } from "../../ratesStore";
 
 const PAGE = 10;
 export type Ask = "sending" | "sent" | "copied";
 
 /** `find`: hàm tìm riêng thay cho kiểm giá theo món (bảng Chợ tự dựng draft, không có text món). */
 export function usePrice(find?: (draft: QueryDraft) => Promise<PriceResult>) {
+  useRates();
   const text = ref("");
   const mode = ref<PriceMode>("wide");
   const draft = ref<QueryDraft | null>(null);
@@ -150,6 +152,8 @@ export function usePrice(find?: (draft: QueryDraft) => Promise<PriceResult>) {
     }
   }
 
+  /** Tính lại khi xem thêm tin hoặc có tỉ giá mới. */
+  const est = computed(() => (result.value ? estimate(listings.value, result.value.total, rates.value) : null));
   const changed = computed(() => changedSinceSearch(sentKey.value, draft.value, mode.value));
 
   async function openMarket() {
@@ -163,7 +167,7 @@ export function usePrice(find?: (draft: QueryDraft) => Promise<PriceResult>) {
   }
 
   return reactive({
-    mode, draft, draftErr, result, listings, busy, moreBusy, err, wait, fetched, asked, sending, changed,
+    mode, draft, draftErr, result, listings, busy, moreBusy, err, wait, fetched, asked, sending, changed, est,
     reset, setMode, search, more, ask, openMarket, fail,
   });
 }

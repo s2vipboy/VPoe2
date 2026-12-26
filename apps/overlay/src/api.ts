@@ -1,6 +1,7 @@
 import { invoke as tauriInvoke } from "@tauri-apps/api/core";
 import { isEn, trMsg, trRust, type Lang } from "./i18n";
 import { gate, parseGate } from "./gate";
+import type { CmpRow } from "./itemCompare";
 import { plainError } from "./plainError";
 
 /** Mọi lệnh đi qua đây: lỗi backend nhận ra được thì ném câu dễ hiểu, bản gốc ghi console. */
@@ -43,10 +44,11 @@ export interface Config {
   buildsRoot: string | null;
   alwaysOnTop: boolean;
   clientLogPath?: string | null;
-  advisor: { sellThresholdEx: number; keepGainPct: number };
   zoom: number;
   advancedCopy: boolean;
   closeItemOnBlur: boolean;
+  /** Alt+E mở mà không lấy tiêu điểm của game. */
+  itemKeepsFocus: boolean;
   /** Nút X của cửa sổ chính chỉ thu app xuống khay hệ thống. */
   closeToTray: boolean;
   autoFollow: boolean;
@@ -56,6 +58,8 @@ export interface Config {
   filterStrictness?: number;
   filterStyle?: string;
   filterAutoUpdate?: boolean;
+  /** Tự chặt dần (spec 36 §6): mức của Campaign, map tier 1–10, map tier 11+. null = một mức. */
+  filterStages?: [number, number, number] | null;
   filterInstalledTag?: string | null;
   filterExtra: FilterExtra;
   windows: { main: Rect | null };
@@ -115,11 +119,14 @@ export interface FilterStatus {
 export interface FilterExtra {
   on: boolean;
   minEx: number;
+  baseMinEx: number;
+  /** 0 = giữ như filter gốc. */
+  skillGemMin: number;
   unique: boolean;
   currency: boolean;
   base: boolean;
   highTier: boolean;
-  build: boolean;
+  buildBases: boolean;
   keep: { base: string; ilvl: number }[];
 }
 export interface FilterValued {
@@ -138,6 +145,7 @@ export interface FilterReport {
   raised: FilterValued[];
   skipped: string[];
   highTier: boolean;
+  whiteOnly?: boolean;
   priceError: string | null;
 }
 /** Lợi ích đo bằng PoB2 trên build đang chơi, %. */
@@ -185,6 +193,7 @@ export interface UiPrefs {
   zoom: number;
   advancedCopy: boolean;
   closeItemOnBlur: boolean;
+  itemKeepsFocus: boolean;
   /** Nút X của cửa sổ chính chỉ thu app xuống khay hệ thống. */
   closeToTray: boolean;
   autoFollow: boolean;
@@ -201,6 +210,7 @@ export function prefsOf(c: Config): UiPrefs {
     zoom: c.zoom,
     advancedCopy: c.advancedCopy,
     closeItemOnBlur: c.closeItemOnBlur,
+    itemKeepsFocus: c.itemKeepsFocus,
     closeToTray: c.closeToTray,
     autoFollow: c.autoFollow,
     guideAutoShow: c.guideAutoShow,
@@ -281,6 +291,47 @@ export interface BuildView {
   trees: TreeSpec[];
   /** Nhóm kỹ năng + gem (PoB XML, hoặc dựng từ plan khi thiếu file). */
   skills: SkillGroup[];
+  /** Đồ của build mẫu (PoB XML), theo ô. */
+  gear: GearItem[];
+}
+
+export interface GearMod { kind: "rune" | "enchant" | "implicit" | "fractured" | "desecrated" | "crafted" | "explicit"; text: string }
+/** Một món đọc từ PoB XML. */
+export interface GearItem {
+  slot: string;
+  /** Node của ổ jewel trên cây. */
+  node: number | null;
+  rarity: "Normal" | "Magic" | "Rare" | "Unique";
+  /** Magic, Normal: cả dòng tên, base nằm trong đó và `base` là null. */
+  name: string;
+  base: string | null;
+  itemLevel: number | null;
+  quality: number | null;
+  reqLevel: number | null;
+  sockets: number;
+  runes: string[];
+  props: [string, string][];
+  mods: GearMod[];
+  corrupted: boolean;
+}
+/** Thay riêng món mục tiêu vào một ô: DPS và EHP đổi bao nhiêu %, do pob2 đo. */
+export interface SlotGain {
+  dps: number;
+  ehp: number;
+  warnings: string[];
+}
+/** Nhân vật đang chơi (spec 35). */
+export interface CharacterView {
+  at: number;
+  /** Có = mới biết đồ ở các ô này; cây và gem chưa biết. */
+  worn: string[] | null;
+  level: number | null;
+  class: string | null;
+  ascendancy: string | null;
+  gear: GearItem[];
+  skills: SkillGroup[];
+  tree: TreeSpec | null;
+  hasLink: boolean;
 }
 
 export interface GemRef {
@@ -294,6 +345,8 @@ export interface GemRef {
 export interface SkillGroup {
   label: string | null;
   enabled: boolean;
+  /** Nhóm đang chọn làm skill chính trong PoB. */
+  main?: boolean;
   gems: GemRef[];
 }
 /** Mốc build theo level (builds/<build>/milestones). */
@@ -336,6 +389,10 @@ async function getStateRetry(): Promise<AppState> {
 }
 
 export type PriceMode = "exact" | "wide" | "base";
+/** Một tin so với món đang xem, đã tính sẵn từng dòng. */
+export interface TipData extends Pick<PriceListing, "name" | "rarity" | "ilvl" | "corrupted" | "online" | "fee"> { cmp: CmpRow[] }
+export interface TipView { seq: number; data: TipData; /** Chỗ trống bên cạnh, px cửa sổ. */ room: number }
+
 export interface PriceListing {
   amount: number;
   currency: string;
@@ -357,6 +414,8 @@ export interface PriceListing {
   /** Hình món trên CDN của GGG. */
   icon?: string | null;
   lines: ListingLine[];
+  /** DPS và phòng thủ ở Quality 20%, do chợ tính. */
+  equip: [string, number][];
 }
 export interface ListingLine {
   kind: string;
@@ -523,12 +582,7 @@ export interface PowerResult {
   base: number;
   nodes: PowerNode[];
 }
-export interface UpgradeListing {
-  name: string;
-  amount: number;
-  currency: string;
-  ilvl: number | null;
-  indexed: string | null;
+export interface UpgradeListing extends PriceListing {
   valid: boolean | null;
   reason: string | null;
   scoreDelta: number | null;
@@ -536,7 +590,6 @@ export interface UpgradeListing {
   ehpPct: number | null;
   priceEx: number | null;
   ratio: number | null;
-  text: string;
 }
 export interface UpgradeResult {
   cached: boolean;
@@ -646,16 +699,15 @@ export const api = {
   anointRank: () => invoke<AnointResult>("anoint_rank"),
   nodePower: (stat: "dps" | "ehp") => invoke<PowerResult>("node_power", { stat }),
   upgradeSlots: () => invoke<string[]>("upgrade_slots"),
+  /** Ô đã đo với đúng nhân vật và build mục tiêu này. */
+  slotGains: () => invoke<Record<string, SlotGain>>("slot_gains"),
+  slotGain: (slot: string) => invoke<SlotGain>("slot_gain", { slot }),
   upgradeRoom: (slot: string) => invoke<Room>("upgrade_room", { slot }),
   upgradeDraft: (slot: string) => invoke<UpgradeDraft>("upgrade_draft", { slot }),
   upgradeSearch: (draft: UpgradeDraft, budget: number | null, instant: boolean, maxLevel: number | null) =>
     invoke<UpgradeResult>("upgrade_search", { draft, budget, instant, maxLevel }),
   upgradeTradeLink: (draft: UpgradeDraft, budget: number | null, instant: boolean, maxLevel: number | null) =>
     invoke<string>("upgrade_trade_link", { draft, budget, instant, maxLevel }),
-  adviseItem: (input: AdviceInput) => invoke<Advice>("advise_item", { input }),
-  setAdvisorPrefs: (sellThresholdEx: number, keepGainPct: number) =>
-    invoke<void>("set_advisor_prefs", { sellThresholdEx, keepGainPct }),
-  /** Tiến độ tới qua sự kiện `update-step`. */
   updateAll: () => invoke<void>("update_all"),
   pob2Install: () => invoke<void>("pob2_install"),
   openAppRelease: () => invoke<void>("open_app_release"),
@@ -666,7 +718,9 @@ export const api = {
   acceptDisclosure: () => invoke<void>("accept_disclosure"),
   setBuildDir: (path: string) => invoke<BuildView>("set_build_dir", { path }),
   loadBuild: () => invoke<BuildView>("load_build"),
-  characterCurrent: () => invoke<Milestone | null>("character_current"),
+  characterView: () => invoke<CharacterView | null>("character_view"),
+  /** Link hoặc mã PoB2; null = nạp lại link lần trước. */
+  characterImport: (source: string | null) => invoke<CharacterView | null>("character_import", { source }),
   buildMilestones: () => invoke<Milestone[]>("build_milestones"),
   buildLevels: () => invoke<LevelsFile | null>("build_levels"),
   computeLevels: (treeJson: string) => invoke<void>("compute_levels", { treeJson }),
@@ -679,8 +733,9 @@ export const api = {
   quitApp: () => invoke<void>("quit_app"),
   checkItem: (text: string) => invoke<CheckResult>("check_item", { text }),
   buildsThatUse: (text: string) => invoke<FitResult>("builds_that_use", { text }),
-  measureBuild: () => invoke<StatSheet>("measure_build"),
-  getCachedStats: () => invoke<StatSheet | null>("get_cached_stats"),
+  /** goal: đo build mục tiêu; không thì nhân vật đang chơi. */
+  measureBuild: (goal: boolean) => invoke<StatSheet>("measure_build", { goal }),
+  getCachedStats: (goal: boolean) => invoke<StatSheet | null>("get_cached_stats", { goal }),
   readClipboardOnce: () =>invoke<ClipRead>("read_clipboard_once"),
   levelSync: () => invoke<LevelSync>("level_sync"),
   findClientLogs: () => invoke<string[]>("find_client_logs"),
@@ -695,15 +750,16 @@ export const api = {
   newBuildMain: (group: number) => invoke<NewBuild>("new_build_main", { group }),
   newBuildCreate: (name: string, mine: boolean) => invoke<BuildView>("new_build_create", { name, mine }),
   pobCurrentStatus: () => invoke<GearStatus | null>("pob_current_status"),
-  pobImportCode: (code: string) => invoke<GearStatus | null>("pob_import_code", { code }),
   pobImportFile: (path: string) => invoke<GearStatus | null>("pob_import_file", { path }),
   pobCurrentClear: () => invoke<GearStatus | null>("pob_current_clear"),
   pickPobXml: () => invoke<string | null>("pick_pob_xml"),
   pickFolder: () => invoke<string | null>("pick_folder"),
   filterStatus: (force: boolean) => invoke<FilterStatus>("filter_status", { force }),
   filterInstall: () => invoke<FilterStatus>("filter_install"),
-  setFilterPrefs: (strictness: number, style: string, autoUpdate: boolean, extra: FilterExtra) =>
-    invoke<void>("set_filter_prefs", { strictness, style, autoUpdate, extra }),
+  /** Món mẫu trông ra sao với file đã cài, ở area level này; null = chưa cài. */
+  filterPreview: (area: number, installed: boolean) => invoke<FilterPreviewData>("filter_preview", { area, installed }),
+  setFilterPrefs: (strictness: number, style: string, autoUpdate: boolean, extra: FilterExtra, stages: [number, number, number] | null) =>
+    invoke<void>("set_filter_prefs", { strictness, style, autoUpdate, extra, stages }),
   /** Chạy cùng Windows (khoá Run của người dùng). */
   autostartGet: () => invoke<boolean>("autostart_get"),
   autostartSet: (on: boolean) => invoke<void>("autostart_set", { on }),
@@ -727,8 +783,18 @@ export const api = {
   craftSlots: () => invoke<FreeSlot[]>("craft_slots"),
   craftBases: (slot: string) => invoke<FreeBases>("craft_bases", { slot }),
   craftMods: (base: string, ilvl: number) => invoke<FreeMods>("craft_mods", { base, ilvl }),
+  craftRead: (text: string) => invoke<BenchRead>("craft_read", { text }),
+  craftLook: (text: string, base: string, ilvl: number, lever: string, omens: string[]) => invoke<BenchLook>("craft_look", { text, base, ilvl, lever, omens }),
+  craftPrices: (fetch: boolean) => invoke<Record<string, number>>("craft_prices", { fetch }),
   regexMake: (spec: RegexSpec) => invoke<RegexOut>("regex_make", { spec }),
   craftPlanFree: (spec: FreeSpec) => invoke<FreePlan>("craft_plan_free", { spec }),
+  craftMethods: (spec: FreeSpec) => invoke<CraftMethod[]>("craft_methods", { spec }),
+  /** Chơi thử một cách bằng pob2; vài giây tới một phút. */
+  craftTry: (spec: FreeSpec, id: string, baseEx: number) => invoke<CraftTry>("craft_try", { spec, id, baseEx }),
+  /** Rune và unique kèm giá đã lưu, không gọi mạng. */
+  effectCatalog: () => invoke<EffectCatalog>("effect_catalog"),
+  /** Lấy giá poe.ninja cho các nhóm đã cũ hơn 12 giờ, rồi trả danh mục. */
+  effectPrices: () => invoke<EffectCatalog>("effect_prices"),
   craftSave: (name: string, spec: FreeSpec, plan: any) => invoke<string>("craft_save", { name, spec, plan }),
   // ---- v2 (spec 07) ----
   hotkeyActions: () => invoke<HotkeyAction[]>("hotkey_actions"),
@@ -755,6 +821,12 @@ export const api = {
   hideWindow: (label: "main" | "item" | "tree") => invoke<void>("hide_window", { label }),
   showWindow: (label: "main" | "item" | "tree") => invoke<void>("show_window", { label }),
   setItemPinned: (pinned: boolean) => invoke<void>("set_item_pinned", { pinned }),
+  /** Bảng so một tin với món đang xem: cửa sổ riêng cạnh Kiểm giá (itemtip.rs). `seq` tăng dần qua mỗi lần hiện, ẩn; `top`, `w`, `h` theo px cửa sổ. */
+  itemTipWarm: () => invoke<void>("item_tip_warm"),
+  itemTipShow: (seq: number, data: TipData, top: number) => invoke<void>("item_tip_show", { seq, data, top }),
+  itemTipTake: () => invoke<TipView | null>("item_tip_take"),
+  itemTipHide: (seq: number) => invoke<void>("item_tip_hide", { seq }),
+  itemTipPlace: (seq: number, w: number, h: number) => invoke<void>("item_tip_place", { seq, w, h }),
   openListing: (id: string) => invoke<void>("open_listing", { id }),
   openMarket: (url?: string) => invoke<void>("open_market", { url: url ?? null }),
   /** Mở trang nguồn bằng trình duyệt; backend chỉ nhận https của các trang trong danh sách cho phép. */
@@ -891,6 +963,8 @@ export interface RollRange {
 }
 export interface ModLine {
   kind: ModKind;
+  /** Có cả ở mod Desecrated, Fractured, Crafted. */
+  side?: "prefix" | "suffix" | null;
   name: string | null;
   tier: number | null;
   tags: string[];
@@ -1122,6 +1196,11 @@ export interface CraftGuide {
 export interface FreeSlot { key: string; label: string; group: string; buildSlot: string }
 export interface FreeBases { bases: string[]; truncated: boolean }
 /** `chance`: cơ hội một Exalted Orb ra đúng tier này trên món Rare còn trống (0..1). */
+export interface BenchModRead { text: string; prefix: boolean; family: string; modId: string; tier: number | null; level: number; fractured: boolean; desecrated: boolean; crafted: boolean }
+export interface BenchRead { base: string; ilvl: number; maxPrefixes: number; maxSuffixes: number; mods: BenchModRead[] }
+/** `pool`: "normal" | "desecrated" | "essence" | "perfect_essence". */
+export interface BenchOut { family: string; prefix: boolean; pool: string; chance: number; tiers: { tier: number; text: string; level: number; modId: string; chance: number }[] }
+export interface BenchLook { weights: string | null; outcomes: BenchOut[] }
 export interface FreeTier { tier: number; text: string; ilvlReq: number; chance: number | null }
 export interface FreeFamily { id: string; name: string; tiers: FreeTier[] }
 export interface FreeMods { base: string; ilvl: number; maxPrefixes: number; maxSuffixes: number; weights: string | null; prefixes: FreeFamily[]; suffixes: FreeFamily[] }
@@ -1144,6 +1223,20 @@ export interface FreePlan {
   mustHave: string[]; flex: string[]; routes: FreeRoute[]; warnings: string[]; raw: any;
 }
 
+export interface CraftMethod { id: string; label: string; steps: { lever: string; note: string }[] }
+export interface CraftTry {
+  id: string; hits: number; tried: number; oneIn: number; costEx: number; p50Ex: number | null; p80Ex: number | null;
+  dropMagic: number; dropFull: number; spend: { lever: string; clicks: number; costEx: number }[];
+}
+export interface EffectItem {
+  kind: string; name: string; base: string | null; level: number; effects: { slot: string; lines: string[] }[];
+  ex: number | null; listings: number | null; source: string | null;
+}
+export interface EffectCatalog { items: EffectItem[]; pricesAt: number | null; warning: string | null }
+export interface PreviewItem { label: string; show: boolean; fontSize: number; text: string; background: string; border: string; beam: string | null }
+/** `installed` false: filter gốc tải thử, chưa gồm phần app thêm. */
+export interface FilterPreviewData { installed: boolean; items: PreviewItem[] }
+
 /** Sự kiện item-copied / kết quả đọc clipboard được App chuyển cho các tab. */
 export interface Incoming {
   seq: number;
@@ -1163,6 +1256,13 @@ export function fmtNum(v: number | null | undefined, digits = 0): string {
   return v.toLocaleString("en-US", { maximumFractionDigits: digits });
 }
 
+/** Chỉ số nhân vật viết như trong game: 18,498; từ 100,000 rút gọn thành 234k, 1.25M. */
+export function fmtStat(v: number | null | undefined, digits = 0): string {
+  if (v == null || Number.isNaN(v)) return "?";
+  const a = Math.abs(v);
+  return a >= 1e6 ? `${fmtNum(v / 1e6, 2)}M` : a >= 1e5 ? `${fmtNum(v / 1e3)}k` : fmtNum(v, digits);
+}
+
 /** Giá quy ra Exalted: thiếu → "—"; dưới 1 → 2 chữ số có nghĩa; dưới 10 → tối đa 2 số lẻ; còn lại → tối đa 1 số lẻ. */
 export function fmtEx(v: number | null | undefined): string {
   if (v == null || !Number.isFinite(v)) return "—";
@@ -1170,48 +1270,7 @@ export function fmtEx(v: number | null | undefined): string {
   return fmtNum(v, v < 10 ? 2 : 1);
 }
 
-export interface AdviceInput {
-  rarity: string | null;
-  itemClass: string;
-  currency: boolean;
-  corrupted: boolean;
-  reqLevel: number | null;
-  impact: { slot: string; dpsPct: number; ehpPct: number } | null;
-  price: {
-    cheapest: { amount: number; currency: string } | null;
-    median: { amount: number; currency: string } | null;
-    total: number;
-  } | null;
-  stackValueEx: number | null;
-  /** Unique: backend tra ExileDB theo tên rồi so các dòng explicit. */
-  name: string | null;
-  explicits: string[];
-}
-
-export type AdviceVerdict = "wear" | "wear_later" | "consider" | "sell" | "vendor" | "keep" | "need_price";
-
-export interface Advice {
-  verdict: AdviceVerdict;
-  label: string;
-  tone: "ok" | "warn" | "amber" | "dim" | "gold";
-  priceLowEx: number | null;
-  priceHighEx: number | null;
-  reasons: string[];
-  unique: UniqueInfo | null;
-}
 /** So món unique với ExileDB (uniques.rs). rollPct 0–100, trung bình các dòng trong khoảng. */
-export interface UniqueInfo {
-  name: string;
-  page: string | null;
-  source: string | null;
-  league: string | null;
-  legacy: boolean;
-  rollPct: number | null;
-  matched: number;
-  outOfRange: string[];
-  unmatched: string[];
-}
-
 export interface RegexSpec {
   kind: "vendor" | "waystone";
   want?: string[];

@@ -56,7 +56,7 @@ export function plainStep(parts: StepPart[], areaName: (id: string, fallback: st
   });
   out.forEach((s, i) => {
     if (s.t !== "text") return;
-    let v = s.v.replace(/;;.*$/, "").replace(/\s{2,}/g, " ").replace(/ -travel/g, "-travel");
+    let v = s.v.replace(/;;.*$/, "").replace(/\barena:\s?/g, "").replace(/\?\? \/ /, "").replace(/\s{2,}/g, " ").replace(/ -travel/g, "-travel");
     if (i === 0) v = v.trimStart();
     // Bản gốc của Exile-UI là tiếng Anh: giữ nguyên câu.
     if (!isEn()) v = v.replace(VERB_RE, (m: string, sep: string, verb: string) => {

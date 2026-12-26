@@ -75,18 +75,18 @@ function cnt(n: number): string {
 </template>
 
 <style scoped>
-.frame { position: relative; width: 100%; background: #0b0a09; border: 1px solid var(--border-faint); }
+.frame { position: relative; width: 100%; background: var(--pop); border: 1px solid var(--border-faint); }
 .lc {
   position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--border-faint); background: #0b0a09;
+  border: 1px solid var(--border-faint); background: var(--pop);
 }
 .lc img { width: 100%; height: 100%; object-fit: contain; padding: 2px; box-sizing: border-box; opacity: 0.25; }
 .lc.have { cursor: pointer; box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.9); }
 .lc.have img { opacity: 1; }
-.lc.have:hover { border-color: var(--border); background: #17130e; z-index: 5; }
+.lc.have:hover { border-color: var(--border); background: var(--pop); z-index: 5; }
 .lc.hot { border-color: var(--r-currency); box-shadow: 0 0 6px var(--r-currency); }
 .cnt {
-  position: absolute; top: 1px; left: 3px; font-size: var(--fs-s); font-weight: bold; color: #fff;
+  position: absolute; top: 1px; left: 3px; font-size: var(--fs); font-weight: 600; color: var(--text);
   text-shadow: 0 0 2px #000, 1px 1px 1px #000, -1px -1px 1px #000;
 }
 </style>

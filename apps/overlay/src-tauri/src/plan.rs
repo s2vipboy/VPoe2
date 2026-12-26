@@ -70,6 +70,8 @@ pub struct BuildView {
     pub trees: Vec<TreeSpec>,
     /// Nhóm kỹ năng + gem (từ `<Skills>` của PoB XML; không có file thì dựng từ trường `gems` của plan).
     pub skills: Vec<SkillGroup>,
+    /// Đồ của build mẫu (PoB XML), theo ô.
+    pub gear: Vec<crate::character::GearItem>,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Default)]
@@ -77,6 +79,8 @@ pub struct BuildView {
 pub struct SkillGroup {
     pub label: Option<String>,
     pub enabled: bool,
+    /// Nhóm đang chọn làm skill chính trong PoB.
+    pub main: bool,
     pub gems: Vec<GemRef>,
 }
 
@@ -183,9 +187,15 @@ pub fn parse_skills(xml: &str) -> Vec<SkillGroup> {
     if let Some(c) = chosen {
         body = c;
     }
+    let main: usize = xml.find("<Build ").and_then(|b| {
+        let t = &xml[b..];
+        xml_attr(&t[..t.find('>')?], "mainSocketGroup")?.parse().ok()
+    }).unwrap_or(0);
+    let mut nth = 0;
     let mut out = Vec::new();
     let mut rest = body;
     while let Some(j) = rest.find("<Skill ") {
+        nth += 1;
         let after = &rest[j..];
         let end = after.find("</Skill>").unwrap_or(after.len());
         let block = &after[..end];
@@ -212,6 +222,7 @@ pub fn parse_skills(xml: &str) -> Vec<SkillGroup> {
             out.push(SkillGroup {
                 label: xml_attr(tag, "label").map(|l| xml_unescape(&l)),
                 enabled: xml_attr(tag, "enabled").as_deref() != Some("false"),
+                main: nth == main,
                 gems,
             });
         }
@@ -228,6 +239,7 @@ fn skills_from_names(groups: &[Vec<String>]) -> Vec<SkillGroup> {
         .map(|g| SkillGroup {
             label: None,
             enabled: true,
+            main: false,
             gems: g
                 .iter()
                 .map(|n| GemRef { name: n.clone(), enabled: true, ..Default::default() })
@@ -411,6 +423,7 @@ pub fn parse_plan(text: &str, regex_text: Option<&str>, pob_code: Option<String>
         pob_code: pob_code.or(pob_raw),
         trees: Vec::new(),
         skills: skills_from_names(&gem_groups(e.last("gems"))),
+        gear: Vec::new(),
     })
 }
 
@@ -445,6 +458,7 @@ pub fn load_build(dir: &Path) -> Result<BuildView, String> {
         view.measured.life = view.measured.life.or_else(|| player_stat(&xml, "Life"));
         view.measured.energy_shield = view.measured.energy_shield.or_else(|| player_stat(&xml, "EnergyShield"));
         view.trees = parse_specs(&xml);
+        view.gear = crate::character::gear_of(&xml);
         let sk = parse_skills(&xml);
         if !sk.is_empty() {
             view.skills = sk;

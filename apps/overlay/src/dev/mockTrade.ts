@@ -1,40 +1,47 @@
 // Dữ liệu giả cho Kiểm giá, bảng Trade, Mua bán, Theo dõi giá (spec 27). Tên đều bịa.
 import { emit } from "@tauri-apps/api/event";
-import type { Config, HistoryEntry, PriceListing, PriceResult, QueryDraft, TradeCard, Watch } from "../api";
+import type { Config, FilterRow, HistoryEntry, PriceListing, PriceResult, ParsedItem, QueryDraft, TradeCard, Watch } from "../api";
 
-export function tradeMocks(config: Config, bad: boolean, empty: boolean) {
+export function tradeMocks(config: Config, bad: boolean, empty: boolean, item: ParsedItem) {
   const nowS = Math.floor(Date.now() / 1000);
   const iso = (min: number) => new Date(Date.now() - min * 60000).toISOString();
   const off = { on: false, min: null, max: null };
-  const row = (i: number, text: string, tag: string, value: number, enabled = true) =>
-    ({ key: `s${i}`, text, id: `x.${i}`, option: null, value, min: Math.floor(value * 0.9), max: null, enabled, tag, note: enabled ? null : "đã gộp vào tổng máu" });
+  const row = (i: number, text: string, tag: string, value: number | null, enabled = true, note: string | null = null): FilterRow =>
+    ({ key: `s${i}`, text, id: `x.${i}`, option: null, value, min: value == null ? null : Math.floor(value * 0.9), max: null, enabled, tag, note });
+  /** Giống trade.rs: DPS hoặc phòng thủ, tổng kháng, rồi từng dòng của món. */
+  function rowsOf(it: ParsedItem): FilterRow[] {
+    const lines = it.mods.flatMap((m) => m.text.map((t) => ({ t, k: m.kind })));
+    const res = lines.filter((l) => /to (Fire|Cold|Lightning) Resistance/.test(l.t)).reduce((s, l) => s + parseFloat(l.t), 0);
+    const maces = it.itemClass === "Two Hand Maces", boots = it.itemClass === "Boots", uni = it.rarity === "Unique";
+    let i = 0;
+    const head = [
+      ...(maces ? [row(i++, uni ? "Physical DPS 472" : "Physical DPS 412", "equip", uni ? 472 : 412, !uni, uni ? null : "ở Quality 20%, hiện tại 384"), ...(uni ? [] : [row(i++, "Elemental DPS 42", "equip", 42, false), row(i++, "Total DPS 455", "equip", 455, false, "ở Quality 20%, hiện tại 427")])] : []),
+      ...(boots ? [row(i++, "Armour 151", "equip", 151, true, "ở Quality 20%, hiện tại 132"), row(i++, "Energy Shield 42", "equip", 42, true, "ở Quality 20%, hiện tại 37")] : []),
+      ...(res && !uni ? [row(i++, `+${res}% total Elemental Resistance`, "pseudo", res)] : []),
+    ];
+    const body = lines.filter((l) => !/not listed by the market/.test(l.t)).map(({ t, k }) => {
+      const note = /Resistance/.test(t) ? "đã gộp vào tổng kháng" : maces && !uni && /Physical Damage|Attack Speed|Adds .* Damage/.test(t) ? "đã tính trong DPS" : /Armour and Energy/.test(t) ? "đã tính trong phòng thủ" : null;
+      const off = !!note || ["implicit", "rune", "enchant"].includes(k) || (uni && !/280%/.test(t));
+      return row(i++, t, k === "prefix" || k === "suffix" || k === "unique" ? "explicit" : k, parseFloat(t.replace(/^\D+/, "")) || null, !off, note);
+    });
+    return [...head, ...body, ...(uni ? [] : it.rarity === "Magic" ? [row(i++, "1 Empty Suffix", "empty", 1, false)] : boots || maces ? [row(i++, "1 Empty Prefix", "empty", 1, false)] : [])];
+  }
   const draft: QueryDraft = {
-    name: null, typeLine: "Iron Greaves", useType: true, category: "armour.boots", rarity: "nonunique",
-    rows: [
-      row(0, "+31% total Elemental Resistance", "pseudo", 31),
-      row(1, "20% increased Movement Speed", "explicit", 20),
-      row(2, "+62 to maximum Life", "explicit", 62),
-      row(3, "+31% to Fire Resistance", "explicit", 31, false),
-      row(4, "+18 to Strength", "explicit", 18, false),
-      row(5, "10% increased Rarity of Items found", "rune", 10, false),
-    ],
-    ilvl: { on: false, min: 45, max: null }, quality: off, gemLevel: off, corrupted: null, unmatched: [],
+    name: item.rarity === "Unique" ? item.name ?? null : null, typeLine: item.rarity === "Magic" ? "Sapphire Ring" : item.baseType ?? null, useType: item.rarity !== "Rare" || item.itemClass === "Waystones", category: "armour.boots", rarity: "nonunique",
+    rows: item.itemClass === "Waystones" ? item.mods.flatMap((m) => m.text).map((t, i) => row(i, t, "explicit", null, false)) : rowsOf(item),
+    ilvl: { on: false, min: item.itemLevel ?? null, max: null }, quality: off, gemLevel: off, corrupted: item.corrupted || null, unmatched: item.mods.flatMap((m) => m.text).filter((t) => /not listed by the market/.test(t)),
     status: "available", listed: null, priceCurrency: null, price: off, collapse: true,
   };
   const listing = (i: number): PriceListing => {
     const instant = i % 3 === 0;
     return {
-      id: `id${i}`, amount: i < 9 ? 2 + i : 1, currency: i < 9 ? "exalted" : "divine", ilvl: 45 + i, indexed: iso(3 + i * 47),
-      name: `Draught Track ${i} Iron Greaves`, seller: `SampleTrader_${i}`, online: (["online", "afk", "offline"] as const)[i % 3 === 1 ? 0 : i % 4 === 2 ? 1 : i % 5 === 4 ? 2 : 0],
+      id: `id${i}`, amount: i === 0 ? 40 : 1.2 + (i % 5) * 0.3, currency: i ? "divine" : "exalted", ilvl: 45 + i, indexed: iso(3 + i * 47),
+      name: `${["Gale Trail", "Dread Stride", "Oblivion Spur"][i % 3]} ${item.baseType}`, seller: `SampleTrader_${i}`, online: (["online", "afk", "offline"] as const)[i % 3 === 1 ? 0 : i % 4 === 2 ? 1 : i % 5 === 4 ? 2 : 0],
       instant, fee: instant ? 1200 : null, corrupted: i === 4, rarity: "Rare",
       whisper: instant ? null : `@SampleTrader_${i} Hi, I would like to buy your Gio Lua Iron Greaves listed for ${2 + i} exalted in Standard (stash tab "~price"; position: left ${i + 1}, top 2)`,
-      lines: [
-        { kind: "property", text: "Armour: 142", tier: null },
-        { kind: "explicit", text: `${20 + (i % 3) * 5}% increased Movement Speed`, tier: "P2" },
-        { kind: "explicit", text: `+${55 + i} to maximum Life`, tier: "P3" },
-        { kind: "explicit", text: "+28% to Fire Resistance", tier: "S4" },
-        { kind: "explicit", text: "+9 to Intelligence", tier: null },
-      ],
+      lines: item.mods.flatMap((m) => m.text).filter((_, j) => (i + j) % 5 !== 4).map((t) => ({ kind: "explicit", text: t.replace(/\d+/, (n) => String(Math.max(1, Number(n) + ((i % 4) - 1) * 4))), tier: "P2" }))
+        .concat(i % 2 ? [{ kind: "explicit", text: "+42% to Chaos Resistance", tier: "S1" }] : []),
+      equip: item.itemClass === "Two Hand Maces" ? [["Physical DPS", 380 + i * 14], ["Total DPS", 402 + i * 14]] : item.itemClass === "Boots" ? [["Armour", 120 + i * 9], ["Energy Shield", 42]] : [],
     };
   };
   const card = (id: number, over: Partial<TradeCard>): TradeCard => ({

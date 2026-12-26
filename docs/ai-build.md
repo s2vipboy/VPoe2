@@ -4,7 +4,7 @@
 
 The AI runs [pob2](https://github.com/Path-of-Agents/pob4agents) on your PC, reads an existing build, tries changes one at a time and measures real DPS and EHP. You then paste the result into VPoe2.
 
-<img src="images/ai-en.png" width="560" alt="The Get help from an AI card in VPoe2">
+<img src="images/ai-en.webp" width="560" alt="The Get help from an AI card in VPoe2">
 
 **Contents:** [A real example](#a-real-example) · [Pick an AI](#pick-an-ai) · [Set up once](#set-up-once) · [Make a build](#make-a-build) · [How to answer the AI](#how-to-answer-the-ai) · [Each AI](#each-ai) · [What to allow](#what-to-allow) · [Common problems](#common-problems)
 

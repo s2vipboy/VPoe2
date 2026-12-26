@@ -41,6 +41,12 @@ export interface CampaignData {
 
 export const campaign = raw as CampaignData;
 
+/** Nhãn thưởng gọn cho bảng: bỏ chữ thừa, thưởng "Choose 1" chỉ nói chọn mấy. Chữ đủ nằm ở tooltip và phần mở ra. */
+export function shortReward(label: string): string {
+  if (label.startsWith("Choose 1:")) return `Choose 1 of ${label.split(" / ").length}`;
+  return label.replace(/ Skill Points?$/, "").replace(/^(\+\d+%?) to (maximum )?/, "$1 ");
+}
+
 export interface AreaRef {
   actIndex: number;
   areaIndex: number;

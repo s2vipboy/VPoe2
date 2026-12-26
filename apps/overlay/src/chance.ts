@@ -1,13 +1,13 @@
 // Xác suất craft để hiện lên giao diện. Số gốc của pob2, ở đây chỉ cộng/nhân và viết ra chữ. Test: test/chance.test.mjs.
 import type { FreeFamily, FreeStep } from "./api";
-import { dec, locale } from "./i18n.ts";
+import { locale } from "./i18n.ts";
 
 /** 0.0455 → "4,55%"; quá nhỏ thì "<0,01%". */
 export function pct(p: number): string {
   if (p >= 1) return "100%";
   const v = p * 100;
   const s = v > 0 && v < 0.01 ? "<0.01" : v.toFixed(v < 10 ? 2 : 1).replace(/\.?0+$/, "");
-  return `${dec(s)}%`;
+  return `${s}%`;
 }
 
 /** Trung bình phải thử mấy lần mới trúng. */

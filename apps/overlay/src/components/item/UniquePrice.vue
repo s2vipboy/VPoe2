@@ -5,8 +5,6 @@ import { api, fmtEx, fmtNum, type ParsedItem, type UniqueQuote } from "../../api
 import { since } from "../../price";
 
 const props = defineProps<{ item: ParsedItem; seq: number }>();
-/** Chỉ báo giá khi chắc là đúng một unique. */
-const emit = defineEmits<{ (e: "value", v: { ex: number; listings: number } | null): void }>();
 const q = ref<UniqueQuote | null>(null);
 const busy = ref(false);
 const err = ref<string | null>(null);
@@ -27,7 +25,6 @@ watch(() => props.seq, async () => {
   }
 }, { immediate: true });
 const one = computed(() => (q.value?.matches.length === 1 ? q.value.matches[0] : null));
-watch(one, (m) => emit("value", m && { ex: m.ex, listings: m.listings }));
 
 const SHOW = 5;
 const money = (ex: number) => {
@@ -38,25 +35,24 @@ const TIP = "Giá chung của unique này trên poe.ninja. Chưa tính roll và 
 </script>
 
 <template>
-  <div class="uq">
+  <section class="uq">
     <div v-if="busy" class="dim">Đang lấy giá poe.ninja…</div>
     <template v-else-if="q">
-      <div v-if="one" :title="TIP"><b class="big">≈ {{ money(one.ex) }}</b></div>
+      <div v-if="one" class="ln" :title="TIP"><b class="big">{{ money(one.ex) }}</b><span class="dim">giá chung trên poe.ninja, chưa tính roll</span></div>
       <template v-else>
         <div>{{ item.unidentified ? "Chưa nhận dạng, có thể là:" : "Có nhiều bản cùng tên:" }}</div>
         <div v-for="m in q.matches.slice(0, SHOW)" :key="m.name + m.base" class="m"><span class="u">{{ m.name }}</span><b>≈ {{ money(m.ex) }}</b></div>
         <div v-if="q.matches.length > SHOW" class="dim">và {{ q.matches.length - SHOW }} unique rẻ hơn</div>
       </template>
-      <div class="dim src" :title="TIP">poe.ninja<template v-if="one"> · {{ fmtNum(one.listings) }} tin</template> · {{ since(q.at) }} trước · chưa tính roll</div>
+      <div v-if="!one" class="dim" :title="TIP">poe.ninja, {{ since(q.at) }} trước, chưa tính roll</div>
     </template>
     <div v-else class="dim">{{ err ? `Không lấy được giá poe.ninja: ${err}` : "poe.ninja chưa có giá unique này." }}</div>
-  </div>
+  </section>
 </template>
 
 <style scoped>
-.uq { margin-bottom: var(--s2); }
-.big { font-size: var(--fs-xl); }
+.ln { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s3); }
+.big { color: var(--gold); font-size: var(--fs-xl); }
 .m { display: flex; justify-content: space-between; gap: var(--s3); }
 .u { color: var(--r-unique); }
-.src { font-size: var(--fs-s); }
 </style>

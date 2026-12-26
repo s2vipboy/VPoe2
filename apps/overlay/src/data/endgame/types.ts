@@ -105,6 +105,8 @@ export interface Boss {
   group: 'arbiter' | 'citadel' | 'halls' | 'league' | 'ritual' | 'temple' | 'conquerors'
   name: string
   area: string
+  /** mã vùng trong Client.txt, không kèm `_Quest` (PoE2 Wiki, bảng areas) */
+  codes: string[]
   level: number | null
   access: string[]
   attempts: string | null

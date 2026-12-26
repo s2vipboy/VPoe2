@@ -1,10 +1,8 @@
 <script setup lang="ts">
+// Build → Chọn build: build đã lưu, tạo build mới, mở thư mục khác.
 import { onMounted, ref } from "vue";
 import NewBuild from "../build/NewBuild.vue";
-import Hint from "../ui/Hint.vue";
-import IconBtn from "../ui/IconBtn.vue";
-import { api, type GearStatus, type AppState, type BuildSummary, type BuildView } from "../../api";
-import { gearText } from "../../price";
+import { api, type AppState, type BuildSummary, type BuildView } from "../../api";
 
 const props = defineProps<{ state: AppState }>();
 const emit = defineEmits<{ (e: "loaded", b: BuildView): void; (e: "refresh"): void }>();
@@ -14,10 +12,6 @@ const builds = ref<BuildSummary[] | null>(null);
 const scanErr = ref<string | null>(null);
 const single = ref("");
 const singleErr = ref<string | null>(null);
-const rateErr = ref<string | null>(null);
-const rateOk = ref<string | null>(null);
-const sellThreshold = ref(props.state.config.advisor?.sellThresholdEx ?? 1);
-const keepGain = ref(props.state.config.advisor?.keepGainPct ?? 1);
 
 async function scan() {
   scanErr.value = null;
@@ -44,7 +38,6 @@ async function created(b: BuildView) {
   emit("loaded", b);
   const s = await api.getState();
   root.value = s.config.buildsRoot ?? root.value;
-  gear.value = await api.pobCurrentStatus().catch(() => null);
   await scan();
 }
 
@@ -83,106 +76,48 @@ async function openSingle() {
   }
 }
 
-async function saveRate() {
-  rateErr.value = null;
-  rateOk.value = null;
-  try {
-    await api.setAdvisorPrefs(Math.max(0, sellThreshold.value || 0), Math.max(0, keepGain.value || 0));
-    rateOk.value = "Đã lưu.";
-    emit("refresh");
-  } catch (e) {
-    rateErr.value = String(e);
-  }
-}
-
-const pobCode = ref("");
-const gear = ref<GearStatus | null>(null);
-const pobErr = ref<string | null>(null);
-
-
-async function pobRun(f: () => Promise<GearStatus | null>) {
-  pobErr.value = null;
-  try {
-    gear.value = await f();
-  } catch (e) {
-    pobErr.value = String(e);
-  }
-}
-
-async function importCode() {
-  await pobRun(() => api.pobImportCode(pobCode.value));
-  if (!pobErr.value) pobCode.value = "";
-}
-
-async function importFile() {
-  pobErr.value = null;
-  try {
-    const p = await api.pickPobXml();
-    if (p) await pobRun(() => api.pobImportFile(p));
-  } catch (e) {
-    pobErr.value = String(e);
-  }
-}
-
-const clearPob = () => pobRun(() => api.pobCurrentClear());
-
 onMounted(() => {
-  void api.pobCurrentStatus().then((g) => (gear.value = g), () => (gear.value = null));
   if (root.value) void scan();
 });
 </script>
 
 <template>
-  <div>
-    <h3>Build</h3>
-    <div class="dim">Thư mục build</div>
-    <div class="row">
-      <input v-model="root" type="text" placeholder="Thư mục chứa các build" @keyup.enter="scan" />
-      <IconBtn icon="folder" tip="Chọn thư mục…" @click="browseRoot" />
-      <IconBtn icon="refresh" tip="Quét" @click="scan" />
-    </div>
-    <div v-if="scanErr" class="error">{{ scanErr }}</div>
-    <div v-if="builds && builds.length === 0" class="dim">
-      Không thấy build <Hint text="Mỗi build là một thư mục con. Chưa có thì tạo ở mục Tạo build mới bên dưới." />
-    </div>
-    <div v-for="b in builds ?? []" :key="b.dir" class="card" role="button" tabindex="0" @click="pick(b.dir)">
-      <b>{{ b.name }}</b>
-      <div class="dim">{{ b.class ?? "?" }} / {{ b.ascendancy ?? "?" }} · {{ b.mainSkill ?? "?" }}</div>
-    </div>
-    <h3>Tạo build mới</h3>
-    <NewBuild @created="created" />
-
-    <div class="dim">Mở một thư mục build có sẵn</div>
-    <div class="row">
-      <input v-model="single" type="text" placeholder="Thư mục của một build" @keyup.enter="openSingle" />
-      <IconBtn icon="folder" tip="Chọn thư mục…" @click="browseSingle" />
-      <IconBtn icon="check" tip="Mở" @click="openSingle" />
-    </div>
-    <div v-if="singleErr" class="error">{{ singleErr }}</div>
-
-    <h3>Đồ thật <Hint text="Nạp nhân vật đang chơi từ PoB2 để Kiểm giá so với đồ đang mặc thay vì build mẫu." /></h3>
-    <div class="row">
-      <input v-model="pobCode" type="text" placeholder="Mã build PoB2" @keyup.enter="importCode" />
-      <button class="nowrap" :disabled="!pobCode.trim()" @click="importCode">Nạp từ PoB2</button>
-    </div>
-    <div class="row">
-      <button @click="importFile">Chọn file .xml…</button>
-      <button v-if="gear" title="Trở về build mẫu" @click="clearPob">Bỏ</button>
-    </div>
-    <div class="dim">{{ gearText(gear) }}. Đổi một món: Alt+E lên món đó rồi bấm "Tôi đang mặc món này".</div>
-    <div v-if="pobErr" class="error">{{ pobErr }}</div>
-
-    <h3>Cố vấn món đồ <Hint text="Kết luận trong cửa sổ Kiểm giá dùng 2 ngưỡng này." /></h3>
-    <label class="keyrow">
-      <span>Bán NPC nếu giá dưới (Ex)</span>
-      <input v-model.number="sellThreshold" type="number" min="0" step="0.5" />
-    </label>
-    <label class="keyrow">
-      <span>Mặc nếu DPS/EHP tăng từ (%)</span>
-      <input v-model.number="keepGain" type="number" min="0" step="0.5" />
-    </label>
-    <div class="row"><button class="primary" @click="saveRate">Lưu</button></div>
-    <div v-if="rateErr" class="error">{{ rateErr }}</div>
-    <div v-if="rateOk" class="ok">{{ rateOk }}</div>
+  <div class="bs">
+    <section class="pane">
+      <div class="hd"><h2>Build đã lưu</h2><button type="button" class="r" title="Thư mục chứa các build, mỗi build một thư mục con" @click="browseRoot">Đổi thư mục</button><button type="button" title="Đọc lại thư mục" :disabled="!root" @click="scan">Quét lại</button></div>
+      <div v-if="root" class="dim dir">{{ root }}</div>
+      <div v-if="scanErr" class="error">{{ scanErr }}</div>
+      <div v-if="!root || builds?.length === 0" class="dim">Chưa có build nào. Tạo một build mới bên dưới.</div>
+      <table v-if="builds?.length" class="dt">
+        <tbody>
+          <tr v-for="b in builds" :key="b.dir" :class="{ on: b.dir === state.config.buildDir }">
+            <td><b>{{ b.name }}</b> <span class="dim">{{ [b.ascendancy ?? b.class, b.mainSkill].filter(Boolean).join(", ") }}</span></td>
+            <td class="n"><span v-if="b.dir === state.config.buildDir" class="gold">Đang dùng</span><button v-else type="button" @click="pick(b.dir)">Dùng build này</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="pane"><h2>Tạo build mới</h2><NewBuild @created="created" /></section>
+    <section class="pane">
+      <h2>Mở một thư mục build khác</h2>
+      <div class="ln">
+        <input v-model="single" type="text" aria-label="Thư mục của một build" placeholder="Thư mục của một build" @keyup.enter="openSingle" />
+        <button type="button" @click="browseSingle">Chọn thư mục</button>
+        <button type="button" :disabled="!single.trim()" @click="openSingle">Mở</button>
+      </div>
+      <div v-if="singleErr" class="error">{{ singleErr }}</div>
+    </section>
   </div>
 </template>
+
+<style scoped>
+.bs { display: flex; flex-direction: column; gap: var(--s3); }
+.pane > h2 { margin-bottom: var(--s2); }
+.hd, .ln { display: flex; align-items: center; gap: var(--s2); }
+.r { margin-left: auto; }
+.dir { overflow-wrap: anywhere; }
+.dt td { height: 40px; }
+.gold { color: var(--gold); }
+.ln input { flex: 1; min-width: 0; }
+.ln button { flex: none; }
+</style>

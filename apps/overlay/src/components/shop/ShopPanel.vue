@@ -99,7 +99,7 @@ function openSaved(d: QueryDraft) {
       <IconBtn icon="external" tip="Mở trang chợ của GGG (bạn tự đăng nhập và mua)" @click="openMarket" />
     </template>
     <div class="root">
-      <Segmented v-model="tab" :items="TABS" label="Mục" />
+      <Segmented v-model="tab" tabs :items="TABS" label="Mục" />
       <Notice v-if="err" kind="error" action="Thử lại" @action="load">{{ err }}</Notice>
       <Notice v-if="marketErr" kind="error">{{ marketErr }}</Notice>
       <div v-show="tab === 'find'" class="find">
@@ -114,6 +114,7 @@ function openSaved(d: QueryDraft) {
 
 <style scoped>
 /* Bộ lọc và kết quả cuộn riêng: nút Tìm luôn ở đáy cột bộ lọc. */
+.shop { container-type: inline-size; }
 .shop :deep(.pbody) { overflow: hidden; }
 .shop :deep(.pbody > div) { height: 100%; }
 .root { display: flex; flex-direction: column; gap: var(--s2); height: 100%; }
@@ -121,7 +122,7 @@ function openSaved(d: QueryDraft) {
 .col { flex: 1; min-height: 0; min-width: 0; overflow-y: auto; }
 .find { flex: 1; min-height: 0; display: grid; grid-template-columns: 390px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--s4); }
 .find > .col { padding-right: var(--s1); }
-@media (max-width: 760px) {
+@container (max-width: 860px) {
   .shop :deep(.pbody) { overflow-y: auto; }
   .shop :deep(.pbody > div), .root { height: auto; }
   .find { display: flex; flex-direction: column; }

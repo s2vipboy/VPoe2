@@ -4,7 +4,7 @@ import { computed, ref } from "vue";
 import { type SessionEvent } from "../../api";
 
 const props = defineProps<{ events: SessionEvent[]; syncKey?: string }>();
-const LIMIT = 40;
+const LIMIT = 12;
 const showAll = ref(false);
 
 function ms(at: string | null): number | null {
@@ -51,17 +51,17 @@ const key = computed(() => props.syncKey ?? "Ctrl+Shift+L");
 
 <template>
   <div class="tl">
-    <div v-if="!events.length" class="dim small">
-      Chưa có dữ liệu — bấm phím Đồng bộ ({{ key }}) hoặc bật Theo dõi Client.txt trong Cài đặt.
+    <div v-if="!events.length" class="dim">
+      Chưa có dữ liệu. Bấm phím Đồng bộ ({{ key }}) hoặc bật Tự theo dõi Client.txt ở Cài đặt → Game.
     </div>
     <template v-else>
-      <div v-for="(r, i) in shown" :key="i" class="row" :class="'k-' + r.e.kind">
+      <div v-for="(r, i) in shown" :key="i" class="ev" :class="'k-' + r.e.kind">
         <span class="t">{{ hm(r.e.at) }}</span>
         <span class="mk">{{ MARK[r.e.kind] }}</span>
         <span class="lb" :title="r.e.label">{{ r.e.kind === "death" ? `${r.e.label} chết` : r.e.label }}</span>
         <span class="sp">{{ r.span }}</span>
       </div>
-      <button v-if="!showAll && rows.length > LIMIT" class="more" @click="showAll = true">
+      <button v-if="!showAll && rows.length > LIMIT" type="button" class="lk" @click="showAll = true">
         Xem thêm ({{ rows.length - LIMIT }})
       </button>
     </template>
@@ -69,16 +69,13 @@ const key = computed(() => props.syncKey ?? "Ctrl+Shift+L");
 </template>
 
 <style scoped>
-.tl { font-size: var(--fs-s); }
-.row { display: grid; grid-template-columns: 44px 14px 1fr auto; gap: 6px; align-items: baseline; padding: 1px 0; border-left: 1px solid var(--border-faint); padding-left: 4px; }
-.t { color: var(--dim); font-variant-numeric: tabular-nums; }
-.mk { text-align: center; font-size: var(--fs-s); }
+.ev { display: grid; grid-template-columns: 44px 14px minmax(0, 1fr) auto; gap: var(--s2); align-items: center; min-height: 28px; border-top: 1px solid var(--border-faint); }
+.ev:first-child { border-top: 0; }
+.t, .sp { color: var(--dim); }
+.mk { text-align: center; }
 .lb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sp { color: var(--dim); font-variant-numeric: tabular-nums; text-align: right; }
 .k-town .mk, .k-town .lb { color: var(--dim); }
-.k-zone .mk, .k-zone .lb { color: var(--text); }
 .k-map .mk, .k-map .lb { color: var(--gold); }
 .k-death .mk, .k-death .lb { color: var(--warn); }
 .k-level .mk, .k-level .lb { color: var(--ok); }
-.more { margin-top: 4px; font-size: var(--fs-s); cursor: pointer; background: none; border: 1px solid var(--border-soft); color: var(--text); border-radius: 3px; padding: 1px 8px; }
 </style>

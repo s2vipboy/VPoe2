@@ -288,7 +288,7 @@
     "moves": [
      {
       "name": "Hồi đầy máu",
-      "tell": "Một con chết trước",
+      "tell": "Một con chết trước, con kia hồi đầy máu",
       "do": "Hạ hai con sát nhau.",
       "patch": "1.0"
      }
@@ -304,7 +304,7 @@
     "moves": [
      {
       "name": "Quật đuôi / đập",
-      "tell": "Vung đuôi",
+      "tell": "Vung đuôi, đập",
       "do": "Lăn né, vòng ra sau.",
       "patch": "1.0"
      },
@@ -343,7 +343,7 @@
      },
      {
       "name": "Hourglass",
-      "tell": "Intermission, đồng hồ chạy",
+      "tell": "Đồng hồ cát chạy giữa trận",
       "do": "Nhặt đủ 6 cái trong một vòng đồng hồ; hụt thì mất Honour.",
       "patch": "1.0"
      },
@@ -448,7 +448,7 @@
     "conf": "medium"
    },
    {
-    "text": "Gom Soul Core.",
+    "text": "Nhặt đủ Soul Core.",
     "src": [
      "mx-chaos"
     ],
@@ -593,7 +593,7 @@
      },
      {
       "name": "Sparknado",
-      "tell": "Hóa bão sét",
+      "tell": "Hoá bão sét",
       "do": "Giữ khoảng cách.",
       "patch": null
      },
@@ -621,7 +621,7 @@
     "moves": [
      {
       "name": "Đập đất",
-      "tell": "Nháy đỏ",
+      "tell": "Nháy đỏ rồi đập đất",
       "do": "Lăn ra.",
       "patch": "1.0"
      },
@@ -667,7 +667,7 @@
      },
      {
       "name": "Plagueling",
-      "tell": "Minion nhỏ",
+      "tell": "Plagueling: minion nhỏ",
       "do": "Giết nó.",
       "patch": null
      }
@@ -721,13 +721,13 @@
     },
     {
      "name": "Blood Eruption",
-     "tell": "Âm báo",
+     "tell": "Âm báo, máu phun dưới chân",
      "do": "Rời vị trí.",
      "patch": "0.2"
     },
     {
      "name": "Trialmaster's Tether",
-     "tell": "Vòng tim",
+     "tell": "Vòng tim nối vào bạn",
      "do": "Đừng bước vào vòng.",
      "patch": "0.2"
     },

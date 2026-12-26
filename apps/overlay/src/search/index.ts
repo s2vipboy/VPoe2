@@ -22,6 +22,8 @@ export interface Hit {
   targetLabel?: string;
   /** tên currency để lấy giá từ cache */
   price?: string;
+  /** tên bài trên PoE2 Wiki */
+  wiki?: string;
 }
 
 export interface WikiItem { k: string; n: string; t: string; d?: string; x?: string[]; off?: 1 }
@@ -36,6 +38,8 @@ export interface SearchData {
   facts: Fact[];
   wiki: WikiItem[];
   wikiVi: Record<string, { v: string; w?: string }>;
+  /** Bản dịch các mục cơ chế của PoE2 Wiki. */
+  mechanicsVi: Record<string, string>;
   bosses: Boss[];
   farms: Farm[];
   progress: ProgressGroup[];
@@ -58,11 +62,14 @@ const WIKI: Record<string, { kind: string; icon: IconName; prio: number }> = {
   rune: { kind: "Rune", icon: "gem", prio: 5 },
   unique: { kind: "Unique", icon: "sword", prio: 5 },
   keyword: { kind: "Thuật ngữ", icon: "info", prio: 4 },
+  mechanic: { kind: "Cơ chế", icon: "info", prio: 3 },
 };
 /** Lệnh của app: gõ "mở kho", "phím tắt"… */
 const APP: [string, string, Target][] = [
+  ["Xem nhân vật của tôi", "đồ đang mặc chỉ số gem skill character", { page: "now:here" }],
   ["Mở Kho", "stash kho đồ currency", { page: "gear:stash" }],
   ["Mở Craft", "craft chế đồ", { page: "gear:craft" }],
+  ["Tìm rune, unique theo hiệu ứng", "hiệu ứng effect rune soul core idol unique kháng", { page: "gear:effects" }],
   ["Lọc nhanh trong kho, vendor", "regex tìm kho vendor waystone", { page: "gear:regex" }],
   ["Mở Item Filter", "filter neversink lọc đồ base", { page: "gear:filter" }],
   ["Mở Theo dõi giá", "watch giá", { panel: "shop", view: "saved" }],
@@ -75,6 +82,8 @@ const APP: [string, string, Target][] = [
   ["Sửa sự cố", "lỗi chẩn đoán pob2 log", { page: "settings:data" }],
 ];
 
+/** Nhãn nằm trong dữ liệu, luôn là tiếng Việt: thay bằng chữ của ngôn ngữ đang dùng. */
+const FOUND = /^N\u01a1i r\u01a1i: /;
 const stripRank = (n: string) => n.replace(/^(Lesser|Greater|Perfect) (?=Essence )/, "");
 const lines = (s: string | undefined) => (s ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
 const one = (s: string) => s.replace(/\s*\n+\s*/g, " · ");
@@ -128,7 +137,7 @@ export function buildEntries(d: SearchData): Entry<Hit>[] {
   }
   for (const [trial, list] of [["Sekhemas", d.trials.sekhemas.bosses], ["Chaos", [...d.trials.chaos.bosses, d.trials.chaos.trialmaster]]] as const) {
     for (const b of list) {
-      add(2, { id: `trialboss:${b.name}`, kind: `Boss ${trial}`, icon: "skull", title: b.name, line: b.moves[0] ? `${b.moves[0].name}: ${b.moves[0].do}` : `Trial ${trial}`, more: sec("Đòn nguy hiểm", b.moves.map((m) => `${m.name}: ${m.do}`)), target: { panel: "endgame", view: "trial" }, targetLabel: "Mở bảng Trial" });
+      add(2, { id: `trialboss:${b.name}`, kind: `Boss ${trial}`, icon: "skull", title: b.name, line: b.moves[0] ? `${b.moves[0].name}: ${b.moves[0].do}` : `Trial ${trial}`, more: sec("Đòn nguy hiểm", b.moves.map((m) => `${m.name}: ${m.do}`)), target: { panel: "endgame", view: `trial:${trial.toLowerCase()}` }, targetLabel: "Mở bảng Trial" });
     }
   }
   const t = d.trialMods;
@@ -143,7 +152,7 @@ export function buildEntries(d: SearchData): Entry<Hit>[] {
       add(3, {
         id: `${kind}:${m.name}`, kind, icon: "bolt", title: m.name, line: r ? `${RATE[r.r]}: ${r.why}` : `Chưa chấm: ${one(m.stats.join("\n"))}`,
         more: [...sec("Hiệu ứng", m.stats), ...(r ? sec("Đánh giá", [`${RATE[r.r]}: ${r.why}`, r.build]) : [])],
-        target: { panel: "endgame", view: "trial" }, targetLabel: "Mở bảng Trial",
+        target: { panel: "endgame", view: kind === "Modifier Chaos" ? "trial:chaos" : "trial:sekhemas" }, targetLabel: "Mở bảng Trial",
       });
     }
   }
@@ -165,13 +174,15 @@ export function buildEntries(d: SearchData): Entry<Hit>[] {
   for (const w of d.wiki) {
     const k = WIKI[w.k];
     if (!k) continue;
-    const v = d.wikiVi[w.n] ?? d.wikiVi[stripRank(w.n)];
+    const known = d.mechanicsVi[w.n];
+    const v = w.k === "mechanic" ? (known ? { v: known, w: undefined } : undefined) : (d.wikiVi[w.n] ?? d.wikiVi[stripRank(w.n)]);
     const desc = lines(w.d);
     add(k.prio + (w.off ? 3 : 0), {
       id: `${w.k}:${w.n}`, kind: k.kind, icon: k.icon, title: w.n,
       line: (w.off ? "Không còn rơi. " : "") + (v?.v ?? one(desc.join("\n") || w.x?.[0] || w.t)),
-      more: [...sec("", [v?.v, v?.w ? `Dùng khi: ${v.w.replace(/^Khi /, "")}` : null]), ...sec("Mô tả gốc", desc), ...sec(w.k === "unique" ? w.t : "", w.x ?? [])],
-      price: w.k === "keyword" || w.k === "unique" ? undefined : w.n,
+      more: [...sec("", [v?.v, v?.w ? `Dùng khi: ${v.w.replace(/^Khi /, "")}` : null]), ...sec("Mô tả gốc", desc), ...sec(w.k === "unique" ? w.t : "", (w.x ?? []).map((x) => x.replace(FOUND, "Nơi rơi: ")))],
+      price: ["keyword", "unique", "mechanic"].includes(w.k) ? undefined : w.n,
+      wiki: w.k === "keyword" ? undefined : w.n,
     }, w.k === "unique" ? w.t : "");
   }
   for (const [name, g] of Object.entries(d.gems)) {
@@ -201,22 +212,29 @@ export function find(entries: Entry<Hit>[], q: string, limit = 12): Hit[] {
   return run(entries, q, limit);
 }
 
+const opt = <T>(url: string) => fetch(url).then((r) => (r.ok ? (r.json() as Promise<T>) : null)).catch(() => null);
+/** Mô tả món (poe2brain) và phần bổ sung từ PoE2 Wiki; thiếu file nào thì bỏ file đó. */
+export async function loadWiki(): Promise<WikiItem[]> {
+  const parts = await Promise.all(["/wiki/wiki.json", "/wiki/poe2wiki.json"].map((u) => opt<{ items: WikiItem[] }>(u)));
+  return parts.flatMap((p) => p?.items ?? []);
+}
+
 let ready: Promise<Entry<Hit>[]> | null = null;
 /** Nạp dữ liệu và dựng chỉ mục một lần; file dữ liệu tạo riêng mà thiếu thì bỏ qua phần đó. */
 export function loadSearch(): Promise<Entry<Hit>[]> {
   ready ??= (async () => {
-    const opt = <T>(url: string) => fetch(url).then((r) => (r.ok ? (r.json() as Promise<T>) : null)).catch(() => null);
-    const [facts, wikiVi, bosses, farms, progress, maps, trials, ratings, plans, campaign, gems, wiki, trialMods, tree, atlas] = await Promise.all([
+    const [facts, wikiVi, bosses, farms, progress, maps, trials, ratings, plans, campaign, gems, wiki, trialMods, tree, atlas, mechanicsVi] = await Promise.all([
       import("../data/facts-vi.json"), import("../data/wiki-vi.json"), import("../data/endgame/bosses.json"), import("../data/endgame/farms.json"),
       import("../data/endgame/progress.json"), import("../data/endgame/maps.json"), import("../data/endgame/trials.json"), import("../data/endgame/trial-ratings.json"),
       import("../data/endgame/atlas-plans.json"), import("../data/campaign.json"), import("../data/gems.json"),
-      opt<{ items: WikiItem[] }>("/wiki/wiki.json"), opt<TrialData>("/atlas/trials.json"), opt<TreeJson>("/tree/tree.json"), opt<TreeJson>("/atlas/atlas.json"),
+      loadWiki(), opt<TrialData>("/atlas/trials.json"), opt<TreeJson>("/tree/tree.json"), import("../tree/treeData").then((m) => m.loadAtlasTreeJson()).catch(() => null),
+      import("../data/mechanics-vi.json"),
     ]);
     const js = <T>(m: { default: unknown }) => m.default as T;
     return buildEntries({
       facts: js(facts), wikiVi: isEn() ? {} : js<{ items: SearchData["wikiVi"] }>(wikiVi).items, bosses: js(bosses), farms: js(farms), progress: js(progress), maps: js(maps),
       trials: js(trials), ratings: js(ratings), plans: js(plans), campaign: js(campaign), gems: js<{ gems: SearchData["gems"] }>(gems).gems,
-      wiki: wiki?.items ?? [], trialMods, tree, atlas,
+      wiki, mechanicsVi: isEn() ? {} : js<{ items: SearchData["mechanicsVi"] }>(mechanicsVi).items, trialMods, tree, atlas,
     });
   })();
   ready.catch(() => { ready = null; });

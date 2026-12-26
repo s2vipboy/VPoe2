@@ -4,7 +4,7 @@ import { computed } from "vue";
 export type IconName =
   | "home" | "sword" | "map" | "chest" | "hammer" | "search" | "gear"
   | "market" | "pin" | "close" | "minus" | "refresh"
-  | "copy" | "plus" | "save" | "external" | "paste" | "check" | "chevron-down" | "chevron-right" | "trash" | "info" | "folder"
+  | "copy" | "plus" | "save" | "external" | "paste" | "check" | "chevron-down" | "chevron-right" | "chevron-left" | "trash" | "info" | "folder"
   | "eye" | "lock" | "unlock" | "tree" | "atlas" | "skull" | "trade" | "coins" | "quest" | "grip" | "collapse" | "expand"
   | "chevron-up" | "rotate" | "keyboard" | "warning" | "clock" | "bolt" | "tag" | "gem" | "bar" | "text"
   | "invite" | "kick" | "handshake" | "hourglass" | "sold-out" | "reply" | "home-go" | "repeat" | "door-exit" | "logout" | "eye-off" | "ask" | "language" | "exchange" | "dots";
@@ -33,6 +33,7 @@ const PATHS: Record<IconName, string[]> = {
   check: ["M5 12l5 5L20 7"],
   "chevron-down": ["M6 9l6 6 6-6"],
   "chevron-right": ["M9 6l6 6-6 6"],
+  "chevron-left": ["M15 6l-6 6 6 6"],
   trash: ["M4 7h16", "M9 7V4h6v3", "M6 7l1 13h10l1-13"],
   folder: ["M3 6h6l2 2h10v11H3z"],
   info: ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "M12 11v6", "M12 7.5v.5"],

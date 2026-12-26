@@ -1,0 +1,4 @@
+slab.webp: made from two photographic materials by Poly Haven, CC0 1.0 (public domain dedication):
+  rock_face_04         https://polyhaven.com/a/rock_face_04
+  worn_concrete_floor  https://polyhaven.com/a/worn_concrete_floor
+Edited (lit, grey, darkened, resized to 1640 x 1640) by LazyPoe2, https://github.com/andyanthoine/LazyPoe2 (GPL-3.0).

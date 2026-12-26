@@ -28,6 +28,6 @@ const isOpen = computed(() => open.value[props.k] ?? !!props.defaultOpen);
 .fh svg { flex: none; color: var(--dim); }
 .ft { flex: 1; min-width: 100px; font-weight: 600; }
 .fh.warn .ft, .fh.warn svg { color: var(--warn); }
-.fm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); color: var(--dim); font-size: var(--fs-s); font-weight: 400; }
+.fm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); color: var(--dim); font-size: var(--fs); font-weight: 400; }
 .fb { padding: 0 var(--s1) var(--s2) 22px; overflow-wrap: anywhere; }
 </style>

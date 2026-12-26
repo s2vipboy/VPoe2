@@ -3,7 +3,7 @@
 
 use crate::check::{pob2_err, SLOT};
 use crate::prices::{load_cache, PriceCache};
-use crate::trade::{agent, finish, known_league, now_secs, resolve_league, stat_text, wait_turn, Limiter, API, MAX_WAIT, SITE};
+use crate::trade::{agent, finish, known_league, now_secs, parse_listings, remember_single, resolve_league, stat_text, wait_turn, Limiter, Listing, API, MAX_WAIT, SITE};
 use crate::market::encode_segment;
 use crate::pob2svc;
 use pob2_client::Pob2;
@@ -45,11 +45,9 @@ pub struct UpgradeDraft {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UpgradeListing {
-    pub name: String,
-    pub amount: f64,
-    pub currency: String,
-    pub ilvl: Option<u32>,
-    pub indexed: Option<String>,
+    /// Tin như ở Alt+E và Chợ: loại tin, người bán, dòng chat hỏi mua.
+    #[serde(flatten)]
+    pub listing: Listing,
     /// None = chưa chấm (lỗi chấm hoặc không có daemon).
     pub valid: Option<bool>,
     pub reason: Option<String>,
@@ -59,8 +57,6 @@ pub struct UpgradeListing {
     pub price_ex: Option<f64>,
     /// scoreDelta / giá quy Exalted.
     pub ratio: Option<f64>,
-    /// Text món đã dựng (đưa cho PoB2); UI hiện khi rê chuột.
-    pub text: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -374,6 +370,30 @@ fn evaluate(build_dir: &Path, slot: &str, texts: &[String]) -> Result<Vec<Option
     Ok(parse_eval(&v, texts.len()))
 }
 
+/// Tin của một lượt fetch, chưa chấm điểm.
+fn scored(fetched: &Value, prices: &PriceCache) -> Vec<UpgradeListing> {
+    parse_listings(fetched)
+        .into_iter()
+        .map(|l| UpgradeListing {
+            price_ex: price_in_exalted(prices, l.amount, &l.currency),
+            listing: l,
+            valid: None,
+            reason: None,
+            score_delta: None,
+            dps_pct: None,
+            ehp_pct: None,
+            ratio: None,
+        })
+        .collect()
+}
+
+/// Text để pob2 chấm, đúng thứ tự của `listings` (tin không có giá đã bị bỏ).
+fn listing_texts(fetched: &Value, listings: &[UpgradeListing]) -> Vec<String> {
+    let rows = fetched.get("result").and_then(Value::as_array);
+    let find = |id: &str| rows?.iter().find(|r| r.get("id").and_then(Value::as_str) == Some(id))?.get("item");
+    listings.iter().map(|l| find(&l.listing.id).map(listing_item_text).unwrap_or_default()).collect()
+}
+
 // ---------- lệnh chính ----------
 
 pub fn upgrade_slots_blocking(build_dir: &Path) -> Result<Vec<String>, String> {
@@ -470,45 +490,16 @@ pub fn upgrade_search_blocking(
         .and_then(Value::as_array)
         .map(|a| a.iter().filter_map(Value::as_str).take(10).collect())
         .unwrap_or_default();
-    let mut rows: Vec<Value> = Vec::new();
+    let mut fv = Value::Null;
     if !hashes.is_empty() && !search_id.is_empty() {
         let url = format!("{API}/fetch/{}?query={}&realm=poe2", hashes.join(","), encode_segment(&search_id));
         wait_turn(limiter, MAX_WAIT)?;
-        let fv = finish(ag.get(&url).set("Accept", "application/json").call(), limiter)?;
-        rows = fv.get("result").and_then(Value::as_array).cloned().unwrap_or_default();
+        fv = finish(ag.get(&url).set("Accept", "application/json").call(), limiter)?;
+        remember_single(&fv);
     }
     let prices = load_cache(prices_path);
-    let mut listings = Vec::new();
-    let mut texts = Vec::new();
-    for r in &rows {
-        let Some(price) = r.pointer("/listing/price") else { continue };
-        let (Some(amount), Some(currency)) = (
-            price.get("amount").and_then(Value::as_f64),
-            price.get("currency").and_then(Value::as_str),
-        ) else {
-            continue;
-        };
-        let item = r.get("item").cloned().unwrap_or(Value::Null);
-        let s = |k: &str| item.get(k).and_then(Value::as_str).unwrap_or("").trim().to_owned();
-        let name = [s("name"), s("typeLine")].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" ");
-        let text = listing_item_text(&item);
-        texts.push(text.clone());
-        listings.push(UpgradeListing {
-            text,
-            name,
-            amount,
-            currency: currency.to_owned(),
-            ilvl: item.get("ilvl").and_then(Value::as_u64).map(|n| n as u32),
-            indexed: r.pointer("/listing/indexed").and_then(Value::as_str).map(str::to_owned),
-            valid: None,
-            reason: None,
-            score_delta: None,
-            dps_pct: None,
-            ehp_pct: None,
-            price_ex: price_in_exalted(&prices, amount, currency),
-            ratio: None,
-        });
-    }
+    let mut listings = scored(&fv, &prices);
+    let texts = listing_texts(&fv, &listings);
     let mut warning = None;
     let mut evaluated = 0;
     if !listings.is_empty() {
@@ -586,6 +577,17 @@ mod tests {
             assert!(d.extra.pointer("/misc_filters/filters/mirrored").is_some());
         }
         assert!(draft_from_generated("Ring 1", &json!({ "queryJson": "{\"stats\":[]}" })).is_err());
+    }
+
+    #[test]
+    fn listings_keep_trade_info_and_match_texts() {
+        let row = |id: &str, name: &str, price: Value| json!({ "id": id, "listing": { "price": price, "fee": 900, "account": { "lastCharacterName": "Tester" } }, "item": { "name": name, "typeLine": "Gold Ring", "rarity": "Rare" } });
+        let v = json!({ "result": [row("a", "No Price", Value::Null), row("b", "Dusk Loop", json!({ "amount": 3, "currency": "exalted" }))] });
+        let l = scored(&v, &PriceCache::default());
+        assert_eq!((l.len(), l[0].listing.id.as_str(), l[0].listing.instant, l[0].price_ex), (1, "b", true, Some(3.0)));
+        assert!(listing_texts(&v, &l)[0].contains("Dusk Loop"));
+        let j = serde_json::to_value(&l[0]).unwrap();
+        assert_eq!((j["name"].as_str(), j["instant"].as_bool()), (Some("Dusk Loop Gold Ring"), Some(true)), "giao diện đọc thẳng như tin ở Chợ");
     }
 
     #[test]

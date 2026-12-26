@@ -23,6 +23,17 @@ const view = ref<InstanceType<typeof PassiveTree> | null>(null);
 const sideOpen = ref(localStorage.getItem("atlas.side") !== "0");
 const planId = ref(localStorage.getItem(PLAN_KEY) ?? plans[0]?.id ?? "");
 
+/** Bước đang mở phần "vì sao". */
+const openStep = ref(-1);
+function show(i: number, id: string | null) {
+  openStep.value = i;
+  if (id) view.value?.focus(id);
+}
+function fitTo(ev: Event) {
+  const el = ev.target as HTMLSelectElement;
+  if (el.value) view.value?.fitSection(el.value);
+  else view.value?.fit();
+}
 function toggleSide() {
   sideOpen.value = !sideOpen.value;
   localStorage.setItem("atlas.side", sideOpen.value ? "1" : "0");
@@ -89,56 +100,61 @@ onUnmounted(() => {
   <div class="av">
     <aside v-if="sideOpen || missing" class="side" :class="{ wide: missing }">
       <Notice v-if="missing" kind="info">Bản này không kèm hình cây Atlas. Các bước bên dưới vẫn theo được trong game.</Notice>
-      <div class="row">
+      <div class="ln">
         <select :value="planId" aria-label="Kiểu farm" @change="pick(($event.target as HTMLSelectElement).value)">
           <option v-for="p in plans" :key="p.id" :value="p.id">{{ p.name }}</option>
         </select>
-        <button v-if="!missing" type="button" class="ib" title="Thu gọn danh sách bước" @click="toggleSide"><Icon name="collapse" :size="14" /></button>
+        <button v-if="!missing" type="button" title="Thu gọn danh sách bước" @click="toggleSide">Ẩn</button>
       </div>
-      <div class="dim">{{ plan?.goal }}</div>
-      <div v-if="!allocated.length && !missing" class="dim">Cây trống: bật Tự theo dõi để thấy node đã cộng.</div>
+      <div class="dim">{{ plan?.goal }}. {{ allocated.length || missing ? "Thứ tự theo guide, chưa tính đường nối." : "Bật Tự theo dõi để thấy node đã cộng." }}</div>
       <ol>
         <li v-for="(s, i) in steps" :key="i">
-          <button
-            v-for="n in s.nodes" :key="n.name" type="button" class="node" :class="{ done: n.done }"
-            :disabled="!n.id" :title="s.why" @click="n.id && view?.focus(n.id)"
-          >
-            <span>{{ n.name }}</span>
-            <Icon v-if="n.done" name="check" :size="14" />
-            <span v-else-if="n.points" class="dim" title="Số điểm còn phải cộng để tới node">{{ n.points }} điểm</span>
-          </button>
-          <details><summary>Vì sao</summary><div class="dim">{{ s.why }}</div></details>
+          <span class="i dim">{{ i + 1 }}</span>
+          <div>
+            <button
+              v-for="n in s.nodes" :key="n.name" type="button" class="node" :class="{ done: n.done, on: openStep === i }"
+              :title="s.why" @click="show(i, n.id)"
+            >
+              <span>{{ n.name }}</span>
+              <Icon v-if="n.done" name="check" :size="14" />
+              <span v-else-if="n.points" class="dim pts" title="Số điểm còn phải cộng để tới node">{{ n.points }} điểm</span>
+            </button>
+            <div v-if="openStep === i" class="dim why">{{ s.why }}</div>
+          </div>
         </li>
       </ol>
-      <div class="dim">Thứ tự gợi ý từ guide, chưa tính đường nối.</div>
     </aside>
-    <div v-if="!missing" class="main">
-      <div class="regions">
-        <button v-if="!sideOpen" type="button" title="Hiện danh sách bước" @click="toggleSide"><Icon name="expand" :size="14" /> Các bước</button>
-        <button v-for="s in sections" :key="s" type="button" @click="view?.fitSection(s)">{{ cap(s) }}</button>
-      </div>
-      <PassiveTree ref="view" kind="atlas" :specs="specs" :allocated="allocated" :highlight="todo" no-power />
-    </div>
+    <PassiveTree v-if="!missing" ref="view" class="main" kind="atlas" :specs="specs" :allocated="allocated" :highlight="todo" no-power>
+      <button v-if="!sideOpen" type="button" @click="toggleSide">Các bước</button>
+      <select class="sec" aria-label="Tới nhánh" @change="fitTo">
+        <option value="">Cả cây</option>
+        <option v-for="s in sections" :key="s" :value="s">{{ cap(s) }}</option>
+      </select>
+    </PassiveTree>
   </div>
 </template>
 
 <style scoped>
-.av { display: flex; gap: var(--s2); height: 100%; min-height: 0; flex: 1; font-size: var(--fs-m); }
-.side { width: 250px; flex: none; overflow-y: auto; padding-right: var(--s2); display: flex; flex-direction: column; gap: var(--s2); }
+.av { display: flex; gap: var(--s4); height: 100%; min-height: 0; flex: 1; }
+.side { width: 270px; flex: none; min-height: 0; display: flex; flex-direction: column; gap: var(--s2); }
 .side.wide { width: auto; flex: 1; max-width: 540px; }
-.row { display: flex; gap: var(--s1); }
-.row select { flex: 1; min-width: 0; }
-.ib { flex: none; width: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: var(--s2); }
-.node { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); width: 100%; min-height: 28px; text-align: left; background: transparent; border-color: transparent; padding: 2px 4px; font-size: var(--fs-m); }
+.ln { display: flex; gap: var(--s2); }
+.ln select { flex: 1; min-width: 0; }
+.ln button, .sec { flex: none; }
+.sec { width: 130px; }
+/* Mép dưới mờ dần để hàng cuối không bị cắt ngang chữ. */
+ol { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0 var(--s2) var(--s4) 0; list-style: none; mask-image: linear-gradient(#000 calc(100% - var(--s4)), transparent); }
+li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--s1); padding: var(--s1) 0; border-top: 1px solid var(--border-faint); }
+li:first-child { border-top: 0; }
+.i { line-height: 28px; }
+.node { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); width: 100%; text-align: left; font-weight: 400; background: transparent; border-color: transparent; padding: 0 var(--s1); }
+.node:hover:not(:disabled) { background: var(--raise); border-color: transparent; }
+.node.on { color: var(--gold); }
 .node.done { color: var(--ok); }
-.side > .dim, summary, details .dim { font-size: var(--fs-s); }
-summary { color: var(--dim); }
-.node .dim { flex: none; white-space: nowrap; font-size: var(--fs-s); }
-.main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--s1); }
-.regions { display: flex; flex-wrap: wrap; gap: var(--s1); }
-.regions button { min-height: 28px; font-size: var(--fs-s); }
-@media (max-width: 480px) {
+.pts { flex: none; white-space: nowrap; }
+.why { padding: 0 var(--s1) var(--s1); }
+.main { flex: 1; min-width: 0; }
+@container (max-width: 500px) {
   .av { flex-direction: column; }
   .side { width: auto; max-height: 40%; }
 }

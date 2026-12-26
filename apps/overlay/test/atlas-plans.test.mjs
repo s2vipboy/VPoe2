@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
-const tree = new URL("../public/atlas/atlas.json", import.meta.url);
+const tree = new URL("../public/atlas-tree/atlas.json", import.meta.url);
 const read = (u) => JSON.parse(readFileSync(u, "utf8"));
 
 test("mọi node trong atlas-plans.json có trong cây", { skip: !existsSync(tree) && "chưa chạy gen:atlas" }, () => {

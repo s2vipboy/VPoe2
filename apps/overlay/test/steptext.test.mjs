@@ -33,3 +33,8 @@ test("viết hoa tên boss theo dữ liệu", () => {
   assert.equal(properNames("Giết the king", ["King in the Mists"]), "Giết the King");
   assert.equal(properNames("Giết beira", []), "Giết beira");
 });
+
+test("bỏ nhãn máy của Exile-UI: arena:, League: ??", () => {
+  assert.equal(line(t("Skill gem arena:devourer in "), { t: "area", id: "x", name: "Mud Burrow" }), "Skill gem devourer in Mud Burrow");
+  assert.equal(line(t("League: ?? / jewel")), "League: jewel");
+});

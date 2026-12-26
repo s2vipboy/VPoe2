@@ -2,15 +2,11 @@
 import { api } from "../../api";
 import { farms, maps, planFor, tablets, waystones } from "../../endgame";
 import type { Conf } from "../../data/endgame/types";
-import Segmented from "../ui/Segmented.vue";
 import Pill from "../ui/Pill.vue";
 import Fold from "./Fold.vue";
 import NoteList from "./NoteList.vue";
-import { farmSeg } from "./stored";
 
-const SEGS = [
-  { id: "farms", label: "Cách farm" }, { id: "waystone", label: "Waystone" }, { id: "tablet", label: "Tablet" }, { id: "map", label: "Map" },
-];
+defineProps<{ section: "farm" | "waystone" | "tablet" | "map" }>();
 const DOTS = [["Vốn", "invest"], ["Thưởng", "reward"]] as const;
 const MAPS = [
   { id: "oneTry", title: "Chết là mất", warn: true },
@@ -30,8 +26,7 @@ const atlas = (plan: string) => api.panelOpen("atlas", plan).catch(() => {});
 
 <template>
   <div>
-    <Segmented v-model="farmSeg" :items="SEGS" label="Phần farm" />
-    <template v-if="farmSeg === 'farms'">
+    <template v-if="section === 'farm'">
       <Fold v-for="f in farms" :key="f.id" :k="`farm:${f.id}`" :title="f.name">
         <template #meta>
           <span class="meta">
@@ -43,18 +38,16 @@ const atlas = (plan: string) => api.panelOpen("atlas", plan).catch(() => {});
             </span>
           </span>
         </template>
-        <template v-for="[title, list] in ([['Cách chạy', f.how], ['Tablet', f.tablets], ['Waystone', f.waystone], ['Node atlas', f.nodes], ['Map', f.biomes], ['Rơi gì', f.drops], ['Rủi ro', f.risks]] as const)" :key="title">
-          <template v-if="list.length">
-            <h3>{{ title }}</h3>
-            <ul><li v-for="x in list" :key="x">{{ x }}</li></ul>
+        <dl>
+          <template v-for="[title, list] in ([['Cách chạy', f.how], ['Rơi gì', f.drops], ['Rủi ro', f.risks], ['Tablet', f.tablets], ['Waystone', f.waystone], ['Node atlas', f.nodes], ['Map', f.biomes], ['Master', f.master ? [f.master] : []]] as const)" :key="title">
+            <template v-if="list.length"><dt>{{ title }}</dt><dd><div v-for="x in list" :key="x">{{ x }}</div></dd></template>
           </template>
-        </template>
-        <div v-if="f.master" class="dim">Master: {{ f.master }}</div>
+        </dl>
         <button v-if="planFor(f.id)" type="button" class="go" @click="atlas(planFor(f.id)!)">Xem trên Atlas</button>
         <Pill v-if="f.conf === 'low'" color="var(--amber)">ít nguồn</Pill>
       </Fold>
     </template>
-    <template v-else-if="farmSeg === 'waystone'">
+    <template v-else-if="section === 'waystone'">
       <Fold k="way:want" title="Mod nên có" default-open><NoteList :items="want" /></Fold>
       <Fold k="way:revives" title="Số revive theo số mod" default-open><NoteList :items="revives" /></Fold>
       <Fold k="way:dangerous" title="Mod nguy hiểm"><NoteList :items="dangerous" /></Fold>
@@ -62,7 +55,7 @@ const atlas = (plan: string) => api.panelOpen("atlas", plan).catch(() => {});
       <Fold k="way:tiers" title="Area level"><NoteList :items="tiers" /></Fold>
       <Fold k="way:tips" title="Mẹo"><NoteList :items="waystones.tips" /></Fold>
     </template>
-    <template v-else-if="farmSeg === 'tablet'">
+    <template v-else-if="section === 'tablet'">
       <Fold k="tab:types" title="Loại Tablet" default-open><NoteList :items="tablets.types" /></Fold>
       <Fold k="tab:sources" title="Kiếm ở đâu"><NoteList :items="tablets.sources" /></Fold>
       <Fold k="tab:uses" title="Số lần dùng"><NoteList :items="tablets.uses" /></Fold>
@@ -79,12 +72,14 @@ const atlas = (plan: string) => api.panelOpen("atlas", plan).catch(() => {});
 </template>
 
 <style scoped>
-.meta { padding-left: 22px; display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 0 var(--s3); color: var(--dim); font-size: var(--fs-s); font-weight: 400; }
+.meta { padding-left: 22px; display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 0 var(--s3); color: var(--dim); font-size: var(--fs); font-weight: 400; }
 .who { flex-basis: 100%; }
 .rate { display: inline-flex; align-items: center; gap: var(--s1); }
 .dots { display: inline-flex; gap: 2px; }
 .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
 .dots i.on { background: var(--gold); }
-h3 { margin-top: var(--s2); }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s1) var(--s3); margin: 0; }
+dt { color: var(--dim); }
+dd { margin: 0; }
 .go { margin-top: var(--s2); }
 </style>

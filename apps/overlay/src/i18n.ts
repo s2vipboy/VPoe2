@@ -66,5 +66,3 @@ export function trMsg(s: string): string {
 /** Kết quả hoặc sự kiện từ Rust (sửa tại chỗ). */
 export const trRust = <T>(v: T): T => (isEn() ? deep(v, trMsg) : v);
 
-/** "1.5" → dấu thập phân của ngôn ngữ đang chọn. */
-export const dec = (s: string) => (isEn() ? s : s.replace(".", ","));

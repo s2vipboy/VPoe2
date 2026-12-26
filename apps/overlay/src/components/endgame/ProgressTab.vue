@@ -25,8 +25,8 @@ const nodes = computed(() => snapshot.value?.state.atlasAllocated?.length ?? 0);
 </template>
 
 <style scoped>
-p { margin: 0 0 var(--s1); font-size: var(--fs-s); }
+p { margin: 0 0 var(--s1); font-size: var(--fs); }
 ul { margin: 0; padding-left: var(--s4); }
 li { padding: var(--s1) 0; }
-.note { display: block; font-size: var(--fs-s); }
+.note { display: block; font-size: var(--fs); }
 </style>

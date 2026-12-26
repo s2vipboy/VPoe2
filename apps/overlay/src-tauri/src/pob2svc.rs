@@ -2,7 +2,7 @@
 //! Cổng duy nhất cho mọi lệnh pob2 của overlay: một khoá chung + nhớ build đã nạp theo từng slot, và quyền sở hữu daemon.
 //! Mutex của std không reentrant: trong closure của `with_pob`/`with_build` không được gọi lại module này.
 
-use crate::check::{current_xml, pob2_err};
+use crate::check::{current_xml, goal_xml, pob2_err};
 use pob2_client::{BuildSource, Pob2};
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -89,14 +89,23 @@ pub fn with_pob<T>(f: impl FnOnce(&Pob2) -> Result<T, String>) -> Result<T, Stri
     f(&pob)
 }
 
-/// Nạp `build_dir` vào `slot` (khi XML/mtime đổi) rồi chạy `f` dưới khoá. Daemon báo `POE2-NO-BUILD` (vd. vừa khởi
-/// động lại) thì nạp lại và chạy `f` thêm đúng một lần.
-pub fn with_build<T>(build_dir: &Path, slot: &str, mut f: impl FnMut(&Pob2, &Key) -> Result<T, String>) -> Result<T, String> {
+/// Nạp nhân vật đang chơi (chưa có thì build mẫu) vào `slot` khi XML/mtime đổi, rồi chạy `f` dưới khoá. Daemon báo
+/// `POE2-NO-BUILD` (vd. vừa khởi động lại) thì nạp lại và chạy `f` thêm đúng một lần.
+pub fn with_build<T>(build_dir: &Path, slot: &str, f: impl FnMut(&Pob2, &Key) -> Result<T, String>) -> Result<T, String> {
+    with_xml(slot, || current_xml(build_dir), f)
+}
+
+/// Như `with_build` nhưng luôn là build mẫu. Dùng slot riêng để không đẩy nhân vật ra khỏi daemon.
+pub fn with_goal<T>(build_dir: &Path, slot: &str, f: impl FnMut(&Pob2, &Key) -> Result<T, String>) -> Result<T, String> {
+    with_xml(slot, || goal_xml(build_dir), f)
+}
+
+fn with_xml<T>(slot: &str, key: impl Fn() -> Result<Key, String>, mut f: impl FnMut(&Pob2, &Key) -> Result<T, String>) -> Result<T, String> {
     let pob = locate()?;
     let mut loaded = lock();
     still_wanted()?;
     retry_no_build(&mut loaded, slot, |loaded| {
-        let key = ensure_loaded(&pob, build_dir, slot, loaded)?;
+        let key = ensure_loaded(&pob, key()?, slot, loaded)?;
         f(&pob, &key)
     })
 }
@@ -107,7 +116,7 @@ pub fn with_edit<T>(build_dir: &Path, slot: &str, mut f: impl FnMut(&Pob2, &Key)
     let pob = locate()?;
     let mut loaded = lock();
     retry_no_build(&mut loaded, slot, |loaded| {
-        let key = ensure_loaded(&pob, build_dir, slot, loaded)?;
+        let key = ensure_loaded(&pob, current_xml(build_dir)?, slot, loaded)?;
         loaded.remove(slot);
         let r = f(&pob, &key)?;
         loaded.insert(slot.to_owned(), current_xml(build_dir)?);
@@ -115,8 +124,7 @@ pub fn with_edit<T>(build_dir: &Path, slot: &str, mut f: impl FnMut(&Pob2, &Key)
     })
 }
 
-fn ensure_loaded(pob: &Pob2, build_dir: &Path, slot: &str, loaded: &mut Loaded) -> Result<Key, String> {
-    let key = current_xml(build_dir)?;
+fn ensure_loaded(pob: &Pob2, key: Key, slot: &str, loaded: &mut Loaded) -> Result<Key, String> {
     if loaded.get(slot) != Some(&key) {
         loaded.remove(slot);
         pob.load(&BuildSource::File(key.0.clone()), slot).map_err(pob2_err)?;

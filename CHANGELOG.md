@@ -1,5 +1,83 @@
 # Changelog
 
+## 1.4.0
+
+26 December 2026. The first download since 1.1.0, so it also brings everything listed under 1.3.0 and 1.2.0.
+
+**New**
+- **Price check** (`Alt+E`) is redesigned. Click a stat line to search by it, hover its badge to see every tier, and read the typical price first. Each listing shows how many lines are better and worse than your item; hover it for a green and red comparison beside the window
+- `Alt+E` no longer takes focus from the game: it opens beside your Inventory or Stash, sound and movement go on, and it closes when you click the game or press Esc. **Settings → General** has a switch for the old way
+- **Craft step by step** (Gear → Craft): put an item on the bench and click through orbs, omens, essences, desecration, runes and instilling. Every step shows what can roll with estimated odds, adds up the cost, and pob2 measures the result against your gear. Undo, save, and send an item straight from `Alt+E`. It is only a copy: the app does nothing in the game
+- **Endgame panel** (`Alt+3`) follows where you are: the Trial floor, the boss's moves, notes and your history for the map, or the next step while in your hideout
+- **Upgrades** tests every slot with the build's item and with a decent Rare, and you can buy from the results
+- Runes are shown in the sockets of your gear, and hovering an item shows all its stats
+- The button bar has three sizes: L, M and S. Click the gear on the bar to change size, direction and labels
+- **What's new** appears once after an update
+
+**Changed**
+- A calmer look, Slate and gold, with one font, three text sizes and one style for tables, meters and tabs on every page
+- **Translate item** (`Alt+D`) is now part of `Alt+E`
+- Market listings use the names from the game: **Instant Buyout** and **In Person**
+- **Gear → Filter** is split into four tabs, the campaign guide is one table per act, and panels and hotkeys share one page
+- After `Alt+E` the item stays in your clipboard, as if you had pressed Ctrl+C
+
+**Updated for patch 1.0.1**
+- Instilling recipes come from GGG's own passive tree: **Prospero's Pact** has its new recipe, and Explosives Expert, Infinite Incantation and Harmony of Elements are added
+- Ring and amulet modifiers use the new values and frequencies in Craft, also while pob2 still has the old ones
+
+**Fixed**
+- Price searches returned too few listings or none for items with local stats (Attack Speed, Armour, Evasion, Energy Shield, Accuracy), "reduced" lines, and stats that exist twice on the trade site
+- With larger text, item names in **Market** results were squeezed into a narrow column
+- A half-downloaded game data file no longer replaces a good one
+- Drop-down lists in the in-game panels (such as the branch list in Atlas) did not open while the game was in front
+- Long skill gem names were broken in the middle of a word
+- **Copy diagnostics** no longer contains your Windows user name, and includes the last crash if there was one
+
+## 1.3.0
+
+Not published on its own, included in 1.4.0.
+
+**New**
+- A new look for the whole app: warm dark theme, a clearer font (included), one gold color for what matters, item pictures everywhere
+- **Now** is one screen: your stats next to the target build, your gear, and **Upgrade first**. pob2 swaps each target item into your character and ranks the slots by DPS and EHP. 1–3 seconds per slot, only when you click
+- **Now** shows the character you are playing: equipped gear laid out like the in-game panel (weapon sets, sockets, jewels), stats, skills and gems, and passive tree. Load it from a poe.ninja link, a PoB2 code or an .xml file; with a link, one click reloads it
+- **Build** is now your target: a Now / Target / Gap table, a Gear page that ticks the items you already have, missing gems marked, and the nodes you still need
+- Click any item to compare it line by line with the target item for that slot
+- **Price check** (`Alt+E`) shows a typical price: one price per seller, oddly cheap bait listings ignored, with the price range and how reliable it is
+- The item you check is compared line by line with the one you wear, at once, without waiting for pob2
+- Search by empty Prefix or Suffix slots, to price an item someone would craft on (needs Advanced copy)
+- **Gear → Find by effect**: runes, soul cores, idols and uniques that have the effect you type, with prices, slot, budget and level filters
+- **Item filter → Gets stricter by itself**: one file with a level for the campaign, map tiers 1–10 and tiers 11+, no reload needed. A preview shows how drops look at each stage, also for a style or level you have not installed yet, and you pick the style by its picture
+- **Craft → Try every method**: pob2 plays normal, Greater and Perfect orbs, Alchemy and Essences on thousands of white bases and shows "1 in N", the average cost, what each step costs and where it fails. Always an estimate
+
+**Changed**
+- Your character is kept separately from builds, so changing the target no longer loses it
+- The session summary and "Why you died" moved to **Now → Map journal**
+- **Price check**: the price or the **Find price** button is on top, then the verdict, the listings, the filters and the comparison with your gear. P/S tier badges and a roll bar on each mod
+- **Craft** shows what you want on the left and the results on the right
+- The title bar shows the Divine rate and a **Quick search** button
+
+**Fixed**
+- **Now** showed the build's DPS and EHP, while **Build → Stats** showed your own gear. Each page now measures the right one
+
+## 1.2.0
+
+Not published on its own, included in 1.4.0.
+
+**New**
+- The **Atlas tree** is now included in the download, updated for 1.0.1, with the choices of 48 "pick one" nodes
+- **Quick search** (`Alt+F`) covers 292 more game mechanics (translated in the Vietnamese interface), 64 more uniques and more fragments and keys, from [PoE2 Wiki](https://www.poe2wiki.net/wiki/Path_of_Exile_2_Wiki), with a button to the full article
+- **Item filter**: only white bases worth 10 Exalted or more are shown in maps, and Uncut Skill Gems below level 19 are hidden there. Both limits can be changed in **Gear → Filter**
+- Hover a currency in **Market** (`Alt+M`) to see what it does
+
+**Changed**
+- The filter option "Bases of your current build" is now off by default. Turn it on again if you use it
+- Reinstall the filter once from **Gear → Filter** to get the new rules
+
+**Fixed**
+- **Market** and **price check**: searching a white base returned mostly rare items. Picking a base now searches Normal items, and Rarity and Item Level are always visible
+- Many tooltips used tiny Windows text. They now follow the app's text size
+
 ## 1.1.0
 
 For Path of Exile 2 1.0.1.

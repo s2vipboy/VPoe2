@@ -28,9 +28,11 @@ test("gợi ý món: unique, base, loại đồ tiếng Việt và tiếng Anh",
   assert.equal(search(index, "heavy belt").filter((x) => x.sub === "base").length, 1);
   const d = newDraft();
   applyPick(d, search(index, "fake girdle")[0]);
-  assert.deepEqual([d.name, d.typeLine, d.category], ["Fake Girdle", "Heavy Belt", null]);
+  assert.deepEqual([d.name, d.typeLine, d.category, d.rarity], ["Fake Girdle", "Heavy Belt", null, null]);
+  applyPick(d, search(index, "heavy belt").find((x) => x.sub === "base"));
+  assert.deepEqual([d.name, d.typeLine, d.rarity], [null, "Heavy Belt", "normal"]);
   applyPick(d, search(index, "giay")[0]);
-  assert.deepEqual([d.name, d.typeLine, d.category], [null, null, "armour.boots"]);
+  assert.deepEqual([d.name, d.typeLine, d.category, d.rarity], [null, null, "armour.boots", null]);
 });
 
 test("tìm chỉ số bằng tiếng Việt, pseudo đứng trước explicit", () => {

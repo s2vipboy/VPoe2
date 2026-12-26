@@ -81,6 +81,7 @@ pub fn room_blocking(build_dir: &Path, slot: &str) -> Result<Room, String> {
     let (base, frame) = frame(raw).ok_or("Không đọc được món đang mặc")?;
     let ilvl = crate::milestones::build_level(&xml).unwrap_or(TOP_ILVL).clamp(1, TOP_ILVL);
     let pool = pob2svc::with_pob(|p| p.run(&["craft", "inspect", "--base", &base, "--ilvl", &ilvl.to_string()], Duration::from_secs(60)).map_err(pob2_err))?;
+    let pool = crate::patch101::fixed(pool);
     // (prefix, dòng mod): kém tier tốt nhất vài bậc, giá trị giữa khoảng.
     let lines: Vec<(bool, String)> = families(&pool)
         .iter()

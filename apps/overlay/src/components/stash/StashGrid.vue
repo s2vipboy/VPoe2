@@ -12,5 +12,5 @@ defineEmits<{ (e: "select", name: string): void }>();
 </template>
 
 <style scoped>
-.grid { display: grid; grid-template-columns: repeat(auto-fill, 48px); gap: 3px; padding: 4px 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, 48px); gap: var(--s1); }
 </style>

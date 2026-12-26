@@ -41,11 +41,11 @@ const shown = computed(() => {
 </template>
 
 <style scoped>
-.route { border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 6px var(--s2); margin: 6px 0; background: var(--bg-raise); }
+.route { border: 1px solid var(--border-soft); border-radius: var(--radius); padding: var(--s2) var(--s3); margin: var(--s2) 0; }
 .rhead { display: flex; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; }
-.odds { font-size: var(--fs-s); }
+.odds { font-size: var(--fs); }
 .hit { color: var(--text); }
 ol { margin: var(--s1) 0 0; padding-left: 20px; }
-li { margin: 3px 0; }
-.dim { font-size: var(--fs-s); }
+li { margin: var(--s1) 0; }
+.dim { font-size: var(--fs); }
 </style>

@@ -8,7 +8,7 @@ defineProps<{ color?: string; title?: string }>();
 
 <style scoped>
 .pill {
-  display: inline-block; padding: 0 6px; border-radius: 9px; font-size: var(--fs-s); line-height: 17px;
-  color: var(--pc); border: 1px solid var(--pc); background: rgba(0, 0, 0, 0.35); white-space: nowrap;
+  display: inline-block; padding: 1px 8px; border-radius: var(--rs); font-size: var(--fs); font-weight: 600; line-height: 20px;
+  color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent); white-space: nowrap;
 }
 </style>

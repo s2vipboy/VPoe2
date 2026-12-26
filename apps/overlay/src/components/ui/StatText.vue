@@ -7,19 +7,21 @@ import { showViInline } from "../../uiPrefs";
 import KeywordText from "./KeywordText.vue";
 import Tip from "./Tip.vue";
 
-const props = defineProps<{ text: string }>();
+/** `wide`: chỗ rộng thì nghĩa Việt nằm cột bên phải thay vì xuống dòng. */
+const props = defineProps<{ text: string; wide?: boolean; /** Chỗ hẹp: nghĩa Việt luôn nằm trong tooltip. */ tip?: boolean }>();
 const parts = computed(() => statViParts(props.text));
 const hasCard = computed(() => !!parts.value?.some((p) => p.key && keywordCard(p.key)));
 </script>
 
 <template>
-  <Tip v-if="parts && !showViInline" :interactive="hasCard">
+  <Tip v-if="parts && (tip || !showViInline)" :interactive="hasCard">
     <span class="tvi">{{ text }}</span>
     <template #tip="{ replace }"><KeywordText :parts="parts" @resized="replace" /></template>
   </Tip>
-  <span v-else>{{ text }}<span v-if="parts" class="st-vi"><KeywordText :parts="parts" /></span></span>
+  <span v-else :class="{ wide: wide && parts }">{{ text }}<span v-if="parts" class="st-vi"><KeywordText :parts="parts" /></span></span>
 </template>
 
 <style scoped>
-.st-vi { display: block; font-weight: 400; font-size: var(--fs-s); color: var(--dim); }
+.st-vi { display: block; font-weight: 400; color: var(--dim); }
+.wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); }
 </style>

@@ -8,7 +8,6 @@ import { charLevel, watchCharLevel } from "../../charLevel";
 import { loadTreeJson, type TreeJson } from "../../tree/treeData";
 import { diffPassives, milestoneAtOrBelow } from "../../tree/milestoneDiff";
 import { MILESTONE_EVENT, MILESTONE_KEY, type MilestoneView } from "../../tree/milestoneView";
-import Term from "../ui/Term.vue";
 
 const miles = ref<Milestone[]>([]);
 const tree = ref<TreeJson | null>(null);
@@ -72,7 +71,7 @@ onUnmounted(() => {
 });
 
 const current = computed(() => milestoneAtOrBelow(miles.value, charLevel.value));
-const MAX_CHIPS = 6;
+const MAX_CHIPS = 5;
 
 const rows = computed(() =>
   miles.value.map((m, i) => {
@@ -104,45 +103,27 @@ async function open(r: (typeof rows.value)[number]) {
 
 <template>
   <div v-if="rows.length" class="pm">
-    <h3><Term en="Passive" /> theo level</h3>
-    <div v-if="!levels" class="lvcalc">
-      <button class="calc" :disabled="running || !tree" @click="computeLevels">
-        {{ running ? "Đang tính…" : "Tính thứ tự theo level (pob2, vài phút)" }}
-      </button>
-      <span v-if="running && progress && progress.last" class="dim small">Level {{ progress.level }}/{{ progress.last }}</span>
-      <span v-if="lvError" class="err small">{{ lvError }}</span>
+    <div class="hd">
+      <h2>Passive ở từng mốc level</h2>
+      <button v-if="!levels" type="button" title="pob2 thử từng node, mất vài phút" :disabled="running || !tree" @click="computeLevels">{{ running ? "Đang tính…" : "Tính thứ tự" }}</button>
     </div>
-    <button v-for="r in rows" :key="r.m.level" class="ms" :class="{ here: r.here }" @click="open(r)">
-      <div class="ms-head">
-        <span class="ms-lv">L{{ r.m.level }}</span>
-        <span class="ms-n">+{{ r.d.count }} <Term en="Passive" /></span>
-        <span v-if="r.d.asc" class="ms-n">+{{ r.d.asc }} <Term en="Ascendancy" /></span>
-        <span v-if="r.here" class="now">đang ở đây</span>
-      </div>
-      <div v-if="r.chips.length" class="ms-chips">
-        <span v-for="c in r.chips" :key="c.name" class="chip" :class="{ key: c.key }">{{ c.name }}</span>
-        <span v-if="r.more" class="dim small">+{{ r.more }}</span>
-      </div>
+    <div v-if="running && progress && progress.last" class="dim">Level {{ progress.level }}/{{ progress.last }}</div>
+    <div v-if="lvError" class="error">{{ lvError }}</div>
+    <button v-for="r in rows" :key="r.m.level" type="button" class="mr" :class="{ here: r.here }" title="Xem cây ở mốc này" @click="open(r)">
+      <b>{{ r.m.level }}</b>
+      <span>
+        <span class="dim">+{{ r.d.count }} Passive<template v-if="r.d.asc">, +{{ r.d.asc }} Ascendancy</template></span><span v-if="r.here" class="ok"> đang ở đây</span>
+        <span v-if="r.chips.length" class="names">{{ r.chips.map((c) => c.name).join(", ") }}<span v-if="r.more" class="dim"> +{{ r.more }}</span></span>
+      </span>
     </button>
   </div>
   <div v-else class="dim">Build này không chia mốc theo level.</div>
 </template>
 
 <style scoped>
-.pm { margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
-.pm h3 { font-size: var(--fs-m); font-weight: 700; color: var(--text); margin: 0 0 2px; }
-.ms { display: block; width: 100%; text-align: left; padding: 8px 10px; background: #1c1b19; border: 1px solid var(--border-soft); border-radius: 10px; font-size: var(--fs-m); cursor: pointer; }
-.ms:hover { border-color: var(--border); }
-.ms.here { border-color: var(--ok); }
-.ms-head { display: flex; align-items: baseline; gap: 8px; }
-.ms-lv { color: var(--text); font-weight: 600; }
-.ms-n { color: var(--dim); }
-.now { margin-left: auto; color: var(--ok); font-size: var(--fs-s); }
-.ms-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
-.chip { padding: 1px 7px; border: 1px solid var(--border-soft); border-radius: 999px; color: var(--text); font-size: var(--fs-s); }
-.chip.key { color: var(--k-ascendancy); border-color: var(--k-ascendancy); }
-.small { font-size: var(--fs-s); }
-.lvcalc { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.calc { font-size: var(--fs-s); padding: 4px 10px; }
-.err { color: var(--warn); }
+.hd { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--ctl); margin-bottom: var(--s1); }
+.mr { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--s2); width: 100%; padding: var(--s1) 0; text-align: left; font-weight: 400; background: transparent; border: 0; border-top: 1px solid var(--border-faint); border-radius: 0; }
+.mr:hover:not(:disabled) { background: var(--raise); border-color: var(--border-faint); }
+.mr.here b { color: var(--ok); }
+.names { display: block; }
 </style>

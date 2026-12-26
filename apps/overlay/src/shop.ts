@@ -90,11 +90,14 @@ export function buildItemIndex(items: ShopCatalog["items"]): Entry<ItemPick>[] {
   return out;
 }
 
+/** Trang bị có bản trắng để craft; chọn tên base thì tìm bản trắng, không thì chợ trả toàn đồ Rare. */
+const HAS_WHITE = ["weapon", "armour", "accessory"];
 export function applyPick(d: QueryDraft, p: ItemPick | null): void {
   d.name = p?.name ?? null;
   d.typeLine = p?.typeLine ?? null;
   d.useType = true;
   d.category = p?.category ?? null;
+  d.rarity = p?.typeLine && !p.name && HAS_WHITE.includes(p.group) ? "normal" : null;
 }
 
 // ---- Chỉ số ----

@@ -1,11 +1,13 @@
 <script setup lang="ts">
+// Instill cho Amulet: passive nào hợp build nhất (pob2 đo), và tra công thức ba emotion.
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { api, fmtNum, type AnointFlag, type AnointResult } from "../../api";
 import { gdStatus } from "../../gamedata";
 import { statViParts } from "../../statVi";
-import Hint from "../ui/Hint.vue";
+import { currencyIcon } from "../../currencyIcons";
+import { deltaClass } from "../../price";
 import { nameColor } from "../../rarity";
 import KeywordText from "../ui/KeywordText.vue";
 import StatText from "../ui/StatText.vue";
@@ -81,76 +83,64 @@ function pct(v: number | null): string {
   if (Math.abs(v) < 0.05) return "0%";
   return (v > 0 ? "+" : "") + fmtNum(v, 1) + "%";
 }
-function cls(v: number | null): string {
-  return v == null || Math.abs(v) < 0.05 ? "" : v > 0 ? "up" : "down";
-}
 </script>
 
 <template>
-  <div class="panel af">
-    <h3>Anoint</h3>
-    <div class="row">
-      <button :disabled="busy" @click="rank">Xếp theo build</button>
-      <Hint text="Anoint (Instill amulet): PoB2 thêm 'Allocates <notable>' vào amulet đang đeo rồi tính lại điểm." />
-      <span v-if="busy" class="dim">{{ prog.done }}/{{ prog.total }}</span>
+  <section class="pane af">
+    <div class="hd">
+      <button type="button" :class="{ primary: !result }" :disabled="busy" title="pob2 thêm từng passive vào Amulet đang đeo rồi tính lại, khoảng 1 phút." @click="rank">{{ busy ? `Đang thử ${prog.done}/${prog.total}` : result ? "Xếp lại" : "Passive nào hợp build?" }}</button>
+      <input :value="q" type="search" placeholder="Tìm passive theo tên hoặc hiệu ứng" aria-label="Tìm passive theo tên hoặc hiệu ứng" @input="q = ($event.target as HTMLInputElement).value" />
     </div>
-    <div v-if="busy" class="af-prog"><span :style="{ width: pctBar + '%' }"></span></div>
+    <div v-if="busy" class="bar"><i :style="{ width: `${pctBar}%` }" /></div>
     <div v-if="err" class="error">{{ err }}</div>
 
-    <template v-if="result">
-      <div class="dim">
-        <span :style="{ color: nameColor(result.equipped) }">{{ result.equipped }}</span><template v-if="result.currentAnoint"> · {{ result.currentAnoint }}</template>
+    <template v-if="q.trim()">
+      <div v-if="!matches.length" class="dim">Không có passive nào khớp.</div>
+      <div v-for="a in matches" :key="a.nodeId" class="it">
+        <div><b>{{ a.name }}</b><span v-if="flagOf(a.name)" class="flag" :title="flagTip(flagOf(a.name)!)">≠</span><div v-for="(s, i) in a.stats" :key="i" class="mod"><StatText :text="s" /></div></div>
+        <div class="em"><span v-for="(e, i) in a.recipe" :key="i" :title="fullName.get(e)"><img v-if="currencyIcon(fullName.get(e))" :src="currencyIcon(fullName.get(e))!" alt="" />{{ e }}</span></div>
       </div>
-      <table v-if="top.length" class="af-tbl">
-        <thead><tr><th>Anoint</th><th>DPS%</th><th>EHP%</th><th>Công thức</th></tr></thead>
+    </template>
+    <template v-else-if="result">
+      <div><span class="dim">Amulet đang đeo</span> <b :style="{ color: nameColor(result.equipped) }">{{ result.equipped }}</b><span v-if="result.currentAnoint" class="dim">, đang có {{ result.currentAnoint }}</span></div>
+      <table v-if="top.length" class="dt">
+        <thead><tr><th>Passive</th><th class="n">DPS</th><th class="n">EHP</th><th>Ba emotion, đúng thứ tự</th></tr></thead>
         <tbody>
           <tr v-for="r in top" :key="r.nodeId">
             <td>
               <Tip interactive>
-                <span class="af-name">{{ r.name }}</span>
+                <span class="nm">{{ r.name }}</span>
                 <template #tip="{ replace }">
                   <template v-for="(s, i) in statsOf(r.nodeId)" :key="i">
-                    <div class="af-en">{{ s.en }}</div>
+                    <div class="mod">{{ s.en }}</div>
                     <KeywordText v-if="s.vi" :parts="s.vi" @resized="replace" />
                   </template>
                 </template>
-              </Tip><span v-if="flagOf(r.name)" class="af-flag" :title="flagTip(flagOf(r.name)!)">≠</span></td>
-            <td :class="cls(r.dpsPct)">{{ pct(r.dpsPct) }}</td>
-            <td :class="cls(r.ehpPct)">{{ pct(r.ehpPct) }}</td>
-            <td><span v-for="(e, i) in r.recipe" :key="i" class="chip" :title="fullName.get(e)">{{ e }}</span></td>
+              </Tip><span v-if="flagOf(r.name)" class="flag" :title="flagTip(flagOf(r.name)!)">≠</span>
+            </td>
+            <td class="n" :class="deltaClass(r.dpsPct ?? 0)">{{ pct(r.dpsPct) }}</td>
+            <td class="n" :class="deltaClass(r.ehpPct ?? 0)">{{ pct(r.ehpPct) }}</td>
+            <td><div class="em"><span v-for="(e, i) in r.recipe" :key="i" :title="fullName.get(e)"><img v-if="currencyIcon(fullName.get(e))" :src="currencyIcon(fullName.get(e))!" alt="" />{{ e }}</span></div></td>
           </tr>
         </tbody>
       </table>
-      <div v-else class="dim">Không anoint nào đổi điểm.</div>
-      <Hint :text="`${result.rows.length} anoint có tác dụng · ${result.zero} không đổi · ${result.invalid} không hợp lệ. Điểm = ${result.stat} + 0.5×EHP.`" />
+      <div v-else class="dim">Không passive nào làm build mạnh hơn.</div>
     </template>
-
-    <div class="row">
-      <input :value="q" @input="q = ($event.target as HTMLInputElement).value" class="af-q" placeholder="Tìm anoint (tên / stat)…" />
-    </div>
-    <div v-if="q.trim() && !matches.length" class="dim">Không khớp.</div>
-    <div v-for="a in matches" :key="a.nodeId" class="af-item">
-      <div>
-        <b>{{ a.name }}</b><span v-if="flagOf(a.name)" class="af-flag" :title="flagTip(flagOf(a.name)!)">≠</span>
-        <span v-for="(e, i) in a.recipe" :key="i" class="chip" :title="fullName.get(e)">{{ e }}</span>
-      </div>
-      <div v-for="(s, i) in a.stats" :key="i" class="af-stat">
-        <StatText :text="s" />
-      </div>
-    </div>
-  </div>
+    <div v-else-if="!busy" class="dim">Bấm nút để pob2 thử {{ list.length }} passive trên Amulet đang đeo, hoặc gõ tên để xem công thức.</div>
+  </section>
 </template>
 
 <style scoped>
-.af-q { flex: 1; }
-.af-prog { height: 6px; background: rgba(255, 255, 255, 0.08); margin: 4px 0; }
-.af-prog span { display: block; height: 100%; background: #b8964f; }
-.af-tbl { width: 100%; border-collapse: collapse; font-size: var(--fs-m); }
-.af-tbl th, .af-tbl td { text-align: left; padding: 2px 6px; }
-.af-item { padding: 4px 0; border-top: 1px solid rgba(255, 255, 255, 0.06); font-size: var(--fs-m); }
-.af-stat { font-size: var(--fs-s); opacity: 0.85; }
-.chip { display: inline-block; margin-left: 4px; padding: 0 6px; font-size: var(--fs-s); border: 1px solid rgba(200, 162, 74, 0.5); border-radius: 8px; }
-.af-name { cursor: help; }
-.af-en { color: var(--mod); }
-.af-flag { margin-left: 4px; color: var(--warn); font-weight: 600; cursor: help; }
+.af { display: flex; flex-direction: column; gap: var(--s2); }
+.hd { display: flex; align-items: center; gap: var(--s3); }
+.hd button { flex: none; }
+.bar { height: 8px; border-radius: var(--rs); background: var(--well); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--gold); }
+.it { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--s3); padding: var(--s2) 0; border-top: 1px solid var(--border-faint); }
+.mod { color: var(--mod); }
+.em { display: grid; grid-template-columns: repeat(3, 104px); }
+.em span { display: inline-flex; align-items: center; gap: var(--s1); white-space: nowrap; }
+.em img { width: 20px; height: 20px; object-fit: contain; }
+.nm { cursor: help; }
+.flag { margin-left: var(--s1); color: var(--warn); font-weight: 600; cursor: help; }
 </style>

@@ -4,6 +4,9 @@
   "group": "arbiter",
   "name": "The Arbiter of Ash",
   "area": "The Burning Monolith",
+  "codes": [
+   "MapUberBoss_Monolith"
+  ],
   "level": 74,
   "access": [
    "Quest: fragment từ Geonor và Doryani ở Enigma Chamber.",
@@ -44,7 +47,7 @@
    },
    {
     "name": "Sword combo",
-    "tell": "Physical, một phần fire",
+    "tell": "Chuỗi chém: physical, một phần fire",
     "do": "Vòng rộng quanh boss.",
     "patch": "0.5"
    }
@@ -73,6 +76,9 @@
   "group": "citadel",
   "name": "Count Geonor",
   "area": "Iron Citadel",
+  "codes": [
+   "MapUberBoss_IronCitadel"
+  ],
   "level": null,
   "access": [
    "Waystone Tier 15+.",
@@ -84,7 +90,7 @@
   "moves": [
    {
     "name": "Dạng sói",
-    "tell": "Khoảng nửa máu; sương và tia lạnh",
+    "tell": "Hoá sói khi còn khoảng nửa máu: sương và tia lạnh",
     "do": "Đừng lăn lùi trước cú charge.",
     "patch": null
    }
@@ -105,6 +111,9 @@
   "group": "citadel",
   "name": "Jamanra",
   "area": "Copper Citadel",
+  "codes": [
+   "MapUberBoss_CopperCitadel"
+  ],
   "level": null,
   "access": [
    "Waystone Tier 15+.",
@@ -122,7 +131,7 @@
    },
    {
     "name": "Bão cát",
-    "tell": "Sandstorm",
+    "tell": "Bão cát (Sandstorm)",
     "do": "Đứng trong khiên của đồng minh.",
     "patch": null
    }
@@ -143,6 +152,9 @@
   "group": "citadel",
   "name": "Doryani",
   "area": "Stone Citadel",
+  "codes": [
+   "MapUberBoss_StoneCitadel"
+  ],
   "level": null,
   "access": [
    "Waystone Tier 15+.",
@@ -160,7 +172,7 @@
    },
    {
     "name": "Walker",
-    "tell": "Laser xoay",
+    "tell": "Walker bắn laser xoay",
     "do": "Bám sau lưng walker.",
     "patch": null
    }
@@ -181,6 +193,9 @@
   "group": "halls",
   "name": "Phyx, Sentinel of the Spark",
   "area": "The Patriarch Halls",
+  "codes": [
+   "MapMothersoul_Male"
+  ],
   "level": null,
   "access": [
    "Waystone Tier 15."
@@ -197,7 +212,7 @@
    },
    {
     "name": "Projectile",
-    "tell": "Physical (có báo cáo cả chaos)",
+    "tell": "Đạn physical (có báo cáo cả chaos)",
     "do": "Chưa có nguồn mô tả cách né.",
     "patch": null
    }
@@ -217,6 +232,9 @@
   "group": "halls",
   "name": "Phya, Sentinel of the Cradle",
   "area": "The Matriarch Halls",
+  "codes": [
+   "MapMothersoul_Female"
+  ],
   "level": null,
   "access": [
    "Waystone Tier 15."
@@ -239,6 +257,9 @@
   "group": "arbiter",
   "name": "Arbiter of Divinity",
   "area": "Origin Tower",
+  "codes": [
+   "MapUberBoss_Divinity"
+  ],
   "level": 79,
   "access": [
    "Origin Spark + Origin Cradle thành Origin Core ở Precursor Reactor.",
@@ -277,7 +298,7 @@
    },
    {
     "name": "Phase 2 phân thân",
-    "tell": "Khoảng 40% máu, hồi đầy",
+    "tell": "Phân thân ở khoảng 40% máu, hồi đầy",
     "do": "Nhặt orb Divine Power vàng để diệt clone.",
     "patch": "0.5"
    },
@@ -314,6 +335,9 @@
   "group": "league",
   "name": "Xesht, We That Are One",
   "area": "Twisted Domain",
+  "codes": [
+   "BreachDomain_01"
+  ],
   "level": 79,
   "access": [
    "1 Breachlord Sac (It That Was Tul / Esh ở Hive Colony, hoặc Currency Exchange).",
@@ -387,6 +411,7 @@
   "group": "league",
   "name": "Vruun, Marshal of Xesht",
   "area": "Unstable Breach",
+  "codes": [],
   "level": null,
   "access": [
    "Không phải pinnacle; xuất hiện trong Unstable Breach.",
@@ -409,6 +434,10 @@
   "group": "league",
   "name": "Olroth, Origin of the Fall",
   "area": "Expedition Logbook",
+  "codes": [
+   "ExpeditionLeagueBoss",
+   "ExpeditionSubArea_OlrothBoss"
+  ],
   "level": null,
   "access": [
    "Quest ở Obscure Island.",
@@ -469,6 +498,9 @@
   "group": "league",
   "name": "The Aberration",
   "area": "Verisium Crater",
+  "codes": [
+   "MapUberBoss_FallenStar"
+  ],
   "level": null,
   "access": [
    "Rèn Shattered Triskelion thành The Triskelion Reforged ở Ruins of Kingsmarch.",
@@ -498,13 +530,13 @@
    },
    {
     "name": "Leg Stab",
-    "tell": "Khi đứng sát chân",
+    "tell": "Đâm chân khi bạn đứng sát",
     "do": "Đừng ôm sát.",
     "patch": "0.5"
    },
    {
     "name": "Web phase",
-    "tell": "Khoảng 30-40% máu",
+    "tell": "Giăng lưới khi còn khoảng 30-40% máu",
     "do": "Ra mép ngoài.",
     "patch": "0.5"
    }
@@ -529,6 +561,9 @@
   "group": "ritual",
   "name": "The King in the Mists",
   "area": "Crux of Nothingness",
+  "codes": [
+   "RitualLeagueBoss"
+  ],
   "level": null,
   "access": [
    "Đầy thanh Tribute trong một map Ritual để nhận An Audience with the King.",
@@ -552,7 +587,7 @@
    },
    {
     "name": "Vine Slam",
-    "tell": "Không evade được",
+    "tell": "Đập dây leo, không evade được",
     "do": "Rời tầm cận chiến.",
     "patch": "1.0"
    },
@@ -564,7 +599,7 @@
    },
    {
     "name": "Wildwood Maze",
-    "tell": "Còn 25% máu",
+    "tell": "Mê cung khi còn 25% máu",
     "do": "Chưa có nguồn mô tả cách né.",
     "patch": "1.0"
    }
@@ -591,6 +626,9 @@
   "group": "ritual",
   "name": "The Bodach",
   "area": "Caer Tarth",
+  "codes": [
+   "MapUberBoss_Ritual"
+  ],
   "level": 79,
   "access": [
    "Đặt Head of the King lên Effigy.",
@@ -602,7 +640,7 @@
   "moves": [
    {
     "name": "Head Slam",
-    "tell": "Đập đầu / Slam Meteor",
+    "tell": "Đập đầu, Slam Meteor",
     "do": "Ra khỏi vùng; roll và block không cứu.",
     "patch": "0.5"
    },
@@ -652,6 +690,7 @@
   "group": "league",
   "name": "Simulacrum: Kosis và Omniphobia",
   "area": "Simulacrum",
+  "codes": [],
   "level": null,
   "access": [
    "300 Simulacrum Splinter hoặc qua quest.",
@@ -697,6 +736,9 @@
   "group": "league",
   "name": "Tangmazu, the Raven Trickster",
   "area": "Withered Willow",
+  "codes": [
+   "MapUberBoss_Delirium"
+  ],
   "level": 79,
   "access": [
    "Đưa Raven's Reflection vào gương ở Withered Willow."
@@ -707,7 +749,7 @@
   "moves": [
    {
     "name": "Nổ giữa",
-    "tell": "Hồi đầy máu; mốc % nguồn chưa thống nhất",
+    "tell": "Nổ ở giữa lúc hồi đầy máu (mốc % chưa thống nhất)",
     "do": "Chạy ra mép.",
     "patch": "0.5"
    },
@@ -759,6 +801,9 @@
   "group": "league",
   "name": "Vessel of Kulemak",
   "area": "Black Cathedral",
+  "codes": [
+   "Abyss_Pinnacle"
+  ],
   "level": 79,
   "access": [
    "Kulemak's Invitation: luôn rơi từ Tasgul và Vandroth ở Abyssal Depths.",
@@ -773,19 +818,19 @@
   "moves": [
    {
     "name": "Totem Laser / Mega Beam",
-    "tell": "Lightning, gây shock",
+    "tell": "Tia từ totem: Lightning, gây shock",
     "do": "Chưa có nguồn mô tả cách né.",
     "patch": null
    },
    {
     "name": "Cleave",
-    "tell": "Cold",
+    "tell": "Chém ngang: Cold",
     "do": "Chưa có nguồn mô tả cách né.",
     "patch": null
    },
    {
     "name": "Proximity Mine / Volatile Ground",
-    "tell": "Physical",
+    "tell": "Mìn, đất nổ: Physical",
     "do": "Chưa có nguồn mô tả cách né.",
     "patch": null
    },
@@ -816,6 +861,9 @@
   "group": "temple",
   "name": "Atziri, the Red Queen",
   "area": "Atziri's Temple",
+  "codes": [
+   "IncursionTemple"
+  ],
   "level": null,
   "access": [
    "Giết Royal Architect Xipocado (temple area 75+) lấy Royal Access Chamber.",
@@ -830,19 +878,19 @@
   "moves": [
    {
     "name": "Flameblast",
-    "tell": "Rune kép",
+    "tell": "Flameblast từ rune kép",
     "do": "Rời các dấu.",
     "patch": "0.5"
    },
    {
     "name": "Blood Spear",
-    "tell": "Khoảng 50 projectile, Corrupted Blood",
+    "tell": "Khoảng 50 giáo máu, gây Corrupted Blood",
     "do": "Lăn khỏi marker.",
     "patch": "0.5"
    },
    {
     "name": "Spinning Flame Wall",
-    "tell": "Vòng lửa xoay",
+    "tell": "Tường lửa xoay",
     "do": "Bước ra ngoài.",
     "patch": "0.5"
    },
@@ -874,6 +922,9 @@
   "group": "conquerors",
   "name": "Sevira, Sovereign of Silas",
   "area": "The Sanguar Sanctuary",
+  "codes": [
+   "Conquerors_Castle_Vampire_Arena"
+  ],
   "level": 80,
   "access": [
    "Sevira's First, Second, Third Signet từ quest Conquerors.",
@@ -890,7 +941,7 @@
   "moves": [
    {
     "name": "Vũng đỏ",
-    "tell": "Physical + bleed",
+    "tell": "Vũng đỏ: physical và bleed",
     "do": "Bước ra.",
     "patch": "1.0"
    },

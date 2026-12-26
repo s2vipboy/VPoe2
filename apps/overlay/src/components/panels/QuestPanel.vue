@@ -11,7 +11,6 @@ import StepGuide from "../campaign/StepGuide.vue";
 import ZoneLayouts from "../campaign/ZoneLayouts.vue";
 import IconBtn from "../ui/IconBtn.vue";
 import Empty from "../ui/Empty.vue";
-import Pill from "../ui/Pill.vue";
 
 const snapshot = useSnapshot();
 const st = computed(() => snapshot.value?.state ?? null);
@@ -49,9 +48,9 @@ onMounted(async () => {
       />
       <template v-else>
         <div class="head">
-          <span class="aname">{{ area?.area.name ?? st?.zone }}</span>
-          <Pill v-if="areaLevel != null" color="var(--gold)">lv {{ areaLevel }}</Pill>
-          <span v-if="next" class="nx dim" title="Vùng kế tiếp">Kế: {{ next.area.name }}</span>
+          <h2>{{ area?.area.name ?? st?.zone }}</h2>
+          <span v-if="areaLevel != null" class="dim">lv {{ areaLevel }}</span>
+          <span v-if="next" class="nx"><span class="dim">Vùng kế</span> {{ next.area.name }}</span>
         </div>
         <div v-if="compact && step" class="step1">{{ step }}</div>
         <StepGuide v-if="!compact" :area-code="st?.areaCode" storage-key="quest" optional-off lead />
@@ -64,8 +63,7 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.head { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
-.aname { font: 600 var(--fs-l) var(--font-head); }
-.nx { margin-left: auto; font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.step1 { font-weight: 600; margin-top: var(--s1); }
+.head { display: flex; align-items: baseline; gap: 0 var(--s2); flex-wrap: wrap; }
+.nx { margin-left: auto; }
+.step1 { font-weight: 600; }
 </style>

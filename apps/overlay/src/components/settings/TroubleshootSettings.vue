@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import Hint from "../ui/Hint.vue";
-import IconBtn from "../ui/IconBtn.vue";
+import Icon from "../icons/Icon.vue";
 import { api, type Diagnostics } from "../../api";
+import { redact } from "../../redact";
 
 const diag = ref<Diagnostics | null>(null);
 const err = ref<string | null>(null);
@@ -77,7 +77,8 @@ async function copyDiag() {
   info.value = null;
   try {
     if (!diag.value) diag.value = await api.diagnostics();
-    await api.copyText(JSON.stringify(diag.value, null, 2));
+    const crash = (await api.readLogTail(400)).filter((l) => l.includes(" panic ")).slice(-5);
+    await api.copyText(redact([JSON.stringify(diag.value, null, 2), ...crash].join("\n")));
     info.value = "Đã copy thông tin chẩn đoán.";
   } catch (e) {
     err.value = String(e);
@@ -104,62 +105,35 @@ async function openLogs() {
 </script>
 
 <template>
-  <div>
-    <h3>Sự cố</h3>
-    <div class="row">
-      <button class="primary" :disabled="busy" @click="run">Kiểm tra</button>
-      <IconBtn icon="copy" tip="Copy chẩn đoán" @click="copyDiag" />
-      <IconBtn icon="search" tip="Xem log" @click="viewLog" />
-      <IconBtn icon="external" tip="Mở thư mục log" @click="openLogs" />
+  <section class="pane">
+    <h2>Sự cố</h2>
+    <div class="ln">
+      <button type="button" :disabled="busy" @click="run">{{ busy ? "Đang kiểm…" : "Kiểm tra máy" }}</button>
+      <button type="button" @click="copyDiag">Copy chẩn đoán</button>
+      <button type="button" @click="viewLog">Xem log</button>
+      <button type="button" @click="openLogs">Mở thư mục log</button>
+      <span v-if="info" class="ok" role="status">{{ info }}</span>
     </div>
-    <div v-for="it in items" :key="it.label" class="ts-item">
-      <span :class="it.ok ? 'ok' : 'error'" class="ts-mark">{{ it.ok ? "✓" : "✗" }}</span>
-      <div>
-        {{ it.label }}
-        <Hint v-if="it.detail || (!it.ok && it.hint)">
-          <div v-if="it.detail" class="ts-detail">{{ it.detail }}</div>
-          <div v-if="!it.ok && it.hint">{{ it.hint }}</div>
-        </Hint>
-      </div>
-    </div>
-    <div v-if="diag" class="ts-item">
-      <span class="ts-mark"></span>
-      <div>
-        File config/log
-        <Hint>
-          <div class="ts-detail">{{ diag.configFile }}</div>
-          <div class="ts-detail">{{ diag.logFile }}</div>
-        </Hint>
-      </div>
-    </div>
-    <pre v-if="logLines" class="ts-log">{{ logLines.join("\n") }}</pre>
-    <div v-if="info" class="ok">{{ info }}</div>
-    <div v-if="err" class="error">{{ err }}</div>
-  </div>
+    <div v-if="err" class="error" role="alert">{{ err }}</div>
+    <table v-if="diag" class="dt">
+      <tbody>
+        <tr v-for="it in items" :key="it.label">
+          <td :class="it.ok ? 'ok' : 'error'"><Icon :name="it.ok ? 'check' : 'close'" :size="14" :aria-label="it.ok ? 'Đạt' : 'Chưa đạt'" /></td>
+          <td class="nm">{{ it.label }}</td>
+          <td class="d"><div v-if="!it.ok && it.hint">{{ it.hint }}</div><div v-if="it.detail" class="dim">{{ it.detail }}</div></td>
+        </tr>
+        <tr><td></td><td class="nm">File của app</td><td class="d dim"><div>{{ diag.configFile }}</div><div>{{ diag.logFile }}</div></td></tr>
+      </tbody>
+    </table>
+    <pre v-if="logLines">{{ logLines.join("\n") }}</pre>
+  </section>
 </template>
 
 <style scoped>
-.ts-item {
-  display: flex;
-  gap: 8px;
-  margin: 6px 0;
-}
-.ts-mark {
-  font-weight: bold;
-  width: 14px;
-}
-.ts-detail {
-  word-break: break-all;
-  font-size: var(--fs-s);
-}
-.ts-log {
-  max-height: 220px;
-  overflow: auto;
-  font-size: var(--fs-s);
-  white-space: pre-wrap;
-  word-break: break-all;
-  background: rgba(0, 0, 0, 0.35);
-  padding: 6px;
-  border: 1px solid #3a3226;
-}
+.ln { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.dt { margin-top: var(--s2); }
+.dt td { padding-top: var(--s1); padding-bottom: var(--s1); vertical-align: top; }
+.nm { white-space: nowrap; }
+.d { width: 100%; overflow-wrap: anywhere; }
+pre { max-height: 220px; overflow: auto; margin: var(--s2) 0 0; padding: var(--s2); font-size: var(--fs); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--well); border-radius: var(--rs); }
 </style>

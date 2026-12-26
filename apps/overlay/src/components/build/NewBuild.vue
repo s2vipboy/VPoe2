@@ -101,11 +101,10 @@ const create = () => run("create", async () => {
 </template>
 
 <style scoped>
-.nb { max-width: 540px; }
 .nb .row input { flex: 1; min-width: 0; }
-.pv { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); border: 1px solid var(--border-soft); border-radius: 3px; background: var(--bg-raise); }
+.pv { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); border: 1px solid var(--border-soft); border-radius: var(--rs); background: var(--cut); }
 .f { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: var(--s2); }
 .nums { display: flex; align-items: center; gap: var(--s4); min-height: 1.5em; }
 .chk { display: flex; align-items: center; gap: var(--s2); min-height: 28px; }
-.small { font-size: var(--fs-s); }
+.small { font-size: var(--fs); }
 </style>

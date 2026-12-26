@@ -6,6 +6,7 @@ import { pageZoom } from "../fitHeight";
 import { isEn } from "../i18n";
 import KeywordText from "./ui/KeywordText.vue";
 import Term from "./ui/Term.vue";
+import ChipRows, { type Chip } from "./ui/ChipRows.vue";
 import {
   buildScene, classBgFrame, frameKey, iconFor, kindTerm, loadAtlasTreeAssets, loadClassBackground, loadTreeAssets,
   type Atlas, type Scene, type TreeAssets, type VNode,
@@ -15,7 +16,7 @@ import { SET_COLORS, setByNode, sharedPoints } from "../tree/weaponSets";
 /** highlight: id node cần tô sáng (node mới của mốc level); noPower: tắt tô màu power (chế độ mốc);
  *  allocated: id node đã cộng thật theo Client.txt (vòng trắng); kind="atlas": cây Atlas. */
 const props = defineProps<{
-  specs: TreeSpec[]; compact?: boolean; highlight?: (number | string)[]; noPower?: boolean;
+  specs: TreeSpec[]; highlight?: (number | string)[]; noPower?: boolean;
   allocated?: string[]; kind?: "passive" | "atlas";
 }>();
 const atlasMode = props.kind === "atlas";
@@ -88,6 +89,16 @@ const chips = computed(() => {
   return list;
 });
 
+const chipItems = computed<Chip[]>(() => chips.value.map((c) => ({ id: String(c.id), name: c.n.n, keystone: c.n.k === "keystone", color: c.ws ? SET_COLORS[c.ws] : undefined, title: (c.n.s ?? []).join("\n") || undefined })));
+const topItems = computed<Chip[]>(() => powerTop.value.map((x) => {
+  const far = powerMap.value.get(x.v.id)?.pathDist;
+  return { id: String(x.v.id), name: x.v.n.n, keystone: x.v.n.k === "keystone", note: `+${x.pct.toFixed(1)}%${far != null ? `, cách ${far} điểm` : ""}` };
+}));
+function pickChip(id: string, keyboard: boolean) {
+  const v = scene.value?.nodes.find((x) => String(x.id) === id);
+  if (v) focusNode(v, keyboard);
+}
+
 const matches = computed<VNode[]>(() => {
   const q = query.value.trim().toLowerCase();
   if (q.length < 2) return [];
@@ -134,6 +145,8 @@ const hlSet = computed(() => new Set((props.highlight ?? []).map(String)));
 watch(hlSet, markDirty);
 const realSet = computed(() => new Set(props.allocated ?? []));
 watch(realSet, markDirty);
+/** `allocated` nhận cả id chữ của Client.txt lẫn số node của PoB. */
+const isReal = (v: VNode) => realSet.value.has(v.n.id ?? v.id) || realSet.value.has(String(v.id));
 watch(() => props.noPower, () => { clearPower(); if (!props.noPower && powerMode.value !== "off") void loadPower(); markDirty(); });
 
 function clearPower() {
@@ -258,6 +271,7 @@ function focusNode(v: VNode, pin = false) {
 }
 
 defineExpose({
+  fit,
   /** đưa cây tới một node và nháy nó */
   focus(id: string) {
     const v = scene.value?.nodes.find((n) => n.id === id);
@@ -433,7 +447,7 @@ function draw() {
     ctx.strokeStyle = "#fff";
     ctx.lineWidth = Math.max(5, 2 / scale);
     for (const v of sc.nodes) {
-      if (!realSet.value.has(v.n.id ?? v.id)) continue;
+      if (!isReal(v)) continue;
       if (v.x < vx0 - 100 || v.x > vx1 + 100 || v.y < vy0 - 100 || v.y > vy1 + 100) continue;
       ctx.beginPath();
       ctx.arc(v.x, v.y, v.d * 0.55, 0, Math.PI * 2);
@@ -630,48 +644,41 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="pt" :class="{ compact }">
+  <div class="pt">
     <template v-if="loadErr">
       <div class="error">Không tải được dữ liệu cây: {{ loadErr }}</div>
     </template>
     <template v-else>
       <div class="bar">
-        <select v-if="specs.length > 1" v-model.number="specIdx" class="specsel">
+        <slot />
+        <select v-if="specs.length > 1" v-model.number="specIdx" class="specsel" aria-label="Chọn cây">
           <option v-for="(s, i) in specs" :key="i" :value="i">{{ s.title || `Spec ${i + 1}` }}</option>
         </select>
         <template v-if="!atlasMode">
-          <span class="stat"><Term en="Passive Points" />: <b>{{ counts.pts }}</b></span>
-          <span class="stat"><Term en="Ascendancy Points" />: <b>{{ counts.asc }}</b></span>
+          <span class="stat" title="Passive Points: điểm thiên phú">Passive <b>{{ counts.pts }}</b></span>
+          <span class="stat" title="Ascendancy Points: điểm thăng hoa">Ascendancy <b>{{ counts.asc }}</b></span>
           <template v-for="(n, i) in counts.sets" :key="i">
-            <span v-if="n" class="stat ws" title="Node chỉ có tác dụng khi dùng Weapon Set này. Node vàng dùng chung mọi set."><i :style="{ background: SET_COLORS[i + 1] }" />Set {{ i + 1 }}: <b>{{ n }}</b></span>
+            <span v-if="n" class="stat ws" title="Node chỉ có tác dụng khi dùng Weapon Set này. Node vàng dùng chung mọi set."><i :style="{ background: SET_COLORS[i + 1] }" />Set {{ i + 1 }} <b>{{ n }}</b></span>
           </template>
         </template>
-        <input :value="query" @input="query = ($event.target as HTMLInputElement).value" type="text" class="srch" placeholder="Tìm node (tên, chỉ số)…" />
-        <span v-if="query.trim().length >= 2" class="dim">{{ matches.length }} kết quả</span>
-        <span v-if="!noPower && !atlasMode" class="pw">
-          Tô màu:
-          <button v-for="m in (['off', 'dps', 'ehp'] as const)" :key="m" class="pwb" :class="{ on: powerMode === m }" :disabled="powerBusy" @click="setPower(m)">{{ m === 'off' ? 'Tắt' : m.toUpperCase() }}</button>
+        <span class="find">
+          <input :value="query" type="text" class="srch" placeholder="Tìm node" aria-label="Tìm node theo tên hoặc chỉ số" @input="query = ($event.target as HTMLInputElement).value" />
+          <span v-if="query.trim().length >= 2" class="dim">{{ matches.length }} kết quả</span>
+          <span v-if="!noPower && !atlasMode" class="pw" role="group" aria-label="Tô màu node theo sức mạnh">
+            <span class="dim">Tô màu</span>
+            <button v-for="m in (['off', 'dps', 'ehp'] as const)" :key="m" type="button" class="pwb" :class="{ on: powerMode === m }" :aria-pressed="powerMode === m" :disabled="powerBusy" @click="setPower(m)">{{ m === 'off' ? 'Tắt' : m.toUpperCase() }}</button>
+          </span>
         </span>
-        <button @click="fit">Vừa khít</button>
       </div>
-      <div v-if="powerBusy" class="dim pwnote">PoB2 đang tính sức mạnh 4400 node… ~8 giây</div>
-      <div v-else-if="powerErr" class="error pwnote">Không tính được sức mạnh node: {{ powerErr }}</div>
-      <div v-else-if="powerSpecMismatch" class="dim pwnote">Tô màu chỉ áp dụng cho cây đang dùng trong PoB của build — cây đang xem khác, nên tạm ẩn.</div>
-      <div v-if="chips.length && !atlasMode" class="chips">
-        <button
-          v-for="c in chips" :key="c.id" class="chip" :class="{ ks: c.n.k === 'keystone' }"
-          :style="c.ws ? { borderColor: SET_COLORS[c.ws] } : undefined"
-          :title="(c.n.s ?? []).join('\n')" @click="focusNode(c, $event.detail === 0)"
-        >{{ c.n.n }}</button>
-      </div>
+      <div v-if="powerBusy" class="dim">PoB2 đang tính sức mạnh 4400 node… ~8 giây</div>
+      <div v-else-if="powerErr" class="error">Không tính được sức mạnh node: {{ powerErr }}</div>
+      <div v-else-if="powerSpecMismatch" class="dim">Tô màu chỉ áp dụng cho cây đang dùng trong PoB của build — cây đang xem khác, nên tạm ẩn.</div>
+      <template v-if="powerTop.length">
+        <div class="dim" title="Sức mạnh = PoB2 tính khi thêm/bỏ riêng 1 node, chưa tính đường đi.">Top 8 notable/keystone chưa lấy ({{ powerLabel }}), chưa tính đường đi:</div>
+        <ChipRows :items="topItems" @pick="pickChip" />
+      </template>
+      <ChipRows v-else-if="chips.length && !atlasMode" :items="chipItems" @pick="pickChip" />
     </template>
-    <div v-if="!loadErr && powerTop.length" class="chips ptop">
-      <span class="dim">Top 8 notable/keystone chưa lấy ({{ powerLabel }}):</span>
-      <button v-for="x in powerTop" :key="x.v.id" class="chip" :class="{ ks: x.v.n.k === 'keystone' }" @click="focusNode(x.v, $event.detail === 0)">
-        {{ x.v.n.n }} · +{{ x.pct.toFixed(1) }}%<template v-if="powerMap.get(x.v.id)?.pathDist != null"> · cách {{ powerMap.get(x.v.id)!.pathDist }} điểm</template>
-      </button>
-    </div>
-    <div v-if="!loadErr && powerList.length" class="dim pwnote">Sức mạnh = PoB2 tính khi thêm/bỏ riêng 1 node, chưa tính đường đi.</div>
     <div v-show="!loadErr" ref="stage" class="stage">
       <canvas
         ref="canvas"
@@ -684,6 +691,7 @@ onUnmounted(() => {
         @pointerleave="onLeave"
         @dblclick="fit"
       />
+      <button type="button" class="fitb" @click="fit">Vừa khít</button>
       <div v-if="loading" class="dim overlay">Đang tải cây passive…</div>
       <div v-if="hover" ref="tipEl" class="tip" :class="{ pin: hover.pin }" :style="tipStyle">
         <div
@@ -693,10 +701,10 @@ onUnmounted(() => {
         <div class="dim tk"><Term :en="kindTerm(hover.vn.n).en" :vi="kindTerm(hover.vn.n).vi" /></div>
         <template v-for="(l, i) in tipLines" :key="hover.vn.id + i"><div class="ts">{{ l.en }}</div><KeywordText v-if="l.vi" class="tv" :parts="l.vi" @resized="placePin" /></template>
         <template v-if="hover.vn.n.v">
-          <div class="dim">Chọn một:</div>
-          <ul class="tc"><li v-for="c in hover.vn.n.v" :key="c.id" class="ts">{{ c.s.map(cleanStat).join(", ") }}</li></ul>
+          <div class="dim">{{ hover.vn.n.vShort ? "Chọn một (nguồn chưa ghi đủ):" : "Chọn một:" }}</div>
+          <ul class="tc"><li v-for="c in hover.vn.n.v" :key="c.id" class="ts"><b v-if="c.n && c.n !== c.s[0]">{{ c.n }}: </b>{{ c.s.map(cleanStat).join(", ") }}</li></ul>
         </template>
-        <div v-if="realSet.has(hover.vn.n.id ?? hover.vn.id)" class="ta">Đã cộng (theo log)</div>
+        <div v-if="isReal(hover.vn)" class="ta">Bạn đã cộng</div>
         <div v-if="hover.vn.alloc && hover.vn.n.k !== 'classStart'" class="ta"><Term en="Allocated" /><span v-if="hover.vn.ws" :style="{ color: SET_COLORS[hover.vn.ws] }"> · Weapon Set {{ hover.vn.ws }}</span></div>
         <div v-if="powerTip(hover.vn)" class="tp">{{ powerTip(hover.vn) }}</div>
         <div v-if="hasCard && !hover.pin" class="dim">Bấm vào node để xem giải thích từ khoá</div>
@@ -706,39 +714,34 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.pt { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; height: 100%; gap: 4px; }
-.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--fs-s); }
-.stat b { color: var(--gold); }
-.ws { display: inline-flex; align-items: center; gap: 4px; }
-.ws i { width: 10px; height: 10px; border-radius: 50%; }
-.srch { width: 190px; }
+.pt { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; height: 100%; gap: var(--s2); }
+.bar { display: flex; align-items: center; gap: var(--s1) var(--s3); flex-wrap: wrap; }
+.stat { white-space: nowrap; }
+.ws { display: inline-flex; align-items: center; gap: var(--s1); }
+.ws i { width: 8px; height: 8px; border-radius: 50%; }
+.find { flex: 1 1 260px; display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); min-width: 0; }
+.srch { flex: 1 1 90px; min-width: 70px; max-width: 190px; }
 .specsel { max-width: 200px; }
-.chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.compact .chips { max-height: 48px; overflow-y: auto; }
-.chip { padding: 1px 7px; font-size: var(--fs-s); border-radius: 10px; color: var(--text); background: #1c1b19; border-color: var(--border-soft); }
-.chip:hover { background: var(--hover); }
-.chip.ks { color: var(--gold); }
-.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 1px solid var(--border-faint); background: #0b0907; }
+.fitb { position: absolute; z-index: 4; top: var(--s2); right: var(--s2); }
+.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 1px solid var(--shade); border-radius: var(--radius); background: #0b0907; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: default; }
 canvas.ptr { cursor: pointer; }
 canvas.grab { cursor: grabbing; }
 .overlay { position: absolute; left: 10px; top: 8px; }
 .tip {
   position: absolute; z-index: 5; max-width: 320px; pointer-events: none; padding: 6px 8px;
-  background: rgba(12, 10, 8, 0.96); border: 1px solid var(--border-soft); font-size: var(--fs-s);
+  background: rgba(12, 10, 8, 0.96); border: 1px solid var(--border-soft); font-size: var(--fs);
 }
 .tip.pin { pointer-events: auto; overflow-y: auto; box-sizing: border-box; border-color: var(--border); }
 .tn { font-weight: 600; }
-.tk { font-size: var(--fs-s); margin-bottom: 3px; }
+.tk { font-size: var(--fs); margin-bottom: 3px; }
 .tc { margin: 2px 0; padding-left: 16px; }
-.ts { color: #8fb4ff; font-size: var(--fs-m); }
-.tv { color: var(--text); font-size: var(--fs-m); margin: 0 0 3px; }
-.pw { display: inline-flex; align-items: center; gap: 2px; }
-.pwb { padding: 2px 9px; font-size: var(--fs-s); background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--dim); }
-.pwb:hover { background: var(--hover); }
-.pwb.on { background: var(--active); color: var(--text); border-color: var(--border-soft); }
-.pwnote { font-size: var(--fs-s); }
-.ptop { align-items: center; }
-.tp { margin-top: 3px; color: #7fe08f; font-size: var(--fs-s); }
-.ta { margin-top: 3px; color: var(--gold); font-size: var(--fs-s); }
+.ts { color: #8fb4ff; font-size: var(--fs); }
+.tv { color: var(--text); font-size: var(--fs); margin: 0 0 3px; }
+.pw { flex: none; display: inline-flex; align-items: center; gap: 2px; }
+.pwb { padding: 0 var(--s2); font-weight: 400; background: transparent; border: 1px solid transparent; color: var(--dim); }
+.pwb:hover { background: var(--raise); }
+.pwb.on { background: var(--up); color: var(--text); border-color: var(--border-soft); }
+.tp { margin-top: 3px; color: #7fe08f; font-size: var(--fs); }
+.ta { margin-top: 3px; color: var(--gold); font-size: var(--fs); }
 </style>

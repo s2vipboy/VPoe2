@@ -18,8 +18,8 @@ const old = computed(() => props.inline || showViInline.value);
 
 <style scoped>
 .term { display: inline; }
-.term .vi { margin-left: 0.4em; font-size: var(--fs-s); color: var(--dim); font-weight: normal; font-family: inherit; text-transform: none; letter-spacing: 0; }
+.term .vi { margin-left: 0.4em; font-size: var(--fs); color: var(--dim); font-weight: 400; font-family: inherit; text-transform: none; letter-spacing: 0; }
 .term.stack { display: inline-flex; flex-direction: column; align-items: inherit; line-height: 1.15; }
 .term.stack .vi { margin-left: 0; }
-.term.hasvi .en { text-decoration: underline dotted rgba(160, 150, 130, 0.45); text-underline-offset: 3px; cursor: help; }
+.term.hasvi .en { text-decoration: underline dotted var(--border); text-underline-offset: 3px; cursor: help; }
 </style>

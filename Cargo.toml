@@ -6,7 +6,7 @@ default-members = ["crates/pob2-client", "crates/advisor-core", "crates/advisor-
 [workspace.package]
 edition = "2021"
 license = "GPL-3.0-or-later"
-version = "1.1.0"
+version = "1.4.0"
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }

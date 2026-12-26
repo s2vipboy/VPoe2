@@ -18,5 +18,5 @@ defineProps<{ items: { name?: string; text: string; note?: string; src: string[]
 
 <style scoped>
 li { margin: var(--s1) 0; }
-.dim { font-size: var(--fs-s); }
+.dim { font-size: var(--fs); }
 </style>

@@ -57,7 +57,8 @@ const stale = computed(() => {
 
 const res = computed(() => matchMapMods(props.lines));
 const rate = computed(() => rateWaystone(res.value.matched, sheet.value, { user: getRating, unmatched: res.value.unmatched }));
-// Thẻ "Vì sao chết" nhắc lại các mod đáng lo của waystone soi gần nhất.
+const calm = computed(() => new Set(rate.value.reasons.filter((r) => r.w === "note").flatMap((r) => r.mods)).size);
+// Thẻ "Vì sao chết" và bảng Endgame nhắc lại các mod đáng lo của waystone soi gần nhất.
 // Giờ soi tính theo món: đổi build hay đo lại chỉ đổi kết luận.
 let seenAt = Date.now();
 watch(() => props.text, () => {
@@ -66,13 +67,19 @@ watch(() => props.text, () => {
 });
 watch([() => props.text, rate], () => rememberWaystone({
   at: seenAt, verdict: rate.value.verdict, reasons: rate.value.reasons.filter((r) => r.w !== "note").map((r) => r.text),
+  skips: rate.value.reasons.filter((r) => r.w === "skip").length, calm: calm.value, tier: Number(/Tier:? (\d+)/i.exec(props.text)?.[1]) || null,
 }), { immediate: true });
-const top = computed(() => rate.value.reasons[0] ?? null);
-const headline = computed(() =>
-  top.value?.text
-  ?? (rate.value.verdict === "unknown" ? "Chưa đo build nên chưa tính được kháng."
-    : rate.value.unrated.length ? "Mod đã chấm không có gì đáng lo." : "Không có mod đáng lo."),
-);
+const headline = computed(() => (rate.value.verdict === "unknown" ? "Chưa đo build nên chưa tính được kháng."
+    : rate.value.unrated.length ? "Mod đã chấm không có gì đáng lo." : "Không có mod đáng lo."));
+const NAME = { skip: "Nguy hiểm", careful: "Cẩn thận", good: "Có lợi" };
+/** Mỗi hàng một chuyện đáng nói: dòng gốc trên món và lý do; mod vô hại chỉ đếm số. */
+const rows = computed(() => {
+  const of = (ids: string[]) => [...new Set(res.value.matched.filter((m) => ids.includes(m.id)).map((m) => m.line))];
+  const l = rate.value.reasons.flatMap((r) => (r.w === "note" ? [] : [{ w: r.w as "skip" | "careful" | "good", lines: of(r.mods), text: r.text }]));
+  const good = res.value.matched.filter((m) => rate.value.good.includes(m.short)).map((m) => m.line);
+  return good.length ? [...l, { w: "good" as const, lines: good, text: "" }] : l;
+});
+const bad = computed(() => rows.value.filter((r) => r.w !== "good").length);
 /** Đọc thẳng dòng "Revives Available: N" trên món; không có thì không nói gì. */
 const noRevive = computed(() => /Revives Available:\s*0\b/i.test(props.text));
 const tip = `App tính từ kháng của build (không phải số pob2). Ngưỡng của app: đòn đau thêm từ ${LIMITS.careful}% là cẩn thận, từ ${LIMITS.skip}% là bỏ; `
@@ -80,49 +87,45 @@ const tip = `App tính từ kháng của build (không phải số pob2). Ngư�
 </script>
 
 <template>
-  <div class="wsi" :class="rate.verdict">
-    <div class="head" :title="tip">
-      <b class="verdict">{{ VERDICT[rate.verdict] }}</b>
-      <span v-if="noRevive" class="rev">Chết là mất map</span>
+  <section class="wsi" :class="rate.verdict" :title="tip">
+    <h2>{{ VERDICT[rate.verdict] }}<template v-if="bad">: {{ bad }} mod đáng lo với bạn</template></h2>
+    <div v-if="noRevive" class="low">Chết là mất map.</div>
+    <div v-if="!rows.length" class="dim">{{ headline }}</div>
+    <div v-for="(r, i) in rows" :key="i" class="mk" :class="r.w">
+      <b>{{ NAME[r.w] }}</b>
+      <div><div v-for="l in r.lines" :key="l" class="en">{{ l }}</div><div class="dim">{{ r.text }}</div></div>
     </div>
-    <div class="why" :title="tip">{{ headline }}</div>
-    <div v-if="rate.unrated.length" class="dim">{{ rate.unrated.length }} dòng chưa chấm, chưa coi là an toàn.</div>
-    <div v-if="stale" class="dim">Số đo cũ hơn file build.</div>
-    <button v-if="rate.verdict === 'unknown' || stale" type="button" class="btn" :disabled="busy" @click="measure">
-      {{ busy ? "Đang đo…" : "Đo build" }}
-    </button>
+    <div v-if="calm" class="dim">{{ calm }} mod khác không đáng ngại.</div>
+    <div v-if="rate.unrated.length" class="dim">{{ rate.unrated.length }} dòng chưa chấm được: {{ rate.unrated.join("; ") }}</div>
+    <button v-if="rate.verdict === 'unknown' || stale" type="button" :disabled="busy" @click="measure">{{ busy ? "Đang đo…" : stale ? "Đo lại build (số cũ hơn file build)" : "Đo build" }}</button>
     <div v-if="err" class="error">{{ err }}</div>
-    <details>
-      <summary>Chi tiết mod</summary>
-      <div v-for="(r, i) in rate.reasons.slice(1)" :key="i">{{ r.text }}</div>
-      <div v-for="(m, i) in res.matched" :key="m.id + ':' + i" class="row" :title="m.line">
-        <button type="button" class="lv" :class="LEVELS[getRating(m.id)].cls" title="Bạn tự chấm: bấm để đổi" @click="cycle(m.id)">
-          {{ LEVELS[getRating(m.id)].label }}
-        </button>
-        <span :class="{ strike: getRating(m.id) === 4 }">{{ m.short }}</span>
+    <details v-if="res.matched.length">
+      <summary class="dim">Tự chấm từng mod</summary>
+      <div v-for="(m, i) in res.matched" :key="m.id + ':' + i" class="row">
+        <span :class="{ strike: getRating(m.id) === 4 }">{{ m.line }}</span>
+        <button type="button" class="lv" :class="LEVELS[getRating(m.id)].cls" title="Bấm để đổi mức" @click="cycle(m.id)">{{ LEVELS[getRating(m.id)].label }}</button>
       </div>
-      <div v-if="rate.unrated.length" class="dim">Chưa chấm: {{ rate.unrated.join("; ") }}</div>
-      <div v-if="rate.good.length" class="dim">Thưởng thêm: {{ rate.good.join(" · ") }}</div>
     </details>
-  </div>
+  </section>
 </template>
 
 <style scoped>
-.wsi { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s2); margin: var(--s2) 0; font-size: var(--fs-m); }
-.wsi.skip { border-color: var(--warn); }
-.head { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
-.verdict { font-size: var(--fs-xl); }
-.run .verdict { color: var(--ok); }
-.careful .verdict { color: var(--gold); }
-.skip .verdict, .rev { color: var(--warn); }
-.unknown .verdict { color: var(--dim); }
-.why { margin: 2px 0; }
-.btn { min-height: 28px; margin-top: var(--s1); }
-summary { color: var(--dim); }
-.row { display: flex; align-items: center; gap: var(--s2); padding: 1px 0; }
-.lv { min-width: 84px; min-height: 28px; flex: none; font-size: var(--fs-s); padding: 0 var(--s1); }
-.lv.l1 { color: var(--ok); border-color: var(--ok); }
-.lv.l2 { color: var(--gold); border-color: var(--gold); }
-.lv.l3, .lv.l4 { color: var(--warn); border-color: var(--warn); }
-.strike { text-decoration: line-through; opacity: 0.7; }
+.wsi { display: flex; flex-direction: column; gap: var(--s1); }
+.run h2 { color: var(--ok); }
+.careful h2 { color: var(--amber); }
+.skip h2 { color: var(--warn); }
+.unknown h2 { color: var(--dim); }
+.mk { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--s3); padding: 6px var(--s2); border-radius: var(--rs); }
+.mk.skip { background: var(--warn-bg); } .mk.skip b { color: var(--warn); }
+.mk.careful { background: var(--amber-bg); } .mk.careful b { color: var(--amber); }
+.mk.good { background: var(--ok-bg); } .mk.good b { color: var(--ok); }
+.en { color: var(--mod); }
+.wsi > button { align-self: flex-start; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin: 0; min-height: 32px; border-top: 1px solid var(--border-faint); }
+.lv { min-width: 88px; flex: none; }
+.lv.l0 { color: var(--dim); }
+.lv.l1 { color: var(--ok); }
+.lv.l2 { color: var(--amber); }
+.lv.l3, .lv.l4 { color: var(--warn); }
+.strike { text-decoration: line-through; color: var(--dim); }
 </style>

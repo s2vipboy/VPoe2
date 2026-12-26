@@ -192,7 +192,7 @@ onUnmounted(() => {
 .wiz { max-width: 640px; }
 .opt { display: block; width: 100%; text-align: left; margin: var(--s1) 0; padding: var(--s2) var(--s3); overflow-wrap: anywhere; }
 .pob { max-width: 540px; padding: var(--s2) 0 var(--s3); border-bottom: 1px solid var(--border-faint); }
-.sub { display: block; font-size: var(--fs-s); }
+.sub { display: block; font-size: var(--fs); }
 .path-s { overflow-wrap: anywhere; align-self: center; }
 .nav { margin-top: var(--s4); }
 .skip { margin-left: auto; background: transparent; border-color: transparent; color: var(--dim); }

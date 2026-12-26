@@ -2,9 +2,9 @@
 import { ref, watch } from "vue";
 
 export const SECTIONS = {
-  now: ["here", "journal"],
-  gear: ["stash", "craft", "filter", "trades"],
-  build: ["stats", "skills", "tree", "upgrade", "library"],
+  now: ["here", "skills", "tree", "journal"],
+  gear: ["stash", "craft", "effects", "filter", "trades"],
+  build: ["overview", "skills", "tree", "upgrade", "library"],
   guide: ["campaign", "leveling", "endgame", "atlas"],
   settings: ["general", "game", "keys", "data", "legal"],
 } as const;
@@ -24,6 +24,8 @@ const OLD: Record<string, string> = {
   "gear:market": "gear:trades",
   "gear:watch": "gear:trades",
   campaign: "guide:campaign",
+  "build:stats": "build:overview",
+  "build:gear": "build:overview",
   "settings:build": "build:library",
   "settings:trouble": "settings:data",
   "settings:about": "settings:data",
@@ -44,15 +46,17 @@ export function resolvePage(old: string | null | undefined, last: Partial<Record
   return `${sec}:${pick && pages.includes(pick) ? pick : pages[0]}` as Page;
 }
 
-/** Trang "Filter & Regex" có hai đoạn; tên được yêu cầu chỉ rõ đoạn nào thì mở đoạn đó, null = giữ lựa chọn đã nhớ. */
-export type GearView = "filter" | "regex";
+/** Bốn tab của trang Filter: kiểu và mức lọc, món giữ lại, giá base trắng, lọc trong kho. */
+const GEAR_VIEWS = ["look", "keep", "base", "regex"] as const;
+export type GearView = (typeof GEAR_VIEWS)[number];
+/** Tên được yêu cầu chỉ rõ tab nào thì mở tab đó, null = giữ lựa chọn đã nhớ. */
 export function gearViewOf(name: string | null | undefined): GearView | null {
   if (name === "regex" || name === "gear:regex") return "regex";
-  return name === "gear:filter" ? "filter" : null;
+  return name === "gear:filter" ? "look" : null;
 }
 const VIEW_KEY = "gearView";
 const storage = typeof localStorage === "undefined" ? null : localStorage;
-export const gearView = ref<GearView>(storage?.getItem(VIEW_KEY) === "regex" ? "regex" : "filter");
+export const gearView = ref<GearView>(GEAR_VIEWS.find((v) => v === storage?.getItem(VIEW_KEY)) ?? "look");
 watch(gearView, (v) => storage?.setItem(VIEW_KEY, v));
 
 /** Ô đồ được yêu cầu bằng tên "build:upgrade:<ô>"; UpgradeFinder đọc rồi xoá. */

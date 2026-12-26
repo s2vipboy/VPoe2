@@ -118,16 +118,18 @@ pub fn parse_what_if(slot: &str, v: &Value) -> SlotResult {
     }
 }
 
+/// XML của nhân vật đang chơi; chưa có đồ thật thì là build mẫu.
 fn pob_xml_of(build_dir: &Path) -> Result<PathBuf, String> {
+    match crate::pobimport::current_file(build_dir) {
+        Some(p) => Ok(p),
+        None => goal_file(build_dir),
+    }
+}
+
+/// XML của build mẫu (mục tiêu), không bao giờ là đồ thật.
+fn goal_file(build_dir: &Path) -> Result<PathBuf, String> {
     let text = std::fs::read_to_string(build_dir.join("plan.json")).map_err(|e| format!("không đọc được plan.json: {e}"))?;
     let v: Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|e| format!("plan.json hỏng: {e}"))?;
-    // Đồ thật nạp từ PoB2 (spec 19) ưu tiên hơn build mẫu, khi file còn đó.
-    if let Some(cur) = v.get("currentXml").and_then(Value::as_str).filter(|s| !s.trim().is_empty()) {
-        let p = build_dir.join(cur);
-        if p.is_file() {
-            return Ok(p);
-        }
-    }
     let name = v
         .get("pobXml")
         .and_then(Value::as_str)
@@ -148,9 +150,17 @@ pub fn write_temp(dir: &Path, prefix: &str, text: &str) -> Result<PathBuf, Strin
     Ok(p)
 }
 
-/// mtime + đường XML hiện tại của build (không gọi pob2).
+/// mtime + đường XML đang chơi (không gọi pob2).
 pub fn current_xml(build_dir: &Path) -> Result<(PathBuf, SystemTime), String> {
-    let xml = pob_xml_of(build_dir)?;
+    stamped(pob_xml_of(build_dir)?)
+}
+
+/// Như trên, của build mẫu.
+pub fn goal_xml(build_dir: &Path) -> Result<(PathBuf, SystemTime), String> {
+    stamped(goal_file(build_dir)?)
+}
+
+fn stamped(xml: PathBuf) -> Result<(PathBuf, SystemTime), String> {
     let mtime = std::fs::metadata(&xml).and_then(|m| m.modified()).map_err(|e| e.to_string())?;
     Ok((xml, mtime))
 }
@@ -170,33 +180,34 @@ pub fn check_item_blocking(build_dir: &Path, cache_dir: &Path, text: &str) -> Re
 }
 
 fn what_if_slots(pob: &pob2_client::Pob2, slots: &[&'static str], tmp_s: &str) -> Result<Vec<SlotResult>, String> {
-    let mut results = Vec::new();
-    for &slot in slots {
-        pob2svc::still_wanted()?;
-        let args = ["what-if", "equip", "--target", SLOT, "--slot", slot, "--item-file", tmp_s];
-        match pob.run(&args, Duration::from_secs(60)) {
-            Ok(v) => results.push(parse_what_if(slot, &v)),
-            // Món giống hệt món đang mặc: không phải lỗi, chỉ là không đổi gì.
-            Err(e) if e.code() == "POE2-NO-OP" => {
-                let d = pob.diagnose(SLOT).unwrap_or_default();
-                let (dps, ehp) = (d.dps.unwrap_or(0.0), d.ehp.unwrap_or(0.0));
-                results.push(SlotResult {
-                    slot: slot.to_string(),
-                    dps_key: d.dps_key.unwrap_or_else(|| "CombinedDPS".into()),
-                    dps_before: dps,
-                    dps_after: dps,
-                    ehp_before: ehp,
-                    ehp_after: ehp,
-                    life_before: 0.0,
-                    life_after: 0.0,
-                    deltas: Vec::new(),
-                    warnings: vec!["Giống hệt món đang mặc ở ô này — không thay đổi.".into()],
-                });
-            }
-            Err(e) => return Err(pob2_err(e)),
+    slots.iter().map(|slot| what_if_slot(pob, slot, tmp_s)).collect()
+}
+
+/// Thử thay món trong file vào một ô, không đổi build.
+pub(crate) fn what_if_slot(pob: &pob2_client::Pob2, slot: &str, tmp_s: &str) -> Result<SlotResult, String> {
+    pob2svc::still_wanted()?;
+    let args = ["what-if", "equip", "--target", SLOT, "--slot", slot, "--item-file", tmp_s];
+    match pob.run(&args, Duration::from_secs(60)) {
+        Ok(v) => Ok(parse_what_if(slot, &v)),
+        // Món giống hệt món đang mặc: không phải lỗi, chỉ là không đổi gì.
+        Err(e) if e.code() == "POE2-NO-OP" => {
+            let d = pob.diagnose(SLOT).unwrap_or_default();
+            let (dps, ehp) = (d.dps.unwrap_or(0.0), d.ehp.unwrap_or(0.0));
+            Ok(SlotResult {
+                slot: slot.to_string(),
+                dps_key: d.dps_key.unwrap_or_else(|| "CombinedDPS".into()),
+                dps_before: dps,
+                dps_after: dps,
+                ehp_before: ehp,
+                ehp_after: ehp,
+                life_before: 0.0,
+                life_after: 0.0,
+                deltas: Vec::new(),
+                warnings: vec!["Giống hệt món đang mặc ở ô này — không thay đổi.".into()],
+            })
         }
+        Err(e) => Err(pob2_err(e)),
     }
-    Ok(results)
 }
 
 #[cfg(test)]
@@ -256,11 +267,15 @@ mod tests {
         let d = std::env::temp_dir().join(format!("ovl-cur-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
         std::fs::write(d.join("sample.xml"), "<PathOfBuilding2/>").unwrap();
-        std::fs::write(d.join("plan.json"), r#"{"pobXml":"sample.xml","currentXml":"current.xml"}"#).unwrap();
+        std::fs::write(d.join("plan.json"), r#"{"pobXml":"sample.xml","currentXml":"current.xml","wornSlots":["Belt"]}"#).unwrap();
         // current.xml chưa có → rơi về pobXml
         assert_eq!(pob_xml_of(&d).unwrap(), d.join("sample.xml"));
         std::fs::write(d.join("current.xml"), "<PathOfBuilding2/>").unwrap();
         assert_eq!(pob_xml_of(&d).unwrap(), d.join("current.xml"));
+        assert_eq!(goal_file(&d).unwrap(), d.join("sample.xml"));
+        std::fs::write(d.join("character.xml"), "<PathOfBuilding2/>").unwrap();
+        assert_eq!(pob_xml_of(&d).unwrap(), d.join("character.xml"));
+        assert_eq!(goal_file(&d).unwrap(), d.join("sample.xml"));
         let _ = std::fs::remove_dir_all(&d);
     }
 
