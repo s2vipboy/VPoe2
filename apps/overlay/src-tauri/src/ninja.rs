@@ -16,18 +16,38 @@ const DEFAULT_RETRY_SECS: u64 = 300;
 
 // ---------- bảng id → type ----------
 
-static TYPES: OnceLock<HashMap<String, String>> = OnceLock::new();
+struct Known {
+    types: HashMap<String, String>,
+    names: HashMap<String, String>,
+}
 
-/// Type poe.ninja của một id currency; không biết thì `Currency`.
-pub fn type_for(id: &str) -> &'static str {
-    let map = TYPES.get_or_init(|| {
+fn known() -> &'static Known {
+    static KNOWN: OnceLock<Known> = OnceLock::new();
+    KNOWN.get_or_init(|| {
         let v: Value = serde_json::from_str(include_str!("../data/ninja-types.json")).unwrap_or(Value::Null);
-        v.get("ids")
-            .and_then(Value::as_object)
-            .map(|o| o.iter().filter_map(|(k, t)| Some((k.clone(), t.as_str()?.to_owned()))).collect())
-            .unwrap_or_default()
-    });
-    map.get(id).map(String::as_str).unwrap_or("Currency")
+        let map = |k: &str| {
+            v.get(k)
+                .and_then(Value::as_object)
+                .map(|o| o.iter().filter_map(|(k, t)| Some((k.clone(), t.as_str()?.to_owned()))).collect())
+                .unwrap_or_default()
+        };
+        Known { types: map("ids"), names: map("names") }
+    })
+}
+
+/// Type poe.ninja của một id currency; None = chưa có trong bảng.
+pub fn known_type(id: &str) -> Option<&'static str> {
+    known().types.get(id).map(String::as_str)
+}
+
+/// Như trên; không biết thì `Currency`.
+pub fn type_for(id: &str) -> &'static str {
+    known_type(id).unwrap_or("Currency")
+}
+
+/// Id của món poe.ninja có giá mà danh mục trang chợ không có (Lineage Support Gem, Soul Core of Vizoma…).
+pub fn id_for_name(name: &str) -> Option<&'static str> {
+    known().names.get(&name.trim().to_lowercase()).map(String::as_str)
 }
 
 // ---------- parse ----------
@@ -206,6 +226,11 @@ mod tests {
         assert_eq!(type_for("alch"), "Currency");
         assert_eq!(type_for("essence-of-battle"), "Essences");
         assert_eq!(type_for("khong-biet"), "Currency");
+        // nhóm và món thêm sau: hỏi nhầm nhóm thì mất giá, phải dùng tin rao trên chợ
+        assert_eq!(type_for("sovereign-iron"), "Forgemarks");
+        assert_eq!(type_for("bat-idol"), "Idols");
+        assert_eq!(id_for_name("Soul Core of Vizoma").map(type_for), Some("SoulCores"));
+        assert_eq!(id_for_name("Uul-Netol's Embrace").map(type_for), Some("LineageSupportGems"));
     }
 
     #[test]

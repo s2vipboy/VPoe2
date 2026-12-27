@@ -14,18 +14,20 @@ use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 use std::sync::{Mutex, OnceLock};
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 /// Nhóm poe.ninja của đồ xếp chồng (cùng API với giá trị kho).
-const STACK_TYPES: [&str; 13] = [
+const STACK_TYPES: [&str; 15] = [
     "Currency", "Fragments", "Abyss", "UncutGems", "LineageSupportGems", "Essences", "SoulCores", "Idols", "Runes", "Ritual",
-    "Expedition", "Delirium", "Breach",
+    "Expedition", "Delirium", "Breach", "Verisium", "Forgemarks",
 ];
 const UNIQUE_TYPES: [&str; 8] = [
     "UniqueWeapons", "UniqueArmours", "UniqueAccessories", "UniqueJewels", "UniqueFlasks", "UniqueCharms", "UniqueTablets",
     "UniqueSanctumRelics",
 ];
 const FRESH_SECS: u64 = 12 * 3600;
+/// Người dùng tự bấm lấy giá thì chỉ bỏ qua nhóm vừa lấy xong (poe.ninja gom giá theo giờ).
+const MANUAL_SECS: u64 = 10 * 60;
 /// Ít tin hơn thì giá poe.ninja thường là giá đăng bừa.
 const MIN_LISTINGS: u64 = 5;
 /// ilvl tối thiểu cho base của build: từ đây các mod tier cao bắt đầu mở.
@@ -54,7 +56,12 @@ pub struct Part {
 pub struct Valuables {
     pub league: String,
     pub parts: BTreeMap<String, Part>,
+    pub version: u32,
 }
+
+/// 1: giá unique lưu trước đó thiếu món chỉ có bản Corrupted, lấy lại một lần.
+const VERSION: u32 = 1;
+
 impl Valuables {
     pub fn uniques(&self) -> impl Iterator<Item = &UniquePrice> {
         self.parts.values().flat_map(|p| &p.uniques)
@@ -64,14 +71,17 @@ impl Valuables {
     }
 }
 
-/// Bỏ bản Corrupted: giá của nó không phải giá món vừa rơi.
+/// Bỏ bản Corrupted khi có bản thường: giá của nó không phải giá món vừa rơi. Chỉ có bản Corrupted (The Adorned, Voices…) thì
+/// món đó luôn rơi ra Corrupted, giữ lại.
 pub fn parse_uniques(v: &Value) -> Vec<UniquePrice> {
     let core = &v["core"];
     let ex = if core["primary"] == "exalted" { Some(1.0) } else { core["rates"]["exalted"].as_f64() };
     let (Some(ex), Some(lines)) = (ex, v["lines"].as_array()) else { return Vec::new() };
+    let bad = |l: &Value| l["corrupted"].as_bool().unwrap_or(false);
+    let clean: HashSet<_> = lines.iter().filter(|l| !bad(l)).map(|l| (l["name"].as_str(), l["baseType"].as_str())).collect();
     lines
         .iter()
-        .filter(|l| !l["corrupted"].as_bool().unwrap_or(false))
+        .filter(|l| !bad(l) || !clean.contains(&(l["name"].as_str(), l["baseType"].as_str())))
         .filter_map(|l| {
             Some(UniquePrice {
                 name: l["name"].as_str()?.to_owned(),
@@ -84,7 +94,12 @@ pub fn parse_uniques(v: &Value) -> Vec<UniquePrice> {
 }
 
 pub fn load(path: &Path) -> Option<Valuables> {
-    serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
+    let mut v: Valuables = serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()?;
+    if v.version < VERSION {
+        v.parts.values_mut().filter(|p| !p.uniques.is_empty()).for_each(|p| p.at = 0); // vẫn dùng được khi mất mạng
+        v.version = VERSION;
+    }
+    Some(v)
 }
 
 /// Mọi nhóm cần cho filter.
@@ -95,16 +110,33 @@ pub fn all_types() -> Vec<&'static str> {
 /// Lấy các nhóm `types` đã cũ hơn 12 giờ (giãn 2 giây mỗi lượt; đủ cả bộ ~45 giây), lưu ngay từng nhóm.
 /// Nhóm nào lỗi thì giữ giá cũ của nó và trả kèm cảnh báo.
 pub fn refresh(path: &Path, league: &str, limiter: &Mutex<Limiter>, types: &[&str]) -> Result<(Valuables, Option<String>), String> {
+    refresh_older(path, league, limiter, types, FRESH_SECS, &mut |_| {})
+}
+
+/// Nhóm chưa có hoặc đã cũ từ `max_age` giây.
+fn older<'a>(have: &Valuables, types: &[&'a str], now: u64, max_age: u64) -> Vec<&'a str> {
+    types.iter().copied().filter(|ty| have.parts.get(*ty).is_none_or(|p| now.saturating_sub(p.at) >= max_age)).collect()
+}
+
+/// Một bước của lượt lấy giá: đã xong `done` trên `total` nhóm; `got` là phản hồi vừa nhận.
+struct Step<'a> {
+    done: usize,
+    total: usize,
+    league: &'a str,
+    got: Option<(&'a str, &'a Value)>,
+}
+
+fn refresh_older(path: &Path, league: &str, limiter: &Mutex<Limiter>, types: &[&str], max_age: u64, on: &mut dyn FnMut(Step)) -> Result<(Valuables, Option<String>), String> {
     /// Cài filter (lâu) và xem giá một unique có thể chạy cùng lúc: chỉ khoá lúc đọc-sửa-ghi.
     static SAVE: Mutex<()> = Mutex::new(());
     let agent = trade::agent()?;
     let league = trade::resolve_league(&agent, league, limiter)?;
-    let read = || load(path).filter(|v| v.league == league).unwrap_or_else(|| Valuables { league: league.clone(), ..Default::default() });
+    let read = || load(path).filter(|v| v.league == league).unwrap_or_else(|| Valuables { league: league.clone(), version: VERSION, ..Default::default() });
     let mut warn = None;
-    for &ty in types {
-        if read().parts.get(ty).is_some_and(|p| trade::now_secs().saturating_sub(p.at) < FRESH_SECS) {
-            continue;
-        }
+    let old = older(&read(), types, trade::now_secs(), max_age);
+    let total = old.len();
+    on(Step { done: 0, total, league: &league, got: None });
+    for (i, &ty) in old.iter().enumerate() {
         let unique = UNIQUE_TYPES.contains(&ty);
         let res = if unique { ninja::fetch_items_blocking(&agent, &league, ty) } else { ninja::fetch_overview_blocking(&agent, &league, ty) };
         let v = match res {
@@ -128,12 +160,66 @@ pub fn refresh(path: &Path, league: &str, limiter: &Mutex<Limiter>, types: &[&st
         let mut all = read();
         all.parts.insert(ty.to_owned(), part);
         crate::config::write_atomic(path, serde_json::to_string(&all).map_err(|e| e.to_string())?)?;
+        on(Step { done: i + 1, total, league: &league, got: Some((ty, &v)) });
     }
     let all = read();
     if !types.iter().any(|t| all.parts.get(*t).is_some_and(|p| !p.uniques.is_empty() || !p.stacks.is_empty())) {
         return Err(warn.unwrap_or_else(|| "poe.ninja chưa có giá cho league này".into()));
     }
     Ok((all, warn))
+}
+
+// ---------- nút "lấy giá mới" ----------
+
+#[derive(Debug, Clone, Copy, Serialize)]
+struct Progress {
+    done: usize,
+    total: usize,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Refreshed {
+    /// Số nhóm vừa lấy; 0 = mọi giá đều mới lấy xong.
+    pub fetched: usize,
+    pub warning: Option<String>,
+}
+
+/// Lấy lại mọi giá poe.ninja, cho cả bảng này lẫn bảng giá kho. Phát `prices-progress` theo từng nhóm, `rates-changed` khi có giá mới.
+pub fn refresh_all(app: &AppHandle) -> Result<Refreshed, String> {
+    /// Nút trên thanh tiêu đề và "Cập nhật tất cả" không chạy chồng nhau.
+    static BUSY: Mutex<()> = Mutex::new(());
+    let Ok(_one) = BUSY.try_lock() else { return Err("Đang lấy giá rồi, chờ xong đã.".into()) };
+    let (league, limiter) = {
+        let st = app.state::<AppState>();
+        let c = st.config.lock().unwrap();
+        (c.market_league.clone().unwrap_or_default(), st.trade_limiter.clone())
+    };
+    let (path, rates) = (crate::itemfilter::values_path(app)?, crate::prices_path(app)?);
+    let mut fetched = 0;
+    let res = refresh_older(&path, &league, &limiter, &all_types(), MANUAL_SECS, &mut |s| {
+        if let Some((ty, v)) = s.got {
+            fetched += 1;
+            if !UNIQUE_TYPES.contains(&ty) {
+                if let Err(e) = crate::prices::store_overview(&rates, s.league, ty, v) {
+                    crate::log_line(app, &format!("ghi giá {ty} lỗi: {e}"));
+                }
+            }
+            if ty == "Currency" {
+                let _ = app.emit("rates-changed", ());
+            }
+        }
+        let _ = app.emit("prices-progress", Progress { done: s.done, total: s.total });
+    });
+    let _ = app.emit("prices-progress", Progress { done: 0, total: 0 }); // xong, cả khi lỗi
+    if fetched > 0 {
+        let _ = app.emit("rates-changed", ());
+    }
+    res.map(|(_, warning)| Refreshed { fetched, warning })
+}
+
+#[tauri::command]
+pub async fn prices_refresh(app: AppHandle) -> Result<Refreshed, String> {
+    tauri::async_runtime::spawn_blocking(move || refresh_all(&app)).await.map_err(|e| e.to_string())?
 }
 
 // ---------- giá một unique ----------
@@ -367,19 +453,21 @@ mod tests {
             {"name":"Headhunter","baseType":"Heavy Belt","primaryValue":350,"listingCount":238},
             {"name":"Cheap","baseType":"Heavy Belt","primaryValue":0.001,"listingCount":900},
             {"name":"Troll","baseType":"Wide Belt","primaryValue":1687,"listingCount":4},
-            {"name":"Vaaled","baseType":"Fur Plate","primaryValue":5,"listingCount":40,"corrupted":true},
+            {"name":"Solo","baseType":"Silver Charm","primaryValue":50,"listingCount":40,"corrupted":true},
+            {"name":"Voices","baseType":"Sapphire","primaryValue":5,"listingCount":40,"corrupted":true},
             {"name":"Solo","baseType":"Silver Charm","primaryValue":4,"listingCount":40}]});
         let part = Part { at: 1, uniques: parse_uniques(&v), stacks: vec![("Divine Orb".into(), 300.0), ("Scrap".into(), 0.1), ("Uncut Skill Gem (Level 7)".into(), 11.0), ("Uncut Skill Gem (Level 19)".into(), 6.0)] };
-        let vals = Valuables { league: "L".into(), parts: [("UniqueAccessories".to_owned(), part)].into() };
+        let vals = Valuables { league: "L".into(), parts: [("UniqueAccessories".to_owned(), part)].into(), version: VERSION };
         let names = |n: Option<&str>, b: &str| unique_matches(&vals, "UniqueAccessories", n, b).iter().map(|u| u.name.clone()).collect::<Vec<_>>();
         assert_eq!(names(Some("Headhunter"), "Heavy Belt"), ["Headhunter"]);
         assert_eq!(names(None, "Heavy Belt"), ["Headhunter", "Cheap"]); // chưa nhận dạng
         assert!(names(Some("Nope"), "Heavy Belt").is_empty());
+        assert_eq!(unique_matches(&vals, "UniqueAccessories", Some("Solo"), "Silver Charm")[0].ex, 1200.0);
         let out = valued(&extra(), Some(&vals), &[], &["Heavy Belt".into(), "Ruby".into(), "Nope".into()]);
         let got: Vec<_> = out.iter().map(|x| (x.kind, x.base.as_str(), x.mixed)).collect();
         assert_eq!(
             got,
-            [(Kind::Unique, "Heavy Belt", true), (Kind::Unique, "Silver Charm", false), (Kind::Unique, "Wide Belt", true), (Kind::Currency, "Divine Orb", false), (Kind::Currency, "Uncut Skill Gem (Level 19)", false), (Kind::Keep, "Heavy Belt", false)]
+            [(Kind::Unique, "Heavy Belt", true), (Kind::Unique, "Sapphire", false), (Kind::Unique, "Silver Charm", false), (Kind::Unique, "Wide Belt", true), (Kind::Currency, "Divine Orb", false), (Kind::Currency, "Uncut Skill Gem (Level 19)", false), (Kind::Keep, "Heavy Belt", false)]
         );
         // Base trắng có ngưỡng riêng (mặc định 10).
         let b = |base: &str, ex: f64| BaseValue { base: base.into(), ilvl: 82, ex: Some(ex), total: 1, at: "2026-12-25".into() };
@@ -387,6 +475,28 @@ mod tests {
         assert_eq!(whites.iter().map(|x| x.base.as_str()).collect::<Vec<_>>(), ["Vaal Greaves"]);
         // Không có giá: vẫn còn base của build và base tự chọn.
         assert_eq!(valued(&extra(), None, &[], &["Heavy Belt".into()]).len(), 1);
+    }
+
+    /// Bấm "lấy giá mới" sau một giờ phải lấy thật, không im lặng bỏ qua tới 12 giờ.
+    #[test]
+    fn manual_refresh_ignores_the_long_cache() {
+        let part = |at| Part { at, ..Default::default() };
+        let have = Valuables { parts: [("Runes".to_owned(), part(10_000)), ("Idols".to_owned(), part(13_500))].into(), ..Default::default() };
+        let types = ["Runes", "Idols", "Abyss"];
+        assert_eq!(older(&have, &types, 13_600, FRESH_SECS), ["Abyss"]);
+        assert_eq!(older(&have, &types, 13_600, MANUAL_SECS), ["Runes", "Abyss"]);
+    }
+
+    #[test]
+    fn old_unique_prices_are_fetched_again() {
+        let p = std::env::temp_dir().join(format!("vpoe2-valuables-{}.json", std::process::id()));
+        let old = r#"{"league":"L","parts":{"UniqueJewels":{"at":99,"uniques":[{"name":"A","base":"Ruby","ex":1.0,"listings":9}]},"Runes":{"at":99,"stacks":[["R",1.0]]}}}"#;
+        std::fs::write(&p, old).unwrap();
+        let v = load(&p).unwrap();
+        assert_eq!((v.parts["UniqueJewels"].at, v.parts["UniqueJewels"].uniques.len(), v.parts["Runes"].at), (0, 1, 99));
+        std::fs::write(&p, serde_json::to_string(&Valuables { parts: [("X".to_owned(), Part { at: 5, uniques: v.uniques().cloned().collect(), ..Default::default() })].into(), ..v }).unwrap()).unwrap();
+        assert_eq!(load(&p).unwrap().parts["X"].at, 5);
+        let _ = std::fs::remove_file(&p);
     }
 
     #[test]

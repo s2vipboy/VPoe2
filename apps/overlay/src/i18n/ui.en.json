@@ -1135,10 +1135,6 @@
  "Mở Cài đặt → Dữ liệu": "Open Settings → Data",
  "Đang đọc dữ liệu…": "Reading data…",
  "Giá poe.ninja, lấy {0} trước": "poe.ninja prices, {0} ago",
- "Chưa có giá poe.ninja": "No poe.ninja prices yet",
- "Chỉ lấy lại nhóm giá đã cũ hơn 12 giờ": "Only refreshes price groups older than 12 hours",
- "Đang lấy, khoảng 1 phút…": "Fetching, about 1 minute…",
- "Lấy giá mới": "Get new prices",
  "Rune & Augment hoặc Unique": "Rune & Augment or Unique",
  "ví dụ: fire resistance": "e.g. fire resistance",
  "Hiệu ứng muốn tìm": "Effect to look for",
@@ -1669,5 +1665,13 @@
  "Cỡ thanh: {0}": "Bar size: {0}",
  "Lớn": "L",
  "Vừa": "M",
- "Nhỏ": "S"
+ "Nhỏ": "S",
+ "Lấy lại mọi giá từ poe.ninja, khoảng 1 phút. Tỉ giá: {0}": "Refresh every price from poe.ninja, about 1 minute. Rate: {0}",
+ "Lấy mọi giá từ poe.ninja, khoảng 1 phút": "Get every price from poe.ninja, about 1 minute",
+ "Đang lấy giá mới…": "Getting new prices…",
+ "Lấy giá từ poe.ninja": "Get poe.ninja prices",
+ "Còn nhóm chưa lấy được: {0}": "Some groups could not be refreshed: {0}",
+ "Đã lấy giá mới từ poe.ninja.": "Prices refreshed from poe.ninja.",
+ "Giá vừa lấy chưa tới 10 phút, chưa cần lấy lại.": "Prices are less than 10 minutes old, no need to refresh yet.",
+ "Không lấy được giá: {0}": "Could not get prices: {0}"
 }

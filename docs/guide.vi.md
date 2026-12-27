@@ -86,6 +86,8 @@ Tỉ lệ luôn là **ước tính**: GGG chưa công bố trọng số mod. Và
 
 Vào **Đồ → Tìm hiệu ứng**, gõ thứ bạn cần, ví dụ `fire resistance` hoặc `kháng lửa`. App liệt kê rune, soul core, idol và unique có hiệu ứng đó kèm giá poe.ninja. Lọc thêm theo ô đồ, số tiền và level. Với unique, **Xem tin rẻ nhất** là một lượt tìm trên chợ.
 
+Thấy giá đã cũ thì bấm mũi tên tròn cạnh tỉ giá Divine ở thanh trên cùng. App lấy lại mọi giá poe.ninja cho tất cả các trang, khoảng một phút; trong lúc đó bạn cứ chuyển trang.
+
 ## Nên nâng ô nào trước
 
 <img src="images/upgrade-vi.webp" width="560" alt="Danh sách ô nên nâng, xếp theo mức tăng">

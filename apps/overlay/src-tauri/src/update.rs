@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Cài pob2 và "Cập nhật tất cả" (Cài đặt → Dữ liệu). Chỉ chạy khi người chơi bấm. Việc nào lỗi thì ghi lỗi của việc đó rồi làm việc kế.
 
-use crate::{gamedata, itemfilter, log_line, pob2svc, prices, trade, valuables, AppState};
+use crate::{gamedata, itemfilter, log_line, pob2svc, trade, valuables, AppState};
 use pob2_client::Pob2;
 use serde::Serialize;
 use serde_json::Value;
@@ -216,17 +216,11 @@ fn behind(source: &str, game: Option<&str>) -> Option<String> {
 }
 
 fn prices_step(app: &AppHandle) -> Res {
-    let (league, limiter) = {
-        let st = app.state::<AppState>();
-        let c = st.config.lock().unwrap();
-        (c.market_league.clone().unwrap_or_default(), st.trade_limiter.clone())
-    };
-    prices::refresh_rates(&crate::prices_path(app)?, &league, &limiter)?;
-    let _ = app.emit("rates-changed", ());
-    let (v, warn) = valuables::refresh(&itemfilter::values_path(app)?, &league, &limiter, &valuables::all_types())?;
-    match warn {
+    let r = valuables::refresh_all(app)?;
+    match r.warning {
         Some(w) => Err(w),
-        None => Ok((State::Done, v.league)),
+        None if r.fetched == 0 => Ok((State::Ok, String::new())),
+        None => Ok((State::Done, String::new())),
     }
 }
 

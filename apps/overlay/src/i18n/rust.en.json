@@ -331,5 +331,7 @@
  "{0}: chỉ có {1} dòng, bản đang dùng có {2}. Giữ bản cũ.": "{0}: only {1} rows, the current version has {2}. Keeping the current one.",
  "Chữ trong clipboard không phải món đồ trong game.": "The text in the clipboard is not an item from the game.",
  "chưa có cửa sổ Kiểm giá": "there is no price check window yet",
- "chưa có bảng so": "there is no comparison window yet"
+ "chưa có bảng so": "there is no comparison window yet",
+ "Đang lấy giá rồi, chờ xong đã.": "Prices are already being refreshed, wait for that to finish.",
+ "ghi giá {0} lỗi: {1}": "saving prices {0} failed: {1}"
 }

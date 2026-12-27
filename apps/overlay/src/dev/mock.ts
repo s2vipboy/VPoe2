@@ -65,7 +65,7 @@ const ROOMS: Record<string, any> = {
 
 const GATE = '[RED_TEXT_GATE_REQUIRED] {"key":"ab12","effects":["Knight: Lead the Crusade: Skills which require Glory generate 3 Glory every 2 seconds","Runemark"]}';
 const UPDATE_NOTES: Record<string, [string, string]> = {
-  app: ["ok", "1.4.0"], pob2: ["done", "0.2.23 → 0.2.24 · PoB2 0.27.0"], data: ["ok", "Patch 1.0.1"], prices: ["done", "Conquerors of Wraeclast"], filter: ["ok", "NeverSink 1.0.3"],
+  app: ["ok", "1.4.1"], pob2: ["done", "0.2.23 → 0.2.24 · PoB2 0.27.0"], data: ["ok", "Patch 1.0.1"], prices: ["done", "Conquerors of Wraeclast"], filter: ["ok", "NeverSink 1.0.3"],
 };
 async function mockUpdate(ids: string[]) {
   for (const id of ids) {
@@ -162,6 +162,18 @@ export function install(): void {
     read_clipboard_once: () => (location.search.includes("bench") ? { text: "x", error: null, item: { ...d.rare, itemClass: q.get("bench") === "amulet" ? "Amulets" : "Gloves", name: q.get("bench") === "amulet" ? "Dusk Charm" : "Vortex Grip", baseType: q.get("bench") === "amulet" ? "Gold Amulet" : "Utility Wraps", itemLevel: 81, quality: 20, sockets: q.get("bench") === "amulet" ? null : "S", runes: [], implicits: q.get("bench") === "amulet" ? ["14% increased Rarity of Items found"] : [], enchants: [] } } : clip),
     measure_build: (a) => { if (q.has("gate")) throw GATE; return (a.goal ? { ...d.sheet, dps: 257300, ehp: 18560, life: 2893, spiritUnreserved: 0, resists: { fire: 75, cold: 75, lightning: 75, chaos: 40 } } : d.sheet); },
     get_cached_stats: (a) => (a.goal ? null : d.sheet),
+    // ?prices=old|bad: vừa lấy xong, hoặc lỗi mạng
+    prices_refresh: async () => {
+      if (q.get("prices") === "old") return { fetched: 0, warning: null };
+      for (let i = 0; i <= 23; i++) {
+        void emit("prices-progress", { done: i, total: 23 });
+        await new Promise((r) => setTimeout(r, 150));
+        if (i === 5 && q.get("prices") === "bad") { void emit("prices-progress", { done: 0, total: 0 }); throw "poe.ninja bận, thử lại sau 300 giây"; }
+      }
+      void emit("prices-progress", { done: 0, total: 0 });
+      void emit("rates-changed", null);
+      return { fetched: 23, warning: null };
+    },
     update_all: () => mockUpdate(["app", "pob2", "data", "prices", "filter"]),
     pob2_install: async () => { await mockUpdate(["pob2"]); q.delete("nopob"); },
     pob2_gate_accept: () => { q.delete("gate"); },

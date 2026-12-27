@@ -48,8 +48,6 @@ pub struct EffectCatalog {
     pub items: Vec<EffectItem>,
     /// Giây Unix của giá cũ nhất đang dùng; None = chưa có giá nào.
     pub prices_at: Option<u64>,
-    /// Lấy giá thiếu nhóm nào.
-    pub warning: Option<String>,
 }
 
 fn records(v: &Value) -> &[Value] {
@@ -162,7 +160,7 @@ pub fn catalog(runes: &Value, uniques: &Value, prices: Option<&Valuables>) -> Ef
         .filter(|(k, p)| PRICE_TYPES.contains(&k.as_str()) && !(p.stacks.is_empty() && p.uniques.is_empty()))
         .map(|(_, p)| p.at)
         .min();
-    EffectCatalog { items, prices_at, warning: None }
+    EffectCatalog { items, prices_at }
 }
 
 fn read_data(root: &Path) -> Result<(Value, Value), String> {
@@ -185,21 +183,6 @@ pub async fn effect_catalog(app: AppHandle, state: State<'_, AppState>) -> Resul
         let known = trade::known_league(&league);
         let prices = valuables::load(&path).filter(|v| known.as_ref().is_none_or(|l| *l == v.league));
         Ok(catalog(&runes, &uniques, prices.as_ref()))
-    })
-    .await
-    .map_err(|e| e.to_string())?
-}
-
-#[tauri::command]
-pub async fn effect_prices(app: AppHandle, state: State<'_, AppState>) -> Result<EffectCatalog, String> {
-    let league = state.config.lock().unwrap().market_league.clone().unwrap_or_default();
-    let limiter = state.trade_limiter.clone();
-    let root = crate::gamedata_root(&app)?;
-    let path = crate::itemfilter::values_path(&app)?;
-    tauri::async_runtime::spawn_blocking(move || {
-        let (runes, uniques) = read_data(&root)?;
-        let (prices, warning) = valuables::refresh(&path, &league, &limiter, &PRICE_TYPES)?;
-        Ok(EffectCatalog { warning, ..catalog(&runes, &uniques, Some(&prices)) })
     })
     .await
     .map_err(|e| e.to_string())?

@@ -84,6 +84,8 @@ Odds are always **estimates**: GGG has not published the modifier weights. pob2 
 
 Open **Gear → Find by effect** and type what you want, for example `fire resistance`. You get every rune, soul core, idol or unique with that effect and its poe.ninja price. Narrow it down by slot, budget and level. For a unique, **See cheapest listings** does one market search.
 
+Prices look old? Click the round arrow next to the Divine rate at the top of the window. It gets every poe.ninja price again for all pages, in about a minute, and you can switch pages meanwhile.
+
 ## Which slot to upgrade first
 
 <img src="images/upgrade-en.webp" width="560" alt="Slots ranked by how much they would gain">

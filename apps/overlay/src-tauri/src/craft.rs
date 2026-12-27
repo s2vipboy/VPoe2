@@ -46,7 +46,7 @@ pub fn title_of(md: &str, fallback: &str) -> String {
 pub fn price_map<'a>(cache: &PriceCache, names: impl Iterator<Item = &'a str>) -> PriceMap {
     let mut m = PriceMap::new();
     for n in names {
-        let Some(id) = prices::id_for_name(n) else { continue };
+        let Some(id) = prices::price_id(n) else { continue };
         let unit = if id == "exalted" { Some(1.0) } else { cache.rates.get(id).map(|r| r.exalted) };
         if let Some(u) = unit.filter(|u| *u > 0.0) {
             m.insert(advisor_core::price_key(n), u);

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Tìm hiệu ứng (spec 36 §5): rune, soul core, idol và unique có hiệu ứng muốn tìm, kèm giá poe.ninja đã lưu.
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+import { listen } from "@tauri-apps/api/event";
 import { api, fmtEx, type EffectCatalog, type EffectItem, type QueryDraft } from "../../api";
 import { currencyIcon } from "../../currencyIcons";
 import { AUGMENT_SLOTS, UNIQUE_SLOTS, filterEffects, type EffectHit, type EffectKind } from "../../effects";
@@ -8,13 +9,13 @@ import { itemArt } from "../../itemArt";
 import { goTo } from "../../nav";
 import { since } from "../../price";
 import { rarityColor } from "../../rarity";
+import { refreshing, refreshPrices } from "../../ratesStore";
 import { newDraft } from "../../shop";
 import { loadStatVi, statVi } from "../../statVi";
 import { usePrice } from "../item/usePrice";
 import Results from "../shop/Results.vue";
 import Empty from "../ui/Empty.vue";
 import ItemIcon from "../ui/ItemIcon.vue";
-import Notice from "../ui/Notice.vue";
 import Segmented from "../ui/Segmented.vue";
 import StatText from "../ui/StatText.vue";
 
@@ -27,8 +28,6 @@ const props = defineProps<{ active: boolean }>();
 
 const catalog = shallowRef<EffectCatalog | null>(null);
 const err = ref<string | null>(null);
-const priceErr = ref<string | null>(null);
-const fetching = ref(false);
 const kind = ref("augment");
 const q = ref("");
 const slot = ref("");
@@ -41,32 +40,23 @@ async function load() {
   err.value = null;
   try {
     catalog.value = await api.effectCatalog();
+    now.value = Date.now();
   } catch (e) {
     err.value = String(e);
   }
 }
-async function fetchPrices() {
-  fetching.value = true;
-  priceErr.value = null;
-  try {
-    catalog.value = await api.effectPrices();
-    now.value = Date.now();
-  } catch (e) {
-    priceErr.value = String(e);
-  } finally {
-    fetching.value = false;
-  }
-}
 
 let timer = 0;
+let unlisten: (() => void) | undefined;
 onMounted(() => {
   void load();
+  void listen("rates-changed", () => { if (props.active) void load(); }).then((u) => (unlisten = u));
   void loadStatVi();
   timer = window.setInterval(() => (now.value = Date.now()), 60000);
 });
-onUnmounted(() => window.clearInterval(timer));
+onUnmounted(() => { window.clearInterval(timer); unlisten?.(); });
 // Quay lại trang: dữ liệu hoặc giá có thể vừa được tải ở nơi khác.
-watch(() => props.active, (a) => { if (a && !fetching.value) void load(); });
+watch(() => props.active, (a) => { if (a) void load(); });
 
 const slots = computed(() => (kind.value === "unique" ? UNIQUE_SLOTS : AUGMENT_SLOTS));
 const num = (v: number | string) => (v === "" ? null : Number(v));
@@ -113,18 +103,11 @@ function listings(i: EffectItem) {
     </Empty>
     <div v-else-if="!catalog" class="dim state" role="status">Đang đọc dữ liệu…</div>
     <template v-else>
-      <Teleport v-if="active" defer to="#page-actions">
-        <button type="button" :disabled="fetching" title="Chỉ lấy lại nhóm giá đã cũ hơn 12 giờ" @click="fetchPrices">
-          {{ fetching ? "Đang lấy, khoảng 1 phút…" : "Lấy giá mới" }}
-        </button>
-      </Teleport>
-      <Notice v-if="priceErr" kind="error">{{ priceErr }}</Notice>
-      <Notice v-else-if="catalog.warning" kind="warn">{{ catalog.warning }}</Notice>
-
       <div class="ln">
         <Segmented v-model="kind" :items="KINDS" label="Rune & Augment hoặc Unique" />
         <span class="dim" role="status">{{ found.hits.length }} món<template v-if="found.unpriced">, ẩn {{ found.unpriced }} món chưa có giá</template></span>
-        <span class="dim r">{{ catalog.pricesAt ? `Giá poe.ninja, lấy ${since(catalog.pricesAt, now)} trước` : "Chưa có giá poe.ninja" }}</span>
+        <span v-if="catalog.pricesAt || refreshing" class="dim r">{{ refreshing ? "Đang lấy giá mới…" : `Giá poe.ninja, lấy ${since(catalog.pricesAt, now)} trước` }}</span>
+        <button v-else type="button" class="r" @click="refreshPrices">Lấy giá từ poe.ninja</button>
       </div>
       <div class="ln filters">
         <input v-model="q" type="search" placeholder="ví dụ: fire resistance" aria-label="Hiệu ứng muốn tìm" />
@@ -179,6 +162,7 @@ function listings(i: EffectItem) {
 .ln { display: flex; align-items: center; gap: var(--s2) var(--s3); }
 .r { margin-left: auto; }
 .filters input[type="search"] { flex: 1; min-width: 140px; }
+.filters { flex-wrap: wrap; }
 .filters select { flex: none; width: 160px; }
 .filters label { flex: none; white-space: nowrap; }
 .filters input[type="number"] { width: 64px; margin: 0 var(--s1); }

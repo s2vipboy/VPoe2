@@ -1709,7 +1709,7 @@ pub fn run() {
             craftsim::craft_methods,
             craftsim::craft_try,
             effects::effect_catalog,
-            effects::effect_prices,
+            valuables::prices_refresh,
             itemfilter::filter_preview,
             hotkeys::hotkey_actions,
             hotkeys::set_hotkey,

@@ -4,7 +4,7 @@
 
 use crate::config::now_rfc3339;
 use crate::market::encode_segment;
-use crate::ninja::{fetch_overview_blocking, parse_overview, type_for, NinjaErr};
+use crate::ninja::{self, fetch_overview_blocking, known_type, parse_overview, type_for, NinjaErr};
 use crate::shop::LIMITER;
 use crate::trade::{agent, finish, now_secs, resolve_league, wait_turn, Limiter, API, MAX_WAIT};
 use advisor_core::Inventory;
@@ -57,6 +57,16 @@ fn catalog() -> &'static Catalog {
 pub fn id_for_name(name: &str) -> Option<&'static str> {
     let c = catalog();
     c.by_name.get(&name.trim().to_lowercase()).map(|&i| c.entries[i].0.as_str())
+}
+
+/// Id để tra giá: danh mục trang chợ trước, rồi món chỉ poe.ninja có.
+pub fn price_id(name: &str) -> Option<&'static str> {
+    id_for_name(name).or_else(|| ninja::id_for_name(name))
+}
+
+/// Trang chợ có nhận id này không (không thì đừng hỏi giá ở đó).
+fn on_trade(id: &str) -> bool {
+    catalog().by_id.contains_key(id)
 }
 
 pub fn image_for_id(id: &str) -> Option<String> {
@@ -260,7 +270,7 @@ pub fn view(inv: &Inventory, cache: &PriceCache) -> PriceView {
     let mut total = 0.0;
     let (mut unpriced, mut unknown) = (Vec::new(), Vec::new());
     for c in &inv.currency {
-        let id = id_for_name(&c.name);
+        let id = price_id(&c.name);
         let unit = id.and_then(|i| if i == "exalted" { Some(1.0) } else { cache.rates.get(i).map(|r| r.exalted) });
         let rate = id.and_then(|i| cache.rates.get(i));
         let sum = unit.map(|u| u * c.count as f64);
@@ -425,6 +435,9 @@ fn quote_with(id: &str, name: &str, force: bool, league: &str, cache: &mut Price
     if cache.rates.get(id).is_some_and(|r| r.source == "ninja") {
         return Ok(quote_from(id, name, cache, !called));
     }
+    if !on_trade(id) {
+        return Ok(quote_from(id, name, cache, !called));
+    }
     let v = f.exchange(league, id)?;
     apply_quote(cache, id, &v, &now_s);
     Ok(quote_from(id, name, cache, false))
@@ -438,7 +451,7 @@ pub fn currency_quote_blocking(
     cache_path: &Path,
     limiter: &Mutex<Limiter>,
 ) -> Result<CurrencyQuote, String> {
-    let id = id_for_name(name).ok_or_else(|| "Không có trên chợ đổi".to_owned())?;
+    let id = price_id(name).ok_or_else(|| "Không có trên chợ đổi".to_owned())?;
     let _write = CACHE_WRITE.lock().unwrap_or_else(|p| p.into_inner());
     let cached = load_cache(cache_path);
     if id == "exalted" {
@@ -519,7 +532,7 @@ fn apply_overview(cache: &mut PriceCache, ty: &str, v: &Value, now_s: &str) -> u
     let ov = parse_overview(v);
     if !ov.prices.is_empty() {
         // loại poe.ninja không còn liệt kê: bỏ giá cũ để hỏi chợ
-        cache.rates.retain(|id, r| r.source != "ninja" || type_for(id) != ty);
+        cache.rates.retain(|id, r| r.source != "ninja" || known_type(id) != Some(ty));
     }
     let rate = |exalted, change7, volume| Rate { exalted, samples: 0, at: now_s.to_owned(), source: "ninja".to_owned(), change7, volume };
     for p in &ov.prices {
@@ -596,6 +609,16 @@ pub fn refresh_rates(path: &Path, league: &str, limiter: &Mutex<Limiter>) -> Res
     save_cache(path, &cache)
 }
 
+/// Ghi một phản hồi poe.ninja đã lấy sẵn vào bảng giá kho.
+pub fn store_overview(path: &Path, league: &str, ty: &str, v: &Value) -> Result<(), String> {
+    let _write = CACHE_WRITE.lock().unwrap_or_else(|p| p.into_inner());
+    let mut cache = cache_for(path, league);
+    if apply_overview(&mut cache, ty, v, &now_rfc3339()) == 0 {
+        return Ok(());
+    }
+    save_cache(path, &cache)
+}
+
 const NINJA_FRESH_SECS: u64 = 60 * 60;
 const MAX_NINJA_TYPES: usize = 4;
 
@@ -603,7 +626,7 @@ const MAX_NINJA_TYPES: usize = 4;
 pub fn refresh_with(inv: &Inventory, league: &str, cache: &mut PriceCache, f: &impl Fetch, now: u64) -> RefreshOutcome {
     let mut out = RefreshOutcome::default();
     let now_s = crate::config::format_rfc3339(now);
-    let ids: Vec<String> = inv.currency.iter().filter_map(|c| id_for_name(&c.name)).map(str::to_owned).collect();
+    let ids: Vec<String> = inv.currency.iter().filter_map(|c| price_id(&c.name)).map(str::to_owned).collect();
 
     // (a) type cần gọi
     let mut types: Vec<&'static str> = vec!["Currency"];
@@ -647,7 +670,7 @@ pub fn refresh_with(inv: &Inventory, league: &str, cache: &mut PriceCache, f: &i
             continue;
         }
         let from_ninja = cache.rates.get(id).is_some_and(|r| r.source == "ninja");
-        if !from_ninja && !quote_fresh(id, cache, now) {
+        if !from_ninja && on_trade(id) && !quote_fresh(id, cache, now) {
             missing.push(id.clone());
         }
     }
@@ -842,6 +865,29 @@ mod tests {
     }
 
     #[test]
+    fn unknown_id_survives_currency_refresh() {
+        let mut cache = PriceCache::default();
+        let v = json!({"core":{"primary":"divine","rates":{"exalted":300.0}},"items":[],"lines":[{"id":"mon-moi","primaryValue":2.0}]});
+        apply_overview(&mut cache, "Idols", &v, "x");
+        apply_overview(&mut cache, "Currency", &sample(), "x");
+        assert_eq!(cache.rates["mon-moi"].exalted, 600.0);
+    }
+
+    /// Món trang chợ không có: chỉ lấy poe.ninja, không hỏi chợ bằng id lạ.
+    #[test]
+    fn ninja_only_item_never_asks_trade() {
+        let id = price_id("Soul Core of Vizoma").unwrap();
+        let v = json!({"core":{"primary":"divine","rates":{"exalted":300.0}},"items":[],"lines":[{"id":id,"primaryValue":0.5}]});
+        let f = Fake::new(Ok(v));
+        let q = quote_with(id, "Soul Core of Vizoma", false, "L", &mut PriceCache::default(), &f, NOW).unwrap();
+        assert_eq!((q.source.as_deref(), q.unit_exalted), (Some("ninja"), Some(150.0)));
+        let none = Fake::new(Ok(sample()));
+        assert_eq!(quote_with(id, "Soul Core of Vizoma", false, "L", &mut PriceCache::default(), &none, NOW).unwrap().unit_exalted, None);
+        refresh_with(&inv(&["Soul Core of Vizoma"]), "L", &mut PriceCache::default(), &none, NOW);
+        assert!(f.asked.borrow().is_empty() && !none.asked.borrow().contains(&id.to_owned()));
+    }
+
+    #[test]
     fn quote_falls_back_to_offers() {
         let f = Fake::new(Ok(sample()));
         let mut cache = PriceCache::default();
@@ -953,7 +999,8 @@ mod tests {
     fn live_quote() {
         let agent = agent().unwrap();
         let (f, mut cache) = (RealFetch { agent: &agent }, PriceCache::default());
-        for (id, name) in [("greater-regal-orb", "Greater Regal Orb"), ("perfect-regal-orb", "Perfect Regal Orb"), ("divine", "Divine Orb"), ("regal-shard", "Regal Shard")] {
+        for (id, name) in [("greater-regal-orb", "Greater Regal Orb"), ("perfect-regal-orb", "Perfect Regal Orb"), ("divine", "Divine Orb"), ("regal-shard", "Regal Shard"),
+            ("sovereign-iron", "Sovereign Iron"), ("bat-idol", "Bat Idol"), ("soul-core-of-vizoma", "Soul Core of Vizoma")] {
             let q = quote_with(id, name, false, "Conquerors of Wraeclast", &mut cache, &f, now_secs()).unwrap();
             eprintln!("{name}: {:?} Ex, 1 Divine = {:.1} viên, thin={}, {:?}", q.unit_exalted, q.divine_exalted.unwrap() / q.unit_exalted.unwrap(), q.thin, q.source);
             assert_eq!(q.source.as_deref(), Some("ninja"));

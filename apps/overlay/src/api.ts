@@ -785,7 +785,8 @@ export const api = {
   craftMods: (base: string, ilvl: number) => invoke<FreeMods>("craft_mods", { base, ilvl }),
   craftRead: (text: string) => invoke<BenchRead>("craft_read", { text }),
   craftLook: (text: string, base: string, ilvl: number, lever: string, omens: string[]) => invoke<BenchLook>("craft_look", { text, base, ilvl, lever, omens }),
-  craftPrices: (fetch: boolean) => invoke<Record<string, number>>("craft_prices", { fetch }),
+  /** Giá đã lưu, không gọi mạng. */
+  craftPrices: () => invoke<Record<string, number>>("craft_prices"),
   regexMake: (spec: RegexSpec) => invoke<RegexOut>("regex_make", { spec }),
   craftPlanFree: (spec: FreeSpec) => invoke<FreePlan>("craft_plan_free", { spec }),
   craftMethods: (spec: FreeSpec) => invoke<CraftMethod[]>("craft_methods", { spec }),
@@ -793,8 +794,8 @@ export const api = {
   craftTry: (spec: FreeSpec, id: string, baseEx: number) => invoke<CraftTry>("craft_try", { spec, id, baseEx }),
   /** Rune và unique kèm giá đã lưu, không gọi mạng. */
   effectCatalog: () => invoke<EffectCatalog>("effect_catalog"),
-  /** Lấy giá poe.ninja cho các nhóm đã cũ hơn 12 giờ, rồi trả danh mục. */
-  effectPrices: () => invoke<EffectCatalog>("effect_prices"),
+  /** Lấy lại mọi giá poe.ninja, khoảng 1 phút; tiến độ qua sự kiện `prices-progress`. */
+  pricesRefresh: () => invoke<{ fetched: number; warning: string | null }>("prices_refresh"),
   craftSave: (name: string, spec: FreeSpec, plan: any) => invoke<string>("craft_save", { name, spec, plan }),
   // ---- v2 (spec 07) ----
   hotkeyActions: () => invoke<HotkeyAction[]>("hotkey_actions"),
@@ -1232,7 +1233,7 @@ export interface EffectItem {
   kind: string; name: string; base: string | null; level: number; effects: { slot: string; lines: string[] }[];
   ex: number | null; listings: number | null; source: string | null;
 }
-export interface EffectCatalog { items: EffectItem[]; pricesAt: number | null; warning: string | null }
+export interface EffectCatalog { items: EffectItem[]; pricesAt: number | null }
 export interface PreviewItem { label: string; show: boolean; fontSize: number; text: string; background: string; border: string; beam: string | null }
 /** `installed` false: filter gốc tải thử, chưa gồm phần app thêm. */
 export interface FilterPreviewData { installed: boolean; items: PreviewItem[] }

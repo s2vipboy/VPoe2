@@ -7,17 +7,14 @@ use crate::freecraft::check_base;
 use crate::patch101;
 use crate::pob2svc;
 use crate::valuables;
-use crate::AppState;
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::time::Duration;
-use tauri::{AppHandle, State};
+use tauri::AppHandle;
 
 const WAIT: Duration = Duration::from_secs(30);
-/// Nhóm poe.ninja có giá của thứ dùng để craft.
-const PRICE_TYPES: [&str; 9] = ["Currency", "Essences", "Abyss", "Ritual", "Delirium", "Breach", "Runes", "SoulCores", "Idols"];
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -189,15 +186,12 @@ pub async fn craft_look(text: String, base: String, ilvl: u32, lever: String, om
     tauri::async_runtime::spawn_blocking(move || look_blocking(&text, &base, ilvl, &lever, &omens)).await.map_err(|e| e.to_string())?
 }
 
-/// Tên → giá Exalted theo poe.ninja. `fetch` = false: chỉ đọc giá đã lưu, không gọi mạng.
+/// Tên → giá Exalted theo poe.ninja, đọc từ giá đã lưu.
 #[tauri::command]
-pub async fn craft_prices(fetch: bool, app: AppHandle, state: State<'_, AppState>) -> Result<BTreeMap<String, f64>, String> {
-    let league = state.config.lock().unwrap().market_league.clone().unwrap_or_default();
-    let limiter = state.trade_limiter.clone();
+pub async fn craft_prices(app: AppHandle) -> Result<BTreeMap<String, f64>, String> {
     let path = crate::itemfilter::values_path(&app)?;
     tauri::async_runtime::spawn_blocking(move || {
-        let saved = if fetch { Some(valuables::refresh(&path, &league, &limiter, &PRICE_TYPES)?.0) } else { valuables::load(&path) };
-        let mut out: BTreeMap<String, f64> = saved.iter().flat_map(|v| v.stacks()).cloned().collect();
+        let mut out: BTreeMap<String, f64> = valuables::load(&path).iter().flat_map(|v| v.stacks()).cloned().collect();
         out.insert("Exalted Orb".into(), 1.0);
         Ok(out)
     })

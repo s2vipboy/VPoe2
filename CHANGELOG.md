@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.1
+
+27 December 2026. Install over 1.4.0, your settings stay.
+
+**New**
+- A refresh button next to the Divine rate at the top of the window gets every price from poe.ninja again, for all pages, in about a minute
+
+**Fixed**
+- **Settings → General → Start with Windows** could show off while it was on, after the app had restarted itself during startup, so there was no way to turn it off
+- **Prices from poe.ninja**: Forgemarks and Bloodmarks (Sovereign Iron, Undying Hide, Eternal Gold…), Soul Core of Vizoma, Bat Idol and a few other new items were not found there, so the app showed no price or a guess from trade listings
+- Uniques that only exist Corrupted (The Adorned, Voices, Megalomaniac…) had no price, and the item filter did not mark them
+- The item filter now also marks valuable Forgemarks, Bloodmarks and Verisium items. Click **Install filter** once to get this
+- **Find by effect** and **Craft**: the button for new prices did nothing for 12 hours after the last time, and gave no sign of it
+
 ## 1.4.0
 
 26 December 2026. The first download since 1.1.0, so it also brings everything listed under 1.3.0 and 1.2.0.

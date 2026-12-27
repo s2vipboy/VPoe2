@@ -45,14 +45,20 @@ fn write(key: &str, value: Option<&str>) -> Result<(), String> {
     }
 }
 
+/// Bỏ `\\?\` ở đầu: Tauri khởi động lại app bằng đường dẫn dạng đó, cùng một file mà khác chữ.
+fn quoted(exe: &str) -> String {
+    let plain = exe.strip_prefix(r"\\?\").filter(|p| !p.starts_with("UNC")).unwrap_or(exe);
+    format!("\"{plain}\"")
+}
+
 fn command() -> Result<String, String> {
-    Ok(format!("\"{}\"", std::env::current_exe().map_err(|e| e.to_string())?.display()))
+    Ok(quoted(&std::env::current_exe().map_err(|e| e.to_string())?.to_string_lossy()))
 }
 
 /// Đang bật cho đúng file exe này (bản ở chỗ khác coi như tắt).
 #[tauri::command]
 pub fn autostart_get() -> bool {
-    command().is_ok_and(|c| read(RUN).is_some_and(|v| v.eq_ignore_ascii_case(&c)))
+    command().is_ok_and(|c| read(RUN).is_some_and(|v| quoted(v.trim_matches('"')).eq_ignore_ascii_case(&c)))
 }
 
 #[tauri::command]
@@ -63,6 +69,15 @@ pub fn autostart_set(on: bool) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// App tự khởi động lại (webguard) thì đường dẫn exe có thêm `\\?\`: công tắc vẫn phải hiện đang bật.
+    #[test]
+    fn restarted_app_is_the_same_exe() {
+        let run = r#""C:\Apps\VPoe2\poe2-overlay.exe""#;
+        assert_eq!(quoted(r"\\?\C:\Apps\VPoe2\poe2-overlay.exe"), run);
+        assert_eq!(quoted(r"C:\Apps\VPoe2\poe2-overlay.exe"), run);
+        assert_eq!(quoted(r"\\?\UNC\may\o\a.exe"), r#""\\?\UNC\may\o\a.exe""#);
+    }
 
     /// Khoá riêng của test, không đụng khoá Run thật.
     #[test]

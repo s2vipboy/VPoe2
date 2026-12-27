@@ -10,7 +10,8 @@ import {
 } from "./api";
 import { applyPrefs, watchPrefs } from "./theme";
 import { currencyIcon, loadCurrencyIcons } from "./currencyIcons";
-import { divineEx, useRates } from "./ratesStore";
+import { ago } from "./time";
+import { divineEx, ratesAt, refreshPrices, refreshSaid, refreshing, useRates } from "./ratesStore";
 import Icon, { type IconName } from "./components/icons/Icon.vue";
 import Logo from "./components/icons/Logo.vue";
 import Disclosure from "./components/Disclosure.vue";
@@ -118,6 +119,7 @@ const notices = computed<NoticeItem[]>(() => {
   if (s.paused) out.push({ key: "paused", kind: "error", text: `Đang tạm dừng. Bấm ${s.config.hotkeys.panic} để chạy lại.` });
   if (buildError.value && !onNow) out.push({ key: "build", kind: "error", text: buildError.value, action: "Chọn build", run: () => goTo("build:library") });
   if (notice.value) out.push({ key: "notice", kind: "error", text: notice.value });
+  if (refreshSaid.value) out.push({ key: "prices", ...refreshSaid.value });
   if (s.hotkeyErrors.length && !onNow && page.value !== "settings:keys") {
     out.push({ key: "keys", kind: "warn", text: `${s.hotkeyErrors.length} phím tắt chưa đăng ký được`, action: "Sửa phím", run: () => goTo("settings:keys") });
   }
@@ -133,6 +135,11 @@ watch(notice, (v) => {
   if (v) noticeTimer = window.setTimeout(() => (notice.value = null), 8000);
 });
 watch(page, () => { notice.value = null; });
+let saidTimer: number | undefined;
+watch(refreshSaid, (v) => {
+  window.clearTimeout(saidTimer);
+  if (v) saidTimer = window.setTimeout(() => (refreshSaid.value = null), v.kind === "info" ? 4000 : 12000);
+});
 
 // Các trang dùng chung một khung cuộn: nhớ vị trí riêng từng trang, trang mới mở thì ở đầu.
 const main = ref<HTMLElement | null>(null);
@@ -292,10 +299,18 @@ onUnmounted(() => {
         <button @click="confirmQuit = false">Huỷ</button>
       </span>
       <span v-else class="tb-actions">
-        <span v-if="rate" class="chip" title="Tỉ giá poe.ninja đã lưu: 1 Divine đổi được bao nhiêu Exalted" data-tauri-drag-region>
-          <img v-if="rate.div" :src="rate.div" alt="Divine" /><template v-else>Divine</template>
-          <span>1 = {{ rate.text }}</span>
-          <img v-if="rate.ex" :src="rate.ex" alt="Exalted" /><template v-else>Ex</template>
+        <span v-if="state?.config.setupDone" class="chip rate" title="Tỉ giá poe.ninja đã lưu: 1 Divine đổi được bao nhiêu Exalted" data-tauri-drag-region>
+          <template v-if="rate">
+            <img v-if="rate.div" :src="rate.div" alt="Divine" /><template v-else>Divine</template>
+            <span>1 = {{ rate.text }}</span>
+            <img v-if="rate.ex" :src="rate.ex" alt="Exalted" /><template v-else>Ex</template>
+          </template>
+          <span v-else class="dim">Chưa có giá</span>
+          <span v-if="refreshing" class="prog" role="status"><span class="spin" />{{ refreshing.done }}/{{ refreshing.total || "…" }}</span>
+          <button
+            v-else class="ibtn" type="button" aria-label="Lấy giá mới từ poe.ninja"
+            :title="ratesAt ? `Lấy lại mọi giá từ poe.ninja, khoảng 1 phút. Tỉ giá: ${ago(ratesAt)}` : 'Lấy mọi giá từ poe.ninja, khoảng 1 phút'" @click="refreshPrices"
+          ><Icon name="refresh" :size="15" /></button>
         </span>
         <button v-if="state?.config.setupDone" type="button" class="chip find" @click="api.panelOpen('search')"><span class="dim">Tìm nhanh</span><kbd v-if="state.config.hotkeys.search">{{ state.config.hotkeys.search }}</kbd></button>
         <button class="ibtn" title="Ẩn cửa sổ (Esc)" aria-label="Ẩn cửa sổ" @click="api.hideOverlay()"><Icon name="minus" :size="15" /></button>
@@ -351,6 +366,8 @@ onUnmounted(() => {
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--border-soft); border-radius: var(--rs); background: var(--raise); font-size: var(--fs); font-weight: 400; white-space: nowrap; }
 .chip img { width: 18px; height: 18px; object-fit: contain; pointer-events: none; }
 .chip span { pointer-events: none; }
+.rate { padding-right: 0; }
+.prog { display: inline-flex; align-items: center; gap: 6px; padding-right: 10px; font-variant-numeric: tabular-nums; }
 .find { margin: 0 var(--s1); }
 kbd { padding: 1px 5px; border: 1px solid var(--border); border-radius: var(--rs); color: var(--gold); font: 600 var(--fs) var(--font-head); }
 .bname { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs); }

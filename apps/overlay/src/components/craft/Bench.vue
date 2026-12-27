@@ -1,11 +1,13 @@
 <script setup lang="ts">
 // Bàn craft (spec 39 K1–K3, K6): trái là món, các bước và tổng tiền; phải là cách craft. Chỉ là mô phỏng, không gửi gì vào game.
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+import { listen } from "@tauri-apps/api/event";
 import { api, fmtEx, type BenchLook, type BenchOut, type ParsedItem } from "../../api";
 import { character } from "../../characterStore";
 import { currencyIcon } from "../../currencyIcons";
 import { ask, blank, blocked, fromParsed, plan, removable, stuck, supported, toText, total, upgraded, type BItem, type BStep, type Method } from "../../craft/bench";
 import { readSaved, writeSaved, type SavedCraft } from "../../craft/saved";
+import { refreshing, refreshPrices } from "../../ratesStore";
 import ImpactLine from "../item/ImpactLine.vue";
 import Empty from "../ui/Empty.vue";
 import ItemIcon from "../ui/ItemIcon.vue";
@@ -35,19 +37,10 @@ const got = ref<string[]>([]);
 const look = shallowRef<BenchLook | null>(null);
 const lookErr = ref<string | null>(null);
 
-onMounted(() => { api.craftPrices(false).then((p) => (prices.value = p), () => {}); });
-const pricing = ref(false);
-async function fetchPrices() {
-  pricing.value = true;
-  err.value = null;
-  try {
-    prices.value = await api.craftPrices(true);
-  } catch (e) {
-    err.value = String(e);
-  } finally {
-    pricing.value = false;
-  }
-}
+const loadPrices = () => { api.craftPrices().then((p) => (prices.value = p), () => {}); };
+let unlisten: (() => void) | undefined;
+onMounted(() => { loadPrices(); void listen("rates-changed", loadPrices).then((u) => (unlisten = u)); });
+onUnmounted(() => unlisten?.());
 
 // ---- mở món ----
 function start(it: BItem, old?: { steps: BStep[]; past: BItem[] }) {
@@ -291,7 +284,7 @@ watch(() => method.value?.kind === "instill", async (on) => {
       <section class="pane r2"><div class="rs">
         <template v-if="!method">
           <MethodList :item="item" :prices="prices" @pick="pick" />
-          <button type="button" class="lk" :disabled="pricing" @click="fetchPrices">{{ pricing ? "Đang lấy giá…" : "Lấy giá mới từ poe.ninja" }}</button>
+          <button type="button" class="lk" :disabled="!!refreshing" @click="refreshPrices">{{ refreshing ? "Đang lấy giá…" : "Lấy giá mới từ poe.ninja" }}</button>
         </template>
         <template v-else-if="method.kind === 'instill' || method.kind === 'rune'">
           <div class="h2"><button type="button" title="Chọn cách khác" @click="back">Quay lại</button><h2>{{ method.id }}</h2></div>

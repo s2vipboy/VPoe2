@@ -33,7 +33,7 @@ const ITEMS: EffectItem[] = [
 export function effectMocks(bad: boolean, empty: boolean): Record<string, (a: any) => unknown> {
   const catalog = (): EffectCatalog => {
     if (bad) throw "Chưa tải dữ liệu ExileDB. Vào Cài đặt → Dữ liệu để tải.";
-    return { items: empty ? [] : ITEMS, pricesAt: empty ? null : Math.floor(Date.now() / 1000) - 5400, warning: null };
+    return { items: empty ? [] : ITEMS, pricesAt: empty ? null : Math.floor(Date.now() / 1000) - 5400 };
   };
-  return { effect_catalog: catalog, effect_prices: catalog };
+  return { effect_catalog: catalog };
 }
