@@ -26,7 +26,7 @@ import { markNews } from "./whatsNew";
 import WhatsNew from "./components/ui/WhatsNew.vue";
 import NoticeStack, { type NoticeItem } from "./components/ui/NoticeStack.vue";
 import { gdUnseen, watchGamedata } from "./gamedata";
-import { gearView, gearViewOf, goTo, pageRequest, resolvePage, sectionOf, upgradeSlot, type Page, type Section } from "./nav";
+import { currencyView, currencyViewOf, gearView, gearViewOf, goTo, pageRequest, resolvePage, sectionOf, upgradeSlot, type Page, type Section } from "./nav";
 import { watchPanels } from "./panels";
 import { loadCharacter } from "./characterStore";
 import { buildRev, goalStats, loadSheet } from "./statsStore";
@@ -34,13 +34,13 @@ import { useVisited } from "./visited";
 
 const sections: { id: Section; label: string; icon: IconName; pages?: { id: string; label: string }[] }[] = [
   { id: "now", label: "Bây giờ", icon: "home", pages: [
-    { id: "here", label: "Nhân vật" }, { id: "skills", label: "Skill" }, { id: "tree", label: "Cây passive" }, { id: "journal", label: "Nhật ký map" },
+    { id: "here", label: "Nhân vật" }, { id: "tree", label: "Cây passive" }, { id: "journal", label: "Nhật ký map" },
   ] },
   { id: "gear", label: "Đồ", icon: "chest", pages: [
-    { id: "stash", label: "Kho" }, { id: "craft", label: "Craft" }, { id: "effects", label: "Tìm hiệu ứng" }, { id: "filter", label: "Filter & lọc kho" }, { id: "trades", label: "Mua bán" },
+    { id: "stash", label: "Kho" }, { id: "craft", label: "Craft" }, { id: "currency", label: "Currency" }, { id: "filter", label: "Filter & lọc kho" }, { id: "trades", label: "Mua bán" },
   ] },
   { id: "build", label: "Build", icon: "sword", pages: [
-    { id: "overview", label: "Tổng quan" }, { id: "skills", label: "Skill" }, { id: "tree", label: "Cây passive" },
+    { id: "overview", label: "Tổng quan" }, { id: "tree", label: "Cây passive" },
     { id: "upgrade", label: "Nâng cấp" }, { id: "library", label: "Chọn build" },
   ] },
   { id: "guide", label: "Hướng dẫn", icon: "map", pages: [{ id: "campaign", label: "Campaign" }, { id: "leveling", label: "Leveling" }, { id: "endgame", label: "Endgame" }, { id: "atlas", label: "Atlas" }] },
@@ -90,6 +90,7 @@ if (gearViewOf(localStorage.getItem(PAGE_KEY)) === "regex") gearView.value = "re
 function go(to: string, asked = true) {
   const view = asked ? gearViewOf(to) : null;
   if (view) gearView.value = view;
+  currencyView.value = (asked && currencyViewOf(to)) || currencyView.value;
   if (to.startsWith("build:upgrade:")) upgradeSlot.value = to.slice(14);
   const p = resolvePage(to, last);
   if (p) page.value = p;

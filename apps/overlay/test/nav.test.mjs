@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gearViewOf, resolvePage } from "../src/nav.ts";
+import { currencyViewOf, gearViewOf, resolvePage } from "../src/nav.ts";
 
 test("tên tab cũ → trang mới", () => {
   const cases = {
-    home: "now:here", now: "now:here", "now:journal": "now:journal", "now:tree": "now:tree", "build:gear": "build:overview", "build:stats": "build:overview", build: "build:overview", campaign: "guide:campaign", stash: "gear:stash", craft: "gear:craft",
-    regex: "gear:filter", "gear:regex": "gear:filter", "gear:effects": "gear:effects", market: "gear:trades", "gear:market": "gear:trades",
+    home: "now:here", now: "now:here", "now:journal": "now:journal", "now:tree": "now:tree", "build:gear": "build:overview", "build:stats": "build:overview", "build:skills": "build:overview", "now:skills": "now:here", build: "build:overview", campaign: "guide:campaign", stash: "gear:stash", craft: "gear:craft",
+    regex: "gear:filter", "gear:regex": "gear:filter", "gear:effects": "gear:currency", "gear:currency": "gear:currency", market: "gear:trades", "gear:market": "gear:trades",
     "gear:watch": "gear:trades", settings: "settings:general", "settings:keys": "settings:keys", "settings:game": "settings:game",
     "settings:build": "build:library", "settings:data": "settings:data", "settings:trouble": "settings:data",
     "settings:about": "settings:data",
@@ -25,6 +25,7 @@ test("đoạn Filter | Regex theo tên được yêu cầu", () => {
   assert.equal(gearViewOf("gear:regex"), "regex");
   assert.equal(gearViewOf("gear:filter"), "look");
   assert.equal(gearViewOf("gear"), null);
+  assert.deepEqual(["gear:effects", "gear:currency", "gear"].map(currencyViewOf), ["effects", "prices", null]);
 });
 
 test("tên lạ → null", () => {

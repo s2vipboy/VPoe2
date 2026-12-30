@@ -113,6 +113,11 @@ pub fn refresh(path: &Path, league: &str, limiter: &Mutex<Limiter>, types: &[&st
     refresh_older(path, league, limiter, types, FRESH_SECS, &mut |_| {})
 }
 
+/// Giá cho một lần cài filter: poe.ninja gom giá theo giờ, nên chỉ dùng lại giá chưa tới một giờ.
+pub fn refresh_hourly(path: &Path, league: &str, limiter: &Mutex<Limiter>) -> Result<(Valuables, Option<String>), String> {
+    refresh_older(path, league, limiter, &all_types(), 3600, &mut |_| {})
+}
+
 /// Nhóm chưa có hoặc đã cũ từ `max_age` giây.
 fn older<'a>(have: &Valuables, types: &[&'a str], now: u64, max_age: u64) -> Vec<&'a str> {
     types.iter().copied().filter(|ty| have.parts.get(*ty).is_none_or(|p| now.saturating_sub(p.at) >= max_age)).collect()
@@ -220,6 +225,49 @@ pub fn refresh_all(app: &AppHandle) -> Result<Refreshed, String> {
 #[tauri::command]
 pub async fn prices_refresh(app: AppHandle) -> Result<Refreshed, String> {
     tauri::async_runtime::spawn_blocking(move || refresh_all(&app)).await.map_err(|e| e.to_string())?
+}
+
+// ---------- bảng giá currency ----------
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct StackPrice {
+    /// Nhóm poe.ninja, vd "Essences".
+    pub group: &'static str,
+    pub name: String,
+    pub ex: f64,
+    /// Phần trăm đổi trong 7 ngày.
+    pub change7: Option<f64>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, PartialEq)]
+pub struct PriceList {
+    pub items: Vec<StackPrice>,
+    /// Giây Unix của nhóm cũ nhất; None = chưa có giá.
+    pub at: Option<u64>,
+}
+
+fn price_list_of(v: &Valuables, change7: impl Fn(&str) -> Option<f64>) -> PriceList {
+    let parts = || STACK_TYPES.into_iter().filter_map(|t| Some((t, v.parts.get(t).filter(|p| !p.stacks.is_empty())?)));
+    let items = parts()
+        .flat_map(|(group, p)| p.stacks.iter().map(move |(name, ex)| (group, name, *ex)))
+        .map(|(group, name, ex)| StackPrice { group, name: name.clone(), ex, change7: change7(name) })
+        .collect();
+    PriceList { items, at: parts().map(|(_, p)| p.at).min() }
+}
+
+/// Mọi giá xếp chồng của poe.ninja đã lưu. Không gọi mạng: nút lấy giá là `prices_refresh`.
+#[tauri::command]
+pub async fn price_list(app: AppHandle, state: State<'_, AppState>) -> Result<PriceList, String> {
+    let league = state.config.lock().unwrap().market_league.clone().unwrap_or_default();
+    let (path, rates) = (crate::itemfilter::values_path(&app)?, crate::prices_path(&app)?);
+    tauri::async_runtime::spawn_blocking(move || {
+        let known = trade::known_league(&league);
+        let Some(v) = load(&path).filter(|v| known.as_ref().is_none_or(|l| *l == v.league)) else { return Ok(PriceList::default()) };
+        let rates = crate::prices::load_cache(&rates).rates;
+        Ok(price_list_of(&v, |name| rates.get(crate::prices::price_id(name)?)?.change7))
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 // ---------- giá một unique ----------
@@ -445,6 +493,24 @@ mod tests {
 
     fn extra() -> FilterExtra {
         FilterExtra { build_bases: true, ..Default::default() }
+    }
+
+    #[test]
+    fn price_list_keeps_group_order_and_oldest_time() {
+        let mut v = Valuables::default();
+        let part = |at, l: &[(&str, f64)]| Part { at, stacks: l.iter().map(|(n, x)| ((*n).to_owned(), *x)).collect(), ..Default::default() };
+        v.parts.insert("Runes".into(), part(50, &[("Iron Rune", 18.0)]));
+        v.parts.insert("Currency".into(), part(90, &[("Divine Orb", 300.0)]));
+        v.parts.insert("Idols".into(), part(1, &[]));
+        v.parts.insert("UniqueWeapons".into(), Part { at: 2, ..Default::default() });
+        let l = price_list_of(&v, |n| (n == "Iron Rune").then_some(12.0));
+        assert_eq!(l.items.iter().map(|i| (i.group, i.name.as_str(), i.change7)).collect::<Vec<_>>(), [("Currency", "Divine Orb", None), ("Runes", "Iron Rune", Some(12.0))]);
+        assert_eq!(l.at, Some(50), "nhóm trống và unique không tính");
+        // Món có trên trang chợ lẫn món chỉ poe.ninja có đều phải tra ra id.
+        for n in ["Iron Rune", "Divine Orb", "Uncut Skill Gem (Level 19)", "Uul-Netol's Embrace"] {
+            assert!(crate::prices::price_id(n).is_some(), "{n}");
+        }
+        assert_eq!(price_list_of(&Valuables::default(), |_| None), PriceList::default());
     }
 
     #[test]

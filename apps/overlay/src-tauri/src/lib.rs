@@ -1710,6 +1710,7 @@ pub fn run() {
             craftsim::craft_try,
             effects::effect_catalog,
             valuables::prices_refresh,
+            valuables::price_list,
             itemfilter::filter_preview,
             hotkeys::hotkey_actions,
             hotkeys::set_hotkey,

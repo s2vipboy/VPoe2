@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.4.2
+
+31 December 2026. Install over 1.4.1, your settings stay.
+
+**Changed**
+- **Now** shows your whole character on one page: DPS, EHP and Life, Mana, Spirit with the target under each number, gear next to Resistances and Maximum Hit for every damage type, then skills with their supports, keystones and notables. Hover a passive icon to read it
+- **Build → Overview** has the same layout for your target: its numbers with yours underneath, the items you already have ticked, and missing gems and passives marked
+- Skills stand out from support gems: the skill is a white heading with its level and quality, supports hang under it in their gem color. Click any gem for its stats
+- The separate **Skill** pages are gone, everything on them is now on **Now** and **Build → Overview**
+- **Gear → Find by effect** is now **Gear → Currency**: a price list of everything poe.ninja tracks on the Currency Exchange, with search, groups, prices in Exalted and Divine and the change over 7 days. Searching by effect is the second tab
+- The item filter is always saved as **VPoe2**. Pick it once in Options → Item Filter; after that the new **Reload in game** button is enough, whatever style or strictness you choose. The page says which filter the game is using and when your choices are not installed yet
+- Installing the filter uses prices from the last hour, not the last 12 hours
+- **Build → Passive tree** compares the build with your character: nodes to allocate have a white outline, nodes to refund are pink and crossed out, nodes on the wrong Weapon Set show both colors. Red, green, blue and gold still mean Weapon Set 1, 2, 3 and shared. Click a count to zoom to those nodes. Points you allocate or refund in game are picked up from the log, and **Build only** shows the build alone
+
+**Fixed**
+- Price check now looks at Augment Sockets. An item with more sockets than its class normally has, such as an Exceptional spear with two, is compared with others that have at least as many. For other items the line is there to tick
+- The **Against this item** column in price check marked identical weapons as one line worse, because of rounding
+- Price check failed with error 400 on items whose lines match several trade filters, such as #% more Spell Damage on a Focus. Searches now stay within what the trade site allows without logging in
+- Quest rewards such as Venom Draught were drawn as passives in a corner of the tree and counted as points
+- **Uncut Skill Gem from level** in the item filter never hid anything, because the game names these gems with their level. The same mistake kept valuable uncut gems from being highlighted
+- Items in **Now** and **Build** showed the range a mod can roll, such as +(160-179) to maximum Life, instead of the value on your item. Catalyst quality is counted too
+- **Now** put your current level next to Life, Armour and DPS measured at an older level. It shows the level they belong to, and says when the loaded character is out of date, with a button to load it again
+
 ## 1.4.1
 
 27 December 2026. Install over 1.4.0, your settings stay.

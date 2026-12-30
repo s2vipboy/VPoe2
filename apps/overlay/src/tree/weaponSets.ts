@@ -4,6 +4,9 @@ import type { TreeSpec } from "../api";
 /** Màu theo set, cùng quy ước PoB2: 1 đỏ, 2 xanh lá, 3 xanh dương. Vị trí 0 không dùng (node chung). */
 export const SET_COLORS = ["", "#ff5148", "#33ff77", "#40a0ff"];
 
+/** Màu của node đã lấy: theo set, node dùng chung là vàng. */
+export const setColor = (ws: number) => SET_COLORS[ws] || "#e6c35c";
+
 /** id node → số set (1–3). Node không có trong map dùng chung cho mọi set. */
 export function setByNode(spec: Pick<TreeSpec, "weaponSets"> | null): Map<string, number> {
   const m = new Map<string, number>();

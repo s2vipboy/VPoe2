@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // Đồ → Filter (spec 30): filter NeverSink + phần VPoe2 thêm cho món từ N Exalted.
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { api, fmtEx, type BaseValue, type Config, type FilterExtra, type FilterStatus, type FilterValued } from "../../api";
 import { num } from "../../price";
+import Ago from "../ui/Ago.vue";
 import Hint from "../ui/Hint.vue";
 import Switch from "../ui/Switch.vue";
 import IconBtn from "../ui/IconBtn.vue";
@@ -12,7 +13,7 @@ import FilterPreview from "./FilterPreview.vue";
 import FilterStyles from "./FilterStyles.vue";
 
 /** `active`: trang đang thật sự mở, chỉ lúc đó mới đặt nút cài lên đầu trang. */
-defineProps<{ active: boolean; view: string }>();
+const props = defineProps<{ active: boolean; view: string }>();
 
 const STRICTNESS = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
 const STYLES = [
@@ -74,10 +75,29 @@ onMounted(() => run(async () => {
     extra.value.keep = keep;
     dirty.value = true;
   });
-  status.value = await api.filterStatus(false);
+  await readStatus();
 }));
 let off: UnlistenFn | null = null;
-onUnmounted(() => off?.());
+onUnmounted(() => { off?.(); window.removeEventListener("focus", refocus); });
+async function readStatus() {
+  status.value = await api.filterStatus(false);
+  dirty.value = !!status.value.installedFile && !status.value.applied;
+}
+/** Vừa đổi filter trong game rồi quay lại app: đọc lại filter game đang chọn. */
+const refocus = () => { if (props.active && !busy.value) void readStatus().catch(() => {}); };
+window.addEventListener("focus", refocus);
+watch(() => props.active, refocus);
+
+/** Game chỉ đọc file lúc tải lại: đã cài mà chưa bấm tải lại thì nhắc. */
+const waiting = ref(false);
+const said = ref<string | null>(null);
+const inGame = computed(() => !!status.value?.installedFile && status.value.inGame === status.value.installedFile);
+const reload = () => run(async () => {
+  said.value = null;
+  const r = await api.chatQuick("cmdReloadFilter");
+  if (r.sent) waiting.value = false;
+  said.value = r.sent ? "Đã gửi lệnh tải lại filter vào chat của game." : `Đã chép ${r.text}, dán vào ô chat trong game.`;
+});
 /** Mức, style, chặng: những thứ quyết định file NeverSink nào. */
 const pick = () => JSON.stringify([strict.value, style.value, stages.value]);
 const save = (changed = true) => run(async () => {
@@ -91,6 +111,8 @@ async function install() {
   await run(async () => {
     status.value = await api.filterInstall();
     dirty.value = false;
+    waiting.value = true;
+    said.value = null;
     applied.value = pick();
     installs.value++;
   });
@@ -144,8 +166,6 @@ const button = computed(() =>
   busy.value ? "Đang cài, khoảng 1 phút…" : !status.value?.installedFile ? "Cài filter"
     : newer.value ? `Cập nhật lên ${status.value.latestTag}` : dirty.value ? "Cài lại để áp dụng" : "Cài lại theo giá hôm nay");
 const newer = computed(() => !!status.value?.latestTag && status.value.installedTag !== status.value.latestTag);
-/** Có lựa chọn chưa cài: vừa đổi, hoặc đã từng cài mà lựa chọn hiện tại chưa có file. */
-const changed = computed(() => (status.value?.installedFile ? dirty.value : !!status.value?.installedTag));
 const shown = computed(() => bases.value.filter((b) => (b.ex ?? 0) >= (extra.value?.baseMinEx ?? 10) || key(b) === measuring.value));
 const rest = computed(() => bases.value.filter((b) => !shown.value.includes(b)));
 /** Bảng dài chia đôi thành hai cột. */
@@ -162,11 +182,16 @@ function age(at: string | null): string {
 <template>
   <div class="fp">
     <Teleport v-if="active" defer to="#page-actions">
+      <button v-if="inGame" type="button" :class="{ primary: waiting && !dirty }" title="Gửi /reloaditemfilter vào chat của game" :disabled="busy" @click="reload">Tải lại trong game</button>
       <button type="button" :class="{ primary: !status?.installedFile || dirty || newer }" :disabled="busy || !status?.dirExists" @click="install">{{ button }}</button>
     </Teleport>
 
     <Notice v-if="status && !status.dirExists" kind="error">Không thấy thư mục {{ status.dir }}. Mở game một lần để game tạo thư mục.</Notice>
     <Notice v-if="err" kind="error">{{ err }}</Notice>
+    <Notice v-if="status?.installedFile && !inGame" kind="warn"><template v-if="status.inGame">Game đang dùng <b>{{ status.inGame.replace(".filter", "").trim() }}</b>.</template> Trong game, vào Options → Item Filter, chọn <b>VPoe2</b> một lần. Từ đó đổi gì cũng chỉ cần bấm nút Tải lại trong game.</Notice>
+    <Notice v-else-if="dirty" kind="warn">Lựa chọn mới chưa có trong filter. Bấm Cài lại để áp dụng.</Notice>
+    <Notice v-else-if="waiting" kind="info">Đã ghi filter mới, giá lấy trong vòng một giờ qua. Bấm Tải lại trong game để thấy thay đổi.</Notice>
+    <Notice v-if="said" kind="info">{{ said }}</Notice>
 
     <div v-show="view === 'look'">
       <div class="pane look">
@@ -188,8 +213,8 @@ function age(at: string | null): string {
         </div>
       </div>
       <FilterStyles :model-value="style" :items="STYLES" @update:model-value="setStyle" />
-      <p v-if="status?.installedFile && !changed" class="dim">Đã cài bản {{ status.installedTag ?? "?" }}. Trong game: Options → Item Filter, chọn <b class="fn">{{ status.installedFile.replace(".filter", "") }}</b> rồi bấm nút tải lại.</p>
-      <p v-else-if="status && !changed" class="dim">Chưa cài filter nào. Chọn style rồi bấm nút cài.</p>
+      <p v-if="status?.installedFile" class="dim">Đã cài NeverSink {{ status.installedTag ?? "?" }}<template v-if="rep">, <Ago :at="new Date(rep.at * 1000).toISOString()" /></template>.</p>
+      <p v-else-if="status" class="dim">Chưa cài filter nào. Chọn style rồi bấm nút cài.</p>
     </div>
 
     <div v-if="extra" v-show="view === 'keep'" class="cols">
@@ -287,7 +312,6 @@ p { margin: var(--s2) 0 0; }
 .stages { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); padding: var(--s2) var(--s4); border-top: 1px solid var(--border-faint); }
 .stages label { display: flex; align-items: center; gap: var(--s2); }
 .stages select { width: 112px; }
-.fn { color: var(--text); }
 .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); align-items: start; }
 .stack { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
 .wide { grid-column: 1 / -1; }

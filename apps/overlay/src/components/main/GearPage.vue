@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Đồ: Kho · Craft · Tìm hiệu ứng · Filter & Regex · Mua bán. Trang nạp lười lần đầu rồi giữ trạng thái.
+// Đồ: Kho · Craft · Currency · Filter & Regex · Mua bán. Trang nạp lười lần đầu rồi giữ trạng thái.
 import { type BuildView, type ClipRead, type Incoming } from "../../api";
 import { gearView } from "../../nav";
 import { useVisited } from "../../visited";
@@ -8,7 +8,7 @@ import CraftTab from "../CraftTab.vue";
 import RegexTab from "../RegexTab.vue";
 import FilterPage from "../filter/FilterPage.vue";
 import TradesPage from "../trade/TradesPage.vue";
-import EffectsPage from "../gear/EffectsPage.vue";
+import CurrencyPage from "../gear/CurrencyPage.vue";
 import Segmented from "../ui/Segmented.vue";
 
 const props = defineProps<{ active: boolean; sub: string; build: BuildView | null; incoming: Incoming | null }>();
@@ -25,7 +25,7 @@ const seenView = useVisited(() => (props.active && props.sub === "filter" ? (gea
       v-if="seen.has('craft')" v-show="sub === 'craft'" :active="active && sub === 'craft'" :incoming="incoming"
       @ready="$emit('ready', $event)"
     />
-    <EffectsPage v-if="seen.has('effects')" v-show="sub === 'effects'" :active="active && sub === 'effects'" />
+    <CurrencyPage v-if="seen.has('currency')" v-show="sub === 'currency'" :active="active && sub === 'currency'" />
     <div v-if="seen.has('filter')" v-show="sub === 'filter'">
       <Segmented v-model="gearView" tabs class="views" :items="VIEWS" label="Phần của Filter" />
       <FilterPage v-if="seenView.has('filter')" v-show="gearView !== 'regex'" :view="gearView" :active="active && sub === 'filter' && gearView !== 'regex'" />

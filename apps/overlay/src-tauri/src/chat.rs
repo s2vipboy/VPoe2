@@ -54,7 +54,7 @@ pub fn render(line: ChatLine) -> Result<String, String> {
             match (cmd, arg) {
                 ("/invite" | "/tradewith" | "/kick" | "/hideout" | "/whois", Some(n)) if valid_name(n) => {}
                 ("/invite" | "/tradewith" | "/kick" | "/hideout" | "/whois", Some(_)) => return Err(bad_name()),
-                ("/hideout" | "/exit", None) => {}
+                ("/hideout" | "/exit" | "/reloaditemfilter", None) => {}
                 _ => return Err("Lệnh chat không được phép.".into()),
             }
             c
@@ -195,6 +195,7 @@ static STASH_REGEX: Mutex<String> = Mutex::new(String::new());
 fn quick(app: &AppHandle, id: &str) -> Result<ChatResult, String> {
     match id {
         "cmdHideout" => deliver(app, render(ChatLine::Command("/hideout".into()))?),
+        "cmdReloadFilter" => deliver(app, render(ChatLine::Command("/reloaditemfilter".into()))?),
         "cmdExit" => deliver(app, render(ChatLine::Command("/exit".into()))?),
         "cmdReply" => {
             let name = crate::tradelog::last_whisper_from().ok_or("Chưa có ai nhắn. Bật theo dõi Client.txt.")?;
@@ -303,7 +304,7 @@ mod tests {
 
     #[test]
     fn allowed_lines() {
-        for s in ["/invite Tester", "/tradewith Tester", "/kick Tester", "/hideout", "/hideout Tester", "/whois Tester", "/exit"] {
+        for s in ["/invite Tester", "/tradewith Tester", "/kick Tester", "/hideout", "/hideout Tester", "/whois Tester", "/exit", "/reloaditemfilter"] {
             assert_eq!(cmd(s).unwrap(), s);
         }
         assert_eq!(whisper("Tester", "hi there").unwrap(), "@Tester hi there");

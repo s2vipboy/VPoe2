@@ -65,7 +65,7 @@ const ROOMS: Record<string, any> = {
 
 const GATE = '[RED_TEXT_GATE_REQUIRED] {"key":"ab12","effects":["Knight: Lead the Crusade: Skills which require Glory generate 3 Glory every 2 seconds","Runemark"]}';
 const UPDATE_NOTES: Record<string, [string, string]> = {
-  app: ["ok", "1.4.1"], pob2: ["done", "0.2.23 → 0.2.24 · PoB2 0.27.0"], data: ["ok", "Patch 1.0.1"], prices: ["done", "Conquerors of Wraeclast"], filter: ["ok", "NeverSink 1.0.3"],
+  app: ["ok", "1.4.2"], pob2: ["done", "0.2.23 → 0.2.24 · PoB2 0.27.0"], data: ["ok", "Patch 1.0.1"], prices: ["done", "Conquerors of Wraeclast"], filter: ["ok", "NeverSink 1.0.3"],
 };
 async function mockUpdate(ids: string[]) {
   for (const id of ids) {
@@ -196,8 +196,8 @@ export function install(): void {
     gem_icon: (a: any) => `https://repoe-fork.github.io/poe2/${a.path}.webp`,
     craft_base: () => CRAFT_BASE,
     craft_base_route: () => ({ feasible: true, infeasibleReason: null, verdict: "craft", mustHave: [], flex: [], warnings: [], raw: null, routes: CRAFT_ROUTES }),
-    filter_status: () => ({ latestTag: "v1", publishedAt: null, installedTag: "v1", dir: "Documents", dirExists: true, installedFile: "NeverSink's filter 2 - 2-SEMI-STRICT.filter", extra: FILTER_REPORT }),
-    filter_install: () => ({ latestTag: "v1", publishedAt: null, installedTag: "v1", dir: "Documents", dirExists: true, installedFile: "NeverSink's filter 2 - 2-SEMI-STRICT.filter", extra: FILTER_REPORT }),
+    filter_status: () => ({ latestTag: "v1", publishedAt: null, installedTag: "v1", dir: "Documents", dirExists: true, installedFile: q.get("filter") === "none" ? null : "VPoe2.filter", applied: q.get("filter") !== "dirty", inGame: q.get("filter") === "other" ? "NeverSink's filter 2 - 5-UBER-STRICT (darkmode) .filter" : "VPoe2.filter", extra: FILTER_REPORT }),
+    filter_install: () => ({ latestTag: "v1", publishedAt: null, installedTag: "v1", dir: "Documents", dirExists: true, installedFile: q.get("filter") === "none" ? null : "VPoe2.filter", applied: q.get("filter") !== "dirty", inGame: q.get("filter") === "other" ? "NeverSink's filter 2 - 5-UBER-STRICT (darkmode) .filter" : "VPoe2.filter", extra: FILTER_REPORT }),
     set_filter_prefs: () => null,
     node_power: (a) => ({ stat: a.stat, base: 100, nodes: [23764, 13505, 63739, 27176, 1546, 5777, 14799, 32683, 46124, 44293].map((id, i) => ({ id: String(id), power: 9 - i * 0.7, pct: 9 - i * 0.7, allocated: false, pathDist: 2 + (i % 5) })) }),
     filter_bases: () => FILTER_BASES,

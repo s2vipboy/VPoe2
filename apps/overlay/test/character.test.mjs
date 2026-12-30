@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { compareItems, gearProgress, mainSkillOf, missingGems, sameItem, slotLabel, statRows, treeDiff, weaponSets } from "../src/character.ts";
+import { compareItems, gearProgress, mainSkillOf, missingGems, sameItem, slotLabel, statRows, weaponSets } from "../src/character.ts";
 
 const item = (slot, name, mods, x = {}) => ({ slot, node: null, rarity: "Rare", name, base: "Gold Ring", props: [], mods: mods.map((text) => ({ kind: "explicit", text })), ...x });
 
@@ -45,10 +45,6 @@ test("gem còn thiếu so trong nhóm cùng skill", () => {
   assert.equal(missingGems(goal.slice(0, 2), goal, sup).size, 0);
   assert.equal(mainSkillOf([group(["Leap"]), group(["S1", "Cyclone"], { main: true })], sup), "Cyclone");
   assert.equal(mainSkillOf([group(["Leap"])], sup), null);
-});
-
-test("cây: thiếu và thừa", () => {
-  assert.deepEqual(treeDiff([1, 2, 3], [2, 9]), { missing: [1, 3], extra: [9] });
 });
 
 test("bảng chỉ số: mục tiêu chưa đo thì lấy số trong plan, kháng thấp được đánh dấu", () => {

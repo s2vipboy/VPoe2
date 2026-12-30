@@ -2,6 +2,8 @@
 import type { TreeSpec } from "../api";
 import { vi, type TermPair } from "../terms";
 import { drawGlyphs } from "./atlasGlyphs";
+import type { Comparison, Diff } from "./compare";
+import { dropQuestNodes } from "./questNodes";
 import { edgeSet, setByNode } from "./weaponSets";
 
 export interface TNode {
@@ -73,6 +75,16 @@ async function loadAtlas(name: string): Promise<Atlas> {
   return { img, frames };
 }
 
+let skillsPromise: Promise<Atlas> | null = null;
+/** Riêng tờ icon của node đã lấy, cho các danh sách ngoài cây. */
+export function loadSkillIcons(): Promise<Atlas> {
+  if (!skillsPromise) {
+    skillsPromise = loadAtlas("skills");
+    skillsPromise.catch(() => { skillsPromise = null; });
+  }
+  return skillsPromise;
+}
+
 let assetsPromise: Promise<TreeAssets> | null = null;
 
 let treePromise: Promise<TreeJson> | null = null;
@@ -83,7 +95,7 @@ export function loadTreeJson(): Promise<TreeJson> {
     treePromise = (async () => {
       const r = await fetch("/tree/tree.json");
       if (!r.ok) throw new Error(`tree.json: HTTP ${r.status}`);
-      const tree = (await r.json()) as TreeJson;
+      const tree = dropQuestNodes((await r.json()) as TreeJson);
       // Tên còn markup kiểu "[SinisterJewelSockets|Sinister] [Jewel] Socket" → "Sinister Jewel Socket".
       for (const n of Object.values(tree.nodes)) {
         if (n.n.includes("[")) n.n = n.n.replace(/\[([^\]|]*\|)?([^\]]*)\]/g, "$2");
@@ -100,7 +112,7 @@ export function loadTreeAssets(): Promise<TreeAssets> {
     assetsPromise = (async () => {
       const [tree, skills, skillsDisabled, frame, groupBg] = await Promise.all([
         loadTreeJson(),
-        loadAtlas("skills"),
+        loadSkillIcons(),
         loadAtlas("skills-disabled"),
         loadAtlas("frame"),
         loadAtlas("group-background"),
@@ -171,6 +183,20 @@ export function classBgFrame(className: string, atlas: Atlas, ascId?: string | n
   return (n ? atlas.frames[`class${className}:Class${n}`] : undefined) ?? atlas.frames[`class${className}:Class0`] ?? null;
 }
 
+/** Chân dung class hoặc ascendancy, thu về `size` px. Không giữ tờ ảnh gốc 3000 px trong bộ nhớ. */
+export async function classPortrait(className: string, ascId: string | null, size: number): Promise<ImageBitmap | null> {
+  const base = `/tree/background-${className.toLowerCase()}`;
+  const n = ascId?.match(/(\d+)$/)?.[1] ?? "0";
+  try {
+    const meta = (await (await fetch(`${base}.json`)).json()) as { frames: Record<string, { frame: Rect }> };
+    const r = meta.frames[`class${className}:Class${n}`]?.frame ?? meta.frames[`class${className}:Class0`]?.frame;
+    if (!r) return null;
+    return await createImageBitmap(await (await fetch(`${base}.webp`)).blob(), r.x, r.y, r.w, r.h, { resizeWidth: size, resizeHeight: size, resizeQuality: "high" });
+  } catch {
+    return null;
+  }
+}
+
 // ---------- hình học ----------
 export interface VNode {
   id: string;
@@ -180,6 +206,10 @@ export interface VNode {
   /** đường kính thế giới */
   d: number;
   alloc: boolean;
+  /** vẽ sáng: node đang có. Khi so với nhân vật thì theo nhân vật, không thì theo cây đang xem. */
+  lit: boolean;
+  /** khác biệt với cây nhân vật, null = không so hoặc không cây nào lấy */
+  diff: Diff | null;
   /** Weapon Set của node đã lấy: 1–3, 0 = dùng chung */
   ws: number;
   /** cache tra icon: undefined = chưa tra, null = không có */
@@ -193,6 +223,7 @@ export interface VEdge {
   lvl: 0 | 1 | 2;
   /** Weapon Set của cạnh đã lấy (lvl 2): 1–3, 0 = dùng chung */
   ws: number;
+  diff: Diff | null;
   x0: number; y0: number; xm: number; ym: number; // bbox
 }
 export interface Scene {
@@ -231,7 +262,8 @@ function normAngle(d: number): number {
   return d;
 }
 
-export function buildScene(tree: TreeJson, spec: TreeSpec | null): Scene {
+/** `cmp`: so cây đang xem với cây nhân vật; thiếu thì vẽ riêng cây đang xem. */
+export function buildScene(tree: TreeJson, spec: TreeSpec | null, cmp: Comparison | null = null): Scene {
   const alloc = new Set((spec?.nodes ?? []).map(String));
   const sets = setByNode(spec);
   const asc = spec?.ascendancyId ?? null;
@@ -242,7 +274,7 @@ export function buildScene(tree: TreeJson, spec: TreeSpec | null): Scene {
     if (n.out.length) { linked.add(id); for (const o of n.out) linked.add(o); }
   }
   const vis = (n: TNode, id: string) =>
-    !n.h && n.k !== "mastery" && (!n.a || (asc !== null && n.a === asc)) && (linked.has(id) || alloc.has(id));
+    !n.h && n.k !== "mastery" && (!n.a || (asc !== null && n.a === asc)) && (linked.has(id) || alloc.has(id) || !!cmp?.node(id));
 
   // cụm ascendancy
   const cluster: [string, TNode][] = [];
@@ -283,7 +315,8 @@ export function buildScene(tree: TreeJson, spec: TreeSpec | null): Scene {
     pos.set(id, [x, y]);
     const d = (BASE_D[n.k] ?? 102) * (n.a ? 0.9 : 1);
     const isAlloc = alloc.has(id) || (n.k === "classStart" && classId !== null && !!n.cs?.includes(classId));
-    nodes.push({ id, n, x, y, d, alloc: isAlloc, ws: isAlloc ? sets.get(id) ?? 0 : 0 });
+    const diff = n.k === "classStart" || n.k === "ascStart" ? null : cmp?.node(id) ?? null;
+    nodes.push({ id, n, x, y, d, alloc: isAlloc, lit: diff ? diff !== "add" : isAlloc, diff, ws: isAlloc ? sets.get(id) ?? 0 : 0 });
   }
   nodes.sort((a, b) => (a.n.k === "classStart" ? 0 : 1) - (b.n.k === "classStart" ? 0 : 1));
   const allocOf = (id: string) => alloc.has(id);
@@ -315,7 +348,7 @@ export function buildScene(tree: TreeJson, spec: TreeSpec | null): Scene {
       const both = allocOf(uid) && allocOf(vid);
       const lvl = both ? (es.joined ? 2 : 1) : allocOf(uid) || allocOf(vid) ? 1 : 0;
       const e: VEdge = {
-        type: "line", x1: ux, y1: uy, x2: vx, y2: vy, cx: 0, cy: 0, r: 0, a1: 0, delta: 0, lvl, ws: lvl === 2 ? es.ws : 0,
+        type: "line", x1: ux, y1: uy, x2: vx, y2: vy, cx: 0, cy: 0, r: 0, a1: 0, delta: 0, lvl, ws: lvl === 2 ? es.ws : 0, diff: cmp?.edge(uid, vid) ?? null,
         x0: Math.min(ux, vx), y0: Math.min(uy, vy), xm: Math.max(ux, vx), ym: Math.max(uy, vy),
       };
       if (center) {
@@ -351,9 +384,9 @@ export function iconFor(vn: VNode, a: TreeAssets): NonNullable<VNode["icon"]> | 
   let res: VNode["icon"] = null;
   const i = vn.n.i;
   if (i) {
-    const atlasName = vn.alloc ? "skills" : "skillsDisabled";
-    const atlas = vn.alloc ? a.skills : a.skillsDisabled;
-    const suffix = vn.alloc ? "Active" : "Inactive";
+    const atlasName = vn.lit ? "skills" : "skillsDisabled";
+    const atlas = vn.lit ? a.skills : a.skillsDisabled;
+    const suffix = vn.lit ? "Active" : "Inactive";
     for (const p of ICON_PREFIX[vn.n.k] ?? ICON_PREFIX.normal) {
       const r = atlas.frames[`${p}${suffix}:${i}`];
       if (r) { res = { atlas: atlasName, rect: r }; break; }
@@ -364,10 +397,10 @@ export function iconFor(vn: VNode, a: TreeAssets): NonNullable<VNode["icon"]> | 
 }
 
 export function frameKey(vn: VNode): string | null {
-  const st = vn.alloc ? "Allocated" : "Unallocated";
+  const st = vn.lit ? "Allocated" : "Unallocated";
   const n = vn.n;
   switch (n.k) {
-    case "normal": return n.a ? `frame:AscendancyFrameNormal${st}` : vn.alloc ? "frame:PSSkillFrameActive" : "frame:PSSkillFrame";
+    case "normal": return n.a ? `frame:AscendancyFrameNormal${st}` : vn.lit ? "frame:PSSkillFrameActive" : "frame:PSSkillFrame";
     case "notable": return n.a ? `frame:AscendancyFrameNotable${st}` : `frame:NotableFrame${st}`;
     case "keystone": return `frame:KeystoneFrame${st}`;
     case "jewel": return `frame:JewelFrame${st}`;

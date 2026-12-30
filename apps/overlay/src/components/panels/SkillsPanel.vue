@@ -13,7 +13,7 @@ const snapshot = useSnapshot();
 <template>
   <PanelShell id="skills" title="Skill & Passive" text-mode auto-height>
     <template #actions>
-      <IconBtn icon="external" tip="Mở Build trong cửa sổ chính" @click="api.showMainTab('build:skills')" />
+      <IconBtn icon="external" tip="Mở Build trong cửa sổ chính" @click="api.showMainTab('build:overview')" />
     </template>
     <template #default="{ compact }">
       <LevelMilestone :char-level="snapshot?.state.charLevel" :allocated="snapshot?.state.allocated" :compact="compact" />

@@ -69,6 +69,7 @@ const APP: [string, string, Target][] = [
   ["Xem nhân vật của tôi", "đồ đang mặc chỉ số gem skill character", { page: "now:here" }],
   ["Mở Kho", "stash kho đồ currency", { page: "gear:stash" }],
   ["Mở Craft", "craft chế đồ", { page: "gear:craft" }],
+  ["Tra giá currency", "giá currency rune essence omen gem poe.ninja exalted divine", { page: "gear:currency" }],
   ["Tìm rune, unique theo hiệu ứng", "hiệu ứng effect rune soul core idol unique kháng", { page: "gear:effects" }],
   ["Lọc nhanh trong kho, vendor", "regex tìm kho vendor waystone", { page: "gear:regex" }],
   ["Mở Item Filter", "filter neversink lọc đồ base", { page: "gear:filter" }],

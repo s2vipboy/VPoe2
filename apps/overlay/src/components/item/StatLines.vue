@@ -14,7 +14,7 @@ const props = defineProps<{ p: Price; item: ParsedItem; mods: ModLine[] }>();
 const draft = computed(() => props.p.draft);
 
 const TAGS: Record<string, [string, string]> = {
-  equip: ["Σ", "Tính như chợ, ở Quality 20%"], pseudo: ["Σ", "Tổng các dòng cùng loại"], sum: ["Σ", "Tổng các dòng cùng loại"],
+  equip: ["Σ", "Tính như chợ, ở Quality 20%"], pseudo: ["Σ", "Tổng các dòng cùng loại"], sum: ["Σ", "Tổng các dòng cùng loại"], socket: ["◇", "Augment Socket"],
   implicit: ["I", "Implicit"], rune: ["R", "Rune"], enchant: ["E", "Enchant"], crafted: ["C", "Crafted"], desecrated: ["D", "Desecrated"], fractured: ["F", "Fractured"],
 };
 interface Line { key: string; row: FilterRow | null; text: string; badge: string; cls: string; tip: string; mod: ModLine | null; vi: StatPart[] | null }
@@ -32,7 +32,7 @@ function under(v: StatPart[] | null, r: FilterRow | null): StatPart[] | null {
 function line(r: FilterRow | null, text: string, key: string): Line {
   const t = normLine(text);
   // Rune và mod có thể cùng chữ, khác số: khớp nguyên văn trước.
-  const mod = r && ["pseudo", "equip", "sum"].includes(r.tag) ? null
+  const mod = r && ["pseudo", "equip", "socket", "sum"].includes(r.tag) ? null
     : props.mods.find((x) => x.text.includes(text)) ?? props.mods.find((x) => x.text.some((l) => normLine(l) === t)) ?? null;
   const side = mod?.side ?? (mod?.kind === "prefix" || mod?.kind === "suffix" ? mod.kind : null);
   const own = r ? TAGS[r.tag] : mod ? TAGS[mod.kind] : undefined;
@@ -48,7 +48,7 @@ const groups = computed(() => {
   const d = draft.value;
   if (!d) return [];
   const g: Line[][] = [[], [], []];
-  for (const r of d.rows) if (r.tag !== "empty") g[["equip", "pseudo"].includes(r.tag) ? 0 : ["implicit", "rune", "enchant"].includes(r.tag) ? 1 : 2].push(line(r, r.text, r.key));
+  for (const r of d.rows) if (r.tag !== "empty") g[["equip", "socket", "pseudo"].includes(r.tag) ? 0 : ["implicit", "rune", "enchant"].includes(r.tag) ? 1 : 2].push(line(r, r.text, r.key));
   d.unmatched.forEach((t, i) => g[2].push(line(null, t, `u${i}`)));
   return g.filter((x) => x.length);
 });

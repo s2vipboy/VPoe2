@@ -9,22 +9,26 @@ import Term from "./ui/Term.vue";
 import ChipRows, { type Chip } from "./ui/ChipRows.vue";
 import {
   buildScene, classBgFrame, frameKey, iconFor, kindTerm, loadAtlasTreeAssets, loadClassBackground, loadTreeAssets,
-  type Atlas, type Scene, type TreeAssets, type VNode,
+  type Atlas, type Scene, type TreeAssets, type VEdge, type VNode,
 } from "../tree/treeData";
-import { SET_COLORS, setByNode, sharedPoints } from "../tree/weaponSets";
+import { compareTrees, DIFF_COLORS, type Diff, type MyTree } from "../tree/compare";
+import { SET_COLORS, setByNode, setColor, sharedPoints } from "../tree/weaponSets";
 
 /** highlight: id node cần tô sáng (node mới của mốc level); noPower: tắt tô màu power (chế độ mốc);
- *  allocated: id node đã cộng thật theo Client.txt (vòng trắng); kind="atlas": cây Atlas. */
+ *  allocated: id node đã cộng thật theo Client.txt (vòng trắng); mine: cây nhân vật đang cộng, có thì so được với
+ *  cây đang xem (lúc đó không cần vòng trắng); kind="atlas": cây Atlas. */
 const props = defineProps<{
   specs: TreeSpec[]; highlight?: (number | string)[]; noPower?: boolean;
-  allocated?: string[]; kind?: "passive" | "atlas";
+  allocated?: string[]; mine?: MyTree | null; kind?: "passive" | "atlas";
 }>();
 const atlasMode = props.kind === "atlas";
 
-const MIN_SCALE = 0.02;
+const MIN_SCALE = 0.01;
 const MAX_SCALE = 1.5;
 
-const specIdx = ref(0);
+/** So với nhân vật thì mở sẵn cây đích (nhiều node nhất), không phải cây leveling đi kèm. */
+const firstSpec = () => (props.mine ? props.specs.reduce((best, s, i, a) => (s.nodes.length > a[best].nodes.length ? i : best), 0) : 0);
+const specIdx = ref(firstSpec());
 const spec = computed<TreeSpec | null>(() => props.specs[specIdx.value] ?? null);
 const assets = shallowRef<TreeAssets | null>(null);
 const scene = shallowRef<Scene | null>(null);
@@ -43,6 +47,8 @@ const dragging = ref(false);
 const view = { tx: 0, ty: 0, scale: 0.1 };
 let dpr = 1;
 let needFit = true;
+/** đang vừa khít, chưa ai kéo hay phóng: khung đổi cỡ (hàng chú thích hiện ra) thì canh lại */
+let fitted = false;
 let dirty = true;
 let raf = 0;
 let bgAtlas: Atlas | null = null;
@@ -50,6 +56,40 @@ let flash: { id: string; until: number } | null = null;
 let ro: ResizeObserver | null = null;
 let powerSeq = 0;
 let buildSeq = 0;
+
+// ---------- so với nhân vật ----------
+const wantCmp = ref(localStorage.getItem("tree.compare") !== "0");
+const comparing = computed(() => !atlasMode && !!props.mine && wantCmp.value);
+function setCompare(on: boolean) {
+  wantCmp.value = on;
+  localStorage.setItem("tree.compare", on ? "1" : "0");
+}
+const cmp = computed(() => (comparing.value && spec.value ? compareTrees(spec.value, props.mine!) : null));
+const DIFFS: { d: Diff; label: string }[] = [
+  { d: "keep", label: "Đã đúng" }, { d: "add", label: "Cần cộng" }, { d: "del", label: "Cần bỏ" }, { d: "set", label: "Khác Weapon Set" },
+];
+/** Đếm đúng những node đang vẽ. */
+const legend = computed(() => {
+  const nodes = scene.value?.nodes ?? [];
+  return DIFFS.map((x) => ({ ...x, n: nodes.filter((v) => v.diff === x.d).length })).filter((x) => x.n || x.d === "add" || x.d === "del");
+});
+const matched = computed(() => legend.value.every((x) => x.d === "keep" || !x.n));
+const otherAsc = computed(() => !!cmp.value && !!props.mine!.ascendancyId && props.mine!.ascendancyId !== spec.value?.ascendancyId);
+function fitDiff(d: Diff) { fitList((scene.value?.nodes ?? []).filter((v) => v.diff === d)); }
+/** Weapon Set ghi trong thẻ: set build cần, node cần bỏ thì set đang cộng. */
+const tipSet = computed(() => { const v = hover.value?.vn; return !v || !cmp.value || v.diff === "set" ? 0 : v.diff === "del" ? cmp.value.mySet(v.id) : v.ws; });
+function diffTip(v: VNode): string | null {
+  switch (v.diff) {
+    case "keep": return "Bạn đã cộng, build cũng cần";
+    case "add": return "Cần cộng: build có, bạn chưa có";
+    case "del": return "Cần bỏ: bạn đang cộng, build không có";
+    case "set": {
+      const name = (ws: number) => (ws ? `Weapon Set ${ws}` : "mọi set");
+      return `Bạn đang cộng cho ${name(cmp.value!.mySet(v.id))}, build cần cho ${name(v.ws)}`;
+    }
+    default: return null;
+  }
+}
 
 // ---------- power (PoB2 Power Report) ----------
 type PowerMode = "off" | "dps" | "ehp";
@@ -84,12 +124,19 @@ const counts = computed(() => {
 });
 
 const chips = computed(() => {
-  const list = (scene.value?.nodes ?? []).filter((v) => v.alloc && (v.n.k === "notable" || v.n.k === "keystone"));
-  list.sort((a, b) => (a.n.k === b.n.k ? a.n.n.localeCompare(b.n.n) : a.n.k === "keystone" ? -1 : 1));
+  // Đang so thì chỉ kể node phải đổi: cần cộng trước, cần bỏ sau.
+  const list = (scene.value?.nodes ?? []).filter((v) => (cmp.value ? v.diff && v.diff !== "keep" : v.alloc) && (v.n.k === "notable" || v.n.k === "keystone"));
+  const rank = (v: VNode) => (cmp.value ? DIFFS.findIndex((x) => x.d === v.diff) : 0);
+  list.sort((a, b) => rank(a) - rank(b) || (a.n.k === b.n.k ? a.n.n.localeCompare(b.n.n) : a.n.k === "keystone" ? -1 : 1));
   return list;
 });
 
-const chipItems = computed<Chip[]>(() => chips.value.map((c) => ({ id: String(c.id), name: c.n.n, keystone: c.n.k === "keystone", color: c.ws ? SET_COLORS[c.ws] : undefined, title: (c.n.s ?? []).join("\n") || undefined })));
+/** Đang so: chấm màu theo Weapon Set, viền trắng là cần cộng; node cần bỏ một màu riêng. */
+function chipColor(v: VNode): Pick<Chip, "color" | "ring"> {
+  if (!cmp.value || !v.diff) return { color: v.ws ? SET_COLORS[v.ws] : undefined };
+  return v.diff === "del" ? { color: DIFF_COLORS.del } : { color: setColor(v.ws), ring: v.diff === "add" ? DIFF_COLORS.add : setColor(cmp.value.mySet(v.id)) };
+}
+const chipItems = computed<Chip[]>(() => chips.value.map((c) => ({ id: String(c.id), name: c.n.n, keystone: c.n.k === "keystone", ...chipColor(c), title: (c.n.s ?? []).join("\n") || undefined })));
 const topItems = computed<Chip[]>(() => powerTop.value.map((x) => {
   const far = powerMap.value.get(x.v.id)?.pathDist;
   return { id: String(x.v.id), name: x.v.n.n, keystone: x.v.n.k === "keystone", note: `+${x.pct.toFixed(1)}%${far != null ? `, cách ${far} điểm` : ""}` };
@@ -192,13 +239,13 @@ function powerTip(vn: VNode): string | null {
 }
 
 // ---------- dựng scene ----------
-async function rebuild() {
+async function rebuild(keepView = false) {
   const a = assets.value;
   if (!a) return;
   const seq = ++buildSeq;
-  const sc = buildScene(a.tree, spec.value);
+  const sc = buildScene(a.tree, spec.value, cmp.value);
   // Cây Atlas chỉ đổi node đã cộng: giữ nguyên khung đang xem.
-  if (!atlasMode || !scene.value) needFit = true;
+  if (fitted || !atlasMode && !keepView || !scene.value) needFit = true;
   scene.value = sc;
   bgAtlas = null;
   hover.value = null;
@@ -211,12 +258,15 @@ async function rebuild() {
 }
 
 watch(() => props.specs, () => {
-  if (specIdx.value >= props.specs.length) specIdx.value = 0;
+  if (props.mine || specIdx.value >= props.specs.length) specIdx.value = firstSpec();
   clearPower();
   if (powerMode.value !== "off") void loadPower();
   void rebuild();
 });
 watch(specIdx, () => void rebuild());
+watch(() => !!props.mine, (on) => { if (on) specIdx.value = firstSpec(); });
+// Cộng hay hoàn điểm trong game, hoặc bật tắt so sánh: chỗ đang xem đứng yên.
+watch(cmp, () => void rebuild(true));
 
 // ---------- khung nhìn ----------
 function clampScale(s: number) { return Math.min(MAX_SCALE, Math.max(MIN_SCALE, s)); }
@@ -224,9 +274,10 @@ function clampScale(s: number) { return Math.min(MAX_SCALE, Math.max(MIN_SCALE, 
 function fit() {
   const sc = scene.value;
   if (!sc || wRef.value <= 0 || hRef.value <= 0) return;
-  let list = atlasMode ? [] : sc.nodes.filter((v) => v.alloc && v.n.k !== "classStart");
+  let list = atlasMode ? [] : sc.nodes.filter((v) => (v.alloc || v.diff) && v.n.k !== "classStart");
   if (!list.length) list = sc.nodes;
   fitList(list);
+  fitted = true;
 }
 
 function fitList(list: VNode[]) {
@@ -243,6 +294,7 @@ function fitList(list: VNode[]) {
   view.ty = hRef.value / 2 - ((y0 + y1) / 2) * view.scale;
   hover.value = null;
   needFit = false;
+  fitted = false;
   markDirty();
 }
 
@@ -256,11 +308,13 @@ function resize() {
   hRef.value = h;
   cv.width = Math.max(1, Math.round(w * dpr));
   cv.height = Math.max(1, Math.round(h * dpr));
+  if (fitted) needFit = true;
   markDirty();
 }
 
 /** `pin`: mở luôn thẻ của node (bấm bằng bàn phím, không rê chuột được). */
 function focusNode(v: VNode, pin = false) {
+  fitted = false;
   view.scale = 0.35;
   view.tx = wRef.value / 2 - v.x * view.scale;
   view.ty = hRef.value / 2 - v.y * view.scale;
@@ -337,11 +391,20 @@ function draw() {
     { lvl: 1, ws: 0, color: "#6b5a3a", w: 9 },
     { lvl: 2, ws: 0, color: "#c8a85c", w: 14 },
     ...[1, 2, 3].map((ws) => ({ lvl: 2, ws, color: SET_COLORS[ws], w: 14 })),
+  ].map((l) => ({ ...l, of: (e: VEdge) => e.lvl === l.lvl && e.ws === l.ws, min: 1, dash: false, dim: 1 }));
+  // So với nhân vật: màu luôn là Weapon Set. Đường đã đúng chìm xuống, đường cần cộng có viền trắng, đường cần bỏ là nét đứt.
+  const bySet = (d: Diff, w: number, min: number, dim: number) => [0, 1, 2, 3].map((ws) => ({ of: (e: VEdge) => e.diff === d && e.ws === ws, color: setColor(ws), w, min, dash: false, dim }));
+  const byDiff = [
+    { of: (e: VEdge) => !e.diff, color: "#3a342c", w: 6, min: 1, dash: false, dim: 1 },
+    ...bySet("keep", 11, 1.2, 0.6),
+    { of: (e: VEdge) => e.diff === "del", color: DIFF_COLORS.del, w: 14, min: 1.8, dash: true, dim: 1 },
+    { of: (e: VEdge) => e.diff === "add", color: DIFF_COLORS.add, w: 34, min: 5, dash: false, dim: 1 },
+    ...bySet("add", 18, 2.6, 1),
   ];
-  for (const l of levels) {
+  for (const l of cmp.value ? byDiff : levels) {
     ctx.beginPath();
     for (const e of sc.edges) {
-      if (e.lvl !== l.lvl || e.ws !== l.ws) continue;
+      if (!l.of(e)) continue;
       if (e.xm < vx0 || e.x0 > vx1 || e.ym < vy0 || e.y0 > vy1) continue;
       if (e.type === "line") {
         ctx.moveTo(e.x1, e.y1);
@@ -352,9 +415,13 @@ function draw() {
       }
     }
     ctx.strokeStyle = l.color;
-    ctx.lineWidth = Math.max(l.w, minW);
+    ctx.lineWidth = Math.max(l.w, l.min * minW);
+    ctx.globalAlpha = l.dim;
+    ctx.setLineDash(l.dash ? [Math.max(30, 5 * minW), Math.max(22, 4 * minW)] : []);
     ctx.stroke();
   }
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
 
   // node
   for (const v of sc.nodes) {
@@ -362,13 +429,14 @@ function draw() {
     if (v.x + half < vx0 || v.x - half > vx1 || v.y + half < vy0 || v.y - half > vy1) continue;
     const px = v.d * scale;
     if (px < 6) {
-      ctx.fillStyle = v.ws ? SET_COLORS[v.ws] : v.alloc ? "#e6c35c" : "#5a5040";
+      if (v.diff && v.diff !== "keep") continue; // vẽ sau, đè lên trên
+      ctx.fillStyle = v.alloc ? setColor(v.ws) : "#5a5040";
       ctx.beginPath();
       ctx.arc(v.x, v.y, Math.max(v.d * 0.3, 1.5 / scale), 0, Math.PI * 2);
       ctx.fill();
       continue;
     }
-    ctx.globalAlpha = v.alloc ? 1 : 0.7;
+    ctx.globalAlpha = v.lit || v.diff ? 1 : 0.7;
     if (v.n.k === "classStart") {
       ctx.globalAlpha = 1;
       continue; // đã vẽ trong vòng trung tâm
@@ -388,7 +456,7 @@ function draw() {
         ctx.drawImage(atlas.img, ic.rect.x, ic.rect.y, ic.rect.w, ic.rect.h, v.x - s / 2, v.y - s / 2, s, s);
       }
     } else {
-      ctx.fillStyle = v.alloc ? "#8a7340" : "#3a342c";
+      ctx.fillStyle = v.lit ? "#8a7340" : "#3a342c";
       ctx.beginPath();
       ctx.arc(v.x, v.y, v.d * 0.36, 0, Math.PI * 2);
       ctx.fill();
@@ -400,7 +468,7 @@ function draw() {
       const fw = fr.w * k, fh = fr.h * k;
       ctx.drawImage(as.frame.img, fr.x, fr.y, fr.w, fr.h, v.x - fw / 2, v.y - fh / 2, fw, fh);
     }
-    if (v.ws) {
+    if (v.ws && (!v.diff || v.diff === "keep")) {
       ctx.strokeStyle = SET_COLORS[v.ws];
       ctx.lineWidth = Math.max(10, 2 / scale);
       ctx.beginPath();
@@ -408,6 +476,42 @@ function draw() {
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
+  }
+
+  // node phải đổi. Cần cộng: vòng màu của set, viền trắng ngoài. Cần bỏ: gạch chéo. Khác set: nửa trái là set đang cộng, nửa phải là set build cần.
+  if (cmp.value) {
+    for (const v of sc.nodes) {
+      if (!v.diff || v.diff === "keep") continue;
+      if (v.x < vx0 - 100 || v.x > vx1 + 100 || v.y < vy0 - 100 || v.y > vy1 + 100) continue;
+      const far = v.d * scale < 6;
+      const r = far ? Math.max(v.d * 0.4, 2.6 / scale) : v.d * 0.54;
+      const lw = Math.max(12, (far ? 1.5 : 2.5) / scale);
+      ctx.lineWidth = lw;
+      if (v.diff === "del") {
+        ctx.strokeStyle = DIFF_COLORS.del;
+        ctx.beginPath();
+        const k = r * Math.SQRT1_2;
+        ctx.moveTo(v.x - k, v.y + k);
+        ctx.lineTo(v.x + k, v.y - k);
+        if (far) { ctx.moveTo(v.x - k, v.y - k); ctx.lineTo(v.x + k, v.y + k); }
+        else { ctx.moveTo(v.x + r, v.y); ctx.arc(v.x, v.y, r, 0, Math.PI * 2); }
+        ctx.stroke();
+        continue;
+      }
+      // viền trắng: đĩa (xa) hoặc vòng ngoài (gần), rồi tới màu của set
+      ctx.fillStyle = ctx.strokeStyle = DIFF_COLORS.add;
+      ctx.beginPath();
+      ctx.arc(v.x, v.y, far ? r + 1.4 / scale : r + lw, 0, Math.PI * 2);
+      if (far) ctx.fill(); else ctx.stroke();
+      const halves = v.diff === "set" ? [cmp.value.mySet(v.id), v.ws] : [v.ws];
+      halves.forEach((ws, i) => {
+        const a0 = halves.length === 1 ? 0 : i ? -Math.PI / 2 : Math.PI / 2;
+        ctx.fillStyle = ctx.strokeStyle = setColor(ws);
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, r, a0, a0 + (halves.length === 1 ? 2 : 1) * Math.PI);
+        if (far) ctx.fill(); else ctx.stroke();
+      });
+    }
   }
 
   // power: vòng xanh (lấy thêm có lợi) / đỏ nhạt (bất lợi); node đã lấy vô dụng → viền đỏ
@@ -442,9 +546,9 @@ function draw() {
     }
   }
 
-  // đã cộng thật (theo Client.txt): vòng trắng
-  if (realSet.value.size) {
-    ctx.strokeStyle = "#fff";
+  // đã cộng thật (theo Client.txt): cây passive dùng vòng xám, vì viền trắng ở đó nghĩa là cần cộng
+  if (realSet.value.size && !props.mine) {
+    ctx.strokeStyle = atlasMode ? "#fff" : "#9aa3a8";
     ctx.lineWidth = Math.max(5, 2 / scale);
     for (const v of sc.nodes) {
       if (!isReal(v)) continue;
@@ -511,6 +615,7 @@ function onWheel(ev: WheelEvent) {
   view.tx = x - (x - view.tx) * f;
   view.ty = y - (y - view.ty) * f;
   view.scale = ns;
+  fitted = false;
   hoverAt(x, y);
   markDirty();
 }
@@ -548,6 +653,7 @@ function onMove(ev: PointerEvent) {
     if (moved) {
       view.tx += p.x - lastX;
       view.ty += p.y - lastY;
+      fitted = false;
       markDirty();
     }
     lastX = p.x;
@@ -664,11 +770,20 @@ onUnmounted(() => {
         <span class="find">
           <input :value="query" type="text" class="srch" placeholder="Tìm node" aria-label="Tìm node theo tên hoặc chỉ số" @input="query = ($event.target as HTMLInputElement).value" />
           <span v-if="query.trim().length >= 2" class="dim">{{ matches.length }} kết quả</span>
+          <span v-if="mine && !atlasMode" class="pw" role="group" aria-label="Màu của cây">
+            <button type="button" class="pwb" :class="{ on: comparing }" :aria-pressed="comparing" @click="setCompare(true)">So với nhân vật</button>
+            <button type="button" class="pwb" :class="{ on: !comparing }" :aria-pressed="!comparing" @click="setCompare(false)">Chỉ build</button>
+          </span>
           <span v-if="!noPower && !atlasMode" class="pw" role="group" aria-label="Tô màu node theo sức mạnh">
             <span class="dim">Tô màu</span>
             <button v-for="m in (['off', 'dps', 'ehp'] as const)" :key="m" type="button" class="pwb" :class="{ on: powerMode === m }" :aria-pressed="powerMode === m" :disabled="powerBusy" @click="setPower(m)">{{ m === 'off' ? 'Tắt' : m.toUpperCase() }}</button>
           </span>
         </span>
+        <div v-if="cmp" class="lg">
+          <button v-for="x in legend" :key="x.d" type="button" :disabled="!x.n" title="Phóng tới các node này" @click="fitDiff(x.d)"><i :class="x.d" :style="{ '--c': DIFF_COLORS[x.d] }" />{{ x.label }} <b>{{ x.n }}</b></button>
+          <span v-if="matched" class="ok">Cây của bạn đã khớp mục tiêu.</span>
+          <span v-if="otherAsc" class="amber">Nhân vật đang ở Ascendancy khác, phần đó không vẽ ở đây.</span>
+        </div>
       </div>
       <div v-if="powerBusy" class="dim">PoB2 đang tính sức mạnh 4400 node… ~8 giây</div>
       <div v-else-if="powerErr" class="error">Không tính được sức mạnh node: {{ powerErr }}</div>
@@ -704,8 +819,10 @@ onUnmounted(() => {
           <div class="dim">{{ hover.vn.n.vShort ? "Chọn một (nguồn chưa ghi đủ):" : "Chọn một:" }}</div>
           <ul class="tc"><li v-for="c in hover.vn.n.v" :key="c.id" class="ts"><b v-if="c.n && c.n !== c.s[0]">{{ c.n }}: </b>{{ c.s.map(cleanStat).join(", ") }}</li></ul>
         </template>
-        <div v-if="isReal(hover.vn)" class="ta">Bạn đã cộng</div>
-        <div v-if="hover.vn.alloc && hover.vn.n.k !== 'classStart'" class="ta"><Term en="Allocated" /><span v-if="hover.vn.ws" :style="{ color: SET_COLORS[hover.vn.ws] }"> · Weapon Set {{ hover.vn.ws }}</span></div>
+        <div v-if="diffTip(hover.vn)" class="ta" :style="{ color: DIFF_COLORS[hover.vn.diff!] }">{{ diffTip(hover.vn) }}</div>
+        <div v-else-if="isReal(hover.vn)" class="ta">Bạn đã cộng</div>
+        <div v-if="cmp && tipSet" :style="{ color: SET_COLORS[tipSet] }">Weapon Set {{ tipSet }}</div>
+        <div v-if="!cmp && hover.vn.alloc && hover.vn.n.k !== 'classStart'" class="ta"><Term en="Allocated" /><span v-if="hover.vn.ws" :style="{ color: SET_COLORS[hover.vn.ws] }"> · Weapon Set {{ hover.vn.ws }}</span></div>
         <div v-if="powerTip(hover.vn)" class="tp">{{ powerTip(hover.vn) }}</div>
         <div v-if="hasCard && !hover.pin" class="dim">Bấm vào node để xem giải thích từ khoá</div>
       </div>
@@ -719,8 +836,17 @@ onUnmounted(() => {
 .stat { white-space: nowrap; }
 .ws { display: inline-flex; align-items: center; gap: var(--s1); }
 .ws i { width: 8px; height: 8px; border-radius: 50%; }
-.find { flex: 1 1 260px; display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); min-width: 0; }
-.srch { flex: 1 1 90px; min-width: 70px; max-width: 190px; }
+.lg { flex: 1 0 100%; display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2); }
+.lg button { display: inline-flex; align-items: center; gap: 6px; padding: 0 var(--s2); font-weight: 400; background: transparent; border-color: transparent; color: var(--text); }
+.lg button:hover:not(:disabled) { background: var(--raise); }
+.lg i { box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--c); }
+.lg i.keep { background: var(--c); opacity: 0.75; border: 0; width: 10px; height: 10px; }
+.lg i.add { border-width: 2px; background: radial-gradient(#e6c35c 55%, transparent 60%); }
+.lg i.set { border-width: 2px; border-color: #fff; background: linear-gradient(90deg, #ff5148 50%, #33ff77 50%); }
+.lg i.del { background: linear-gradient(135deg, transparent 40%, var(--c) 40% 60%, transparent 60%); }
+.amber { color: var(--amber); }
+.find { flex: 1 1 260px; display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); min-width: min-content; }
+.srch { flex: 1 1 90px; width: 90px; min-width: 70px; max-width: 190px; }
 .specsel { max-width: 200px; }
 .fitb { position: absolute; z-index: 4; top: var(--s2); right: var(--s2); }
 .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 1px solid var(--shade); border-radius: var(--radius); background: #0b0907; }
@@ -739,7 +865,7 @@ canvas.grab { cursor: grabbing; }
 .ts { color: #8fb4ff; font-size: var(--fs); }
 .tv { color: var(--text); font-size: var(--fs); margin: 0 0 3px; }
 .pw { flex: none; display: inline-flex; align-items: center; gap: 2px; }
-.pwb { padding: 0 var(--s2); font-weight: 400; background: transparent; border: 1px solid transparent; color: var(--dim); }
+.pwb { white-space: nowrap; padding: 0 var(--s2); font-weight: 400; background: transparent; border: 1px solid transparent; color: var(--dim); }
 .pwb:hover { background: var(--raise); }
 .pwb.on { background: var(--up); color: var(--text); border-color: var(--border-soft); }
 .tp { margin-top: 3px; color: #7fe08f; font-size: var(--fs); }

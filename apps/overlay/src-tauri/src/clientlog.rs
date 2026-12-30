@@ -22,6 +22,9 @@ pub struct LogState {
     pub level_at: Option<String>,
     /// Id node passive đang cộng (phát lại từ dòng allocate/unallocate), không gồm Atlas và cây Genesis.
     pub allocated: Vec<String>,
+    /// Id node → lần cộng (`+`) hay hoàn (`-`) gần nhất kèm giờ máy, vd `-2026/12/28 17:05:59`. Game không ghi dòng nào khi
+    /// người chơi huỷ thao tác, nên chỉ dùng để cập nhật nhân vật bằng những lần sau lúc nạp.
+    pub passive_last: BTreeMap<String, String>,
     pub atlas_allocated: Vec<String>,
     /// Loại điểm ("Passive", "Atlas"…) → tổng đã nhận.
     pub points_received: BTreeMap<String, u32>,
@@ -246,7 +249,7 @@ impl LogParser {
         } else if let Some(msg) = body.strip_prefix(": ") {
             self.system_message(msg, &ts);
         } else if let Some(rest) = body.strip_prefix("Successfully ") {
-            self.passive(rest);
+            self.passive(rest, &ts);
         }
     }
 
@@ -395,6 +398,7 @@ impl LogParser {
                 return;
             }
             st.allocated.clear();
+            st.passive_last.clear();
             // Atlas và cây Genesis dùng chung cả league, điểm còn lại là của từng nhân vật.
             st.points_received.retain(|k, _| k.starts_with("Atlas") || k.starts_with("Genesis"));
         }
@@ -420,7 +424,7 @@ impl LogParser {
     }
 
     /// `allocated passive skill id: X, name: Y` / `unallocated passive skill id: …`
-    fn passive(&mut self, rest: &str) {
+    fn passive(&mut self, rest: &str, ts: &str) {
         let (on, rest) = if let Some(r) = rest.strip_prefix("allocated passive skill id: ") {
             (true, r)
         } else if let Some(r) = rest.strip_prefix("unallocated passive skill id: ") {
@@ -433,7 +437,11 @@ impl LogParser {
             return;
         }
         let st = &mut self.state;
-        let list = if id.starts_with("Atlas") { &mut st.atlas_allocated } else { &mut st.allocated };
+        let atlas = id.starts_with("Atlas");
+        if !atlas {
+            st.passive_last.insert(id.to_owned(), format!("{}{ts}", if on { '+' } else { '-' }));
+        }
+        let list = if atlas { &mut st.atlas_allocated } else { &mut st.allocated };
         list.retain(|x| x != id);
         if on {
             list.push(id.to_owned());
@@ -932,6 +940,10 @@ garbage line without anything\r\n\
         p.feed_line(&line("03:00:00", ": You have received a Passive Skill Point."));
         p.feed_line(&line("03:00:00", ": You have received 2 Weapon Set Passive Skill Points."));
         assert_eq!(p.state.allocated, ["str2"]);
+        // Lần gần nhất của từng node kèm giờ; node Atlas không lẫn vào đây.
+        alloc(&mut p, false, "AtlasAbyssSmall9");
+        let last: Vec<_> = p.state.passive_last.iter().map(|(k, v)| (k.as_str(), &v[..1], v.len())).collect();
+        assert_eq!(last, [("str1", "-", 20), ("str2", "+", 20)]);
         assert_eq!(p.state.atlas_allocated, ["AtlasAbyssSmall5"]);
         assert_eq!(p.state.points_received.get("Passive"), Some(&3));
         assert_eq!(p.state.points_received.get("Weapon Set Passive"), Some(&2));
@@ -943,7 +955,7 @@ garbage line without anything\r\n\
         p.feed_line(&line("03:02:00", "[SCENE] Set Source [(unknown)]"));
         p.feed_line(&line("03:03:00", ": Alt (Witch) is now level 2"));
         assert_eq!(p.state.char_name.as_deref(), Some("Alt"));
-        assert!(p.state.allocated.is_empty());
+        assert!(p.state.allocated.is_empty() && p.state.passive_last.is_empty());
         assert_eq!(p.state.atlas_allocated.len(), 1);
         assert_eq!(p.state.points_received, BTreeMap::from([("Atlas Passive".to_owned(), 3)]));
     }

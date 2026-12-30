@@ -43,13 +43,16 @@ pub fn filter_file_name(strictness: u8, style: &str) -> Result<String, String> {
 /// AreaLevel của ba chặng tự chặt dần: Campaign, map tier 1–10, map tier 11+.
 const STAGES: [(u32, Option<u32>); 3] = [(1, Some(64)), (65, Some(74)), (75, None)];
 
-/// Tên file sẽ cài: một mức như NeverSink, hoặc `… - AUTO[ (style) ].filter` khi tự chặt dần.
-fn installed_name(strictness: u8, style: &str, stages: Option<[u8; 3]>) -> Result<String, String> {
-    let Some(stages) = stages else { return filter_file_name(strictness, style) };
-    if stages.iter().any(|s| usize::from(*s) >= STRICTNESS.len()) {
+/// Luôn một tên: game giữ nguyên lựa chọn khi đổi mức hay style, chỉ cần tải lại.
+const OUT_FILE: &str = "VPoe2.filter";
+
+/// Mức, style và ba chặng có hợp lệ không.
+fn check_pick(strictness: u8, style: &str, stages: Option<[u8; 3]>) -> Result<(), String> {
+    filter_file_name(strictness, style)?;
+    if stages.is_some_and(|l| l.iter().any(|s| usize::from(*s) >= STRICTNESS.len())) {
         return Err("strictness ngoài 0–6".into());
     }
-    Ok(filter_file_name(0, style)?.replace(STRICTNESS[0], "AUTO"))
+    Ok(())
 }
 
 /// Đường dẫn trong repo: file gốc, hoặc `(STYLE) TÊN/<tên file>`.
@@ -95,6 +98,10 @@ pub struct FilterStatus {
     pub dir: String,
     pub dir_exists: bool,
     pub installed_file: Option<String>,
+    /// File đã cài đúng với lựa chọn hiện tại.
+    pub applied: bool,
+    /// Filter đang chọn trong game (Options → Item Filter), theo file cấu hình của game.
+    pub in_game: Option<String>,
     pub extra: Option<Installed>,
 }
 
@@ -183,25 +190,35 @@ struct Snapshot {
     style: String,
     installed_tag: Option<String>,
     stages: Option<[u8; 3]>,
+    /// Mọi lựa chọn quyết định nội dung file, để biết bản đã cài còn đúng không.
+    prefs: String,
 }
 
 fn config_snapshot(app: &AppHandle) -> Snapshot {
     let st = app.state::<AppState>();
     let c = st.config.lock().unwrap();
-    Snapshot { strict: c.filter_strictness, style: c.filter_style.clone(), installed_tag: c.filter_installed_tag.clone(), stages: c.filter_stages }
+    let prefs = serde_json::to_string(&(c.filter_strictness, &c.filter_style, c.filter_stages, &c.filter_extra)).unwrap_or_default();
+    Snapshot { strict: c.filter_strictness, style: c.filter_style.clone(), installed_tag: c.filter_installed_tag.clone(), stages: c.filter_stages, prefs }
+}
+
+/// Dòng `item_filter=` trong file cấu hình của game (chỉ đọc).
+fn chosen_filter(ini: &str) -> Option<String> {
+    ini.lines().find_map(|l| l.trim().strip_prefix("item_filter=")).map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned)
 }
 
 fn build_status(app: &AppHandle, rel: Option<&ReleaseCache>) -> Result<FilterStatus, String> {
     let dir = game_dir(app)?;
-    let Snapshot { strict, style, installed_tag, stages } = config_snapshot(app);
-    let installed_file = installed_name(strict, &style, stages).ok().filter(|n| dir.join(n).is_file());
+    let Snapshot { installed_tag, prefs, .. } = config_snapshot(app);
+    let mark = std::fs::read_to_string(local_file(app, MARK_FILE)?).unwrap_or_default();
     Ok(FilterStatus {
         latest_tag: rel.map(|r| r.tag.clone()),
         published_at: rel.map(|r| r.published_at.clone()),
         installed_tag,
         dir_exists: dir.is_dir(),
         dir: dir.to_string_lossy().into_owned(),
-        installed_file,
+        installed_file: dir.join(OUT_FILE).is_file().then(|| OUT_FILE.to_owned()),
+        applied: mark.lines().nth(1) == Some(prefs.as_str()),
+        in_game: std::fs::read(dir.join(GAME_INI)).ok().and_then(|b| chosen_filter(&String::from_utf8_lossy(&b))),
         extra: load_report(app),
     })
 }
@@ -212,8 +229,9 @@ fn status_blocking(app: &AppHandle, force: bool) -> Result<FilterStatus, String>
     build_status(app, rel.as_ref())
 }
 
-/// Dấu của file app ghi lần trước, để biết file đang có là của app hay của người chơi.
+/// Dòng 1: dấu của file app ghi lần trước, để biết file đang có là của app hay của người chơi. Dòng 2: lựa chọn lúc đó.
 const MARK_FILE: &str = "filter-installed.txt";
+const GAME_INI: &str = "poe2_production_Config.ini";
 
 fn mark_of(body: &[u8]) -> String {
     // FNV-1a: chỉ để so giống nhau, không cần chống giả.
@@ -224,16 +242,13 @@ fn mark_of(body: &[u8]) -> String {
 /// File cùng tên mà không phải bản app vừa ghi (người chơi tự tải hoặc đã sửa) → giữ lại thành `<tên>.bak`.
 fn keep_edited(dir: &Path, name: &str, mark: &Path) {
     let Ok(old) = std::fs::read(dir.join(name)) else { return };
-    if std::fs::read_to_string(mark).ok().as_deref().map(str::trim) != Some(mark_of(&old).as_str()) {
+    if std::fs::read_to_string(mark).ok().as_deref().and_then(|t| t.lines().next()) != Some(mark_of(&old).as_str()) {
         let _ = std::fs::write(dir.join(format!("{name}.bak")), old);
     }
 }
 
-/// Ghi `<tên>.part` rồi đổi tên; chỉ nhận tên bắt đầu bằng `NeverSink's filter 2 - `.
+/// Ghi `<tên>.part` rồi đổi tên, để game không bao giờ đọc phải file dở.
 fn write_filter(dir: &Path, name: &str, body: &[u8]) -> Result<(), String> {
-    if !name.starts_with(FILE_PREFIX) || name.contains(['/', '\\']) {
-        return Err("tên file không hợp lệ".into());
-    }
     if !dir.is_dir() {
         return Err(format!("Không thấy thư mục {} — mở game một lần để tạo, rồi thử lại.", dir.display()));
     }
@@ -278,8 +293,8 @@ fn install_blocking(app: &AppHandle) -> Result<FilterStatus, String> {
     if !dir.is_dir() {
         return Err(format!("Không thấy thư mục {} — mở game một lần để tạo, rồi thử lại.", dir.display()));
     }
-    let Snapshot { strict, style, stages, .. } = config_snapshot(app);
-    let name = installed_name(strict, &style, stages)?;
+    let Snapshot { strict, style, stages, prefs, .. } = config_snapshot(app);
+    let name = OUT_FILE;
     let rel = latest_release(app, true)?;
     let mut body = match stages {
         Some(s) => download_merged(&rel.tag, s, &style)?,
@@ -292,11 +307,11 @@ fn install_blocking(app: &AppHandle) -> Result<FilterStatus, String> {
     };
     let report = local_file(app, REPORT_FILE)?;
     let mark = local_file(app, MARK_FILE)?;
-    keep_edited(&dir, &name, &mark);
+    keep_edited(&dir, name, &mark);
     if extra.on {
         let src = String::from_utf8(body).map_err(|_| "file filter tải về không đọc được")?;
         let (vals, price_error) = if extra.unique || extra.currency {
-            match valuables::refresh(&local_file(app, VALUES_FILE)?, &league, &limiter, &valuables::all_types()) {
+            match valuables::refresh_hourly(&local_file(app, VALUES_FILE)?, &league, &limiter) {
                 Ok((v, warn)) => (Some(v), warn),
                 Err(e) => (None, Some(e)),
             }
@@ -308,13 +323,13 @@ fn install_blocking(app: &AppHandle) -> Result<FilterStatus, String> {
         let (out, rep) = filterextra::inject(&src, &items, &(&extra).into());
         body = out.into_bytes();
         let done = Installed { at: now_secs(), tag: rel.tag.clone(), min_ex: extra.min_ex, report: rep, price_error };
-        write_filter(&dir, &name, &body)?;
+        write_filter(&dir, name, &body)?;
         crate::config::write_atomic(&report, serde_json::to_string(&done).map_err(|e| e.to_string())?)?;
     } else {
-        write_filter(&dir, &name, &body)?;
+        write_filter(&dir, name, &body)?;
         let _ = std::fs::remove_file(&report);
     }
-    let _ = crate::config::write_atomic(&mark, mark_of(&body));
+    let _ = crate::config::write_atomic(&mark, format!("{}\n{prefs}\n", mark_of(&body)));
     {
         let st = app.state::<AppState>();
         let mut c = st.config.lock().unwrap();
@@ -348,8 +363,7 @@ pub fn set_filter_prefs(
     stages: Option<[u8; 3]>,
     state: State<AppState>,
 ) -> Result<(), String> {
-    filter_file_name(strictness, &style)?;
-    installed_name(strictness, &style, stages)?;
+    check_pick(strictness, &style, stages)?;
     if [extra.min_ex, extra.base_min_ex].iter().any(|x| !x.is_finite() || *x < 0.1) {
         return Err("Ngưỡng phải từ 0.1 Exalted".into());
     }
@@ -447,8 +461,8 @@ const SAMPLES: [Sample; 16] = [
     Sample { base: "Orb of Augmentation", ..PLAIN },
     Sample { base: "Desert Rune", class: "Augment", ..PLAIN },
     Sample { base: "Omen of Whittling", class: "Omen", ..PLAIN },
-    Sample { base: "Uncut Skill Gem", class: "Uncut Skill Gems", gem: 10, ..PLAIN },
-    Sample { base: "Uncut Skill Gem", class: "Uncut Skill Gems", gem: 19, ..PLAIN },
+    Sample { base: "Uncut Skill Gem (Level 17)", class: "Uncut Skill Gems", gem: 17, ..PLAIN },
+    Sample { base: "Uncut Skill Gem (Level 19)", class: "Uncut Skill Gems", gem: 19, ..PLAIN },
     Sample { base: "Heavy Belt", class: "Belts", rarity: "Unique", size: (2, 1), ..PLAIN },
     Sample { base: "Crude Bow", class: "Bows", rarity: "Rare", size: (2, 4), ..PLAIN },
     Sample { base: "Rusted Greathelm", class: "Helmets", rarity: "Rare", size: (2, 2), defence: [1, 0, 0], ..PLAIN },
@@ -515,11 +529,7 @@ fn preview(src: &str, area: u32) -> Vec<PreviewItem> {
                 (_, "Uncut Skill Gems") => "27 162 155",
                 _ => "200 200 200",
             };
-            let label = match (s.gem, s.base) {
-                (0, "Gold") => format!("{} Gold", s.stack),
-                (0, _) => base.clone(),
-                (g, _) => format!("{base} (Level {g})"),
-            };
+            let label = if s.base == "Gold" { format!("{} Gold", s.stack) } else { base.clone() };
             Some(PreviewItem {
                 label,
                 show,
@@ -576,8 +586,7 @@ pub struct Preview {
 pub async fn filter_preview(area: u32, installed: bool, app: AppHandle) -> Result<Preview, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let Snapshot { strict, style, stages, .. } = config_snapshot(&app);
-        let name = installed_name(strict, &style, stages)?;
-        let path = game_dir(&app)?.join(name);
+        let path = game_dir(&app)?.join(OUT_FILE);
         if installed && path.is_file() {
             let src = std::fs::read_to_string(&path).map_err(|e| format!("không đọc được filter đã cài: {e}"))?;
             return Ok(Preview { installed: true, items: preview(&src, area) });
@@ -667,11 +676,12 @@ mod tests {
     }
 
     #[test]
-    fn auto_name() {
-        assert_eq!(installed_name(3, "", None).unwrap(), "NeverSink's filter 2 - 3-STRICT.filter");
-        assert_eq!(installed_name(3, "", Some([2, 3, 4])).unwrap(), "NeverSink's filter 2 - AUTO.filter");
-        assert_eq!(installed_name(3, "COBALT", Some([2, 3, 4])).unwrap(), "NeverSink's filter 2 - AUTO (cobalt) .filter");
-        assert!(installed_name(3, "", Some([2, 7, 4])).is_err());
+    fn picks_and_game_config() {
+        assert!(check_pick(3, "COBALT", Some([2, 3, 4])).is_ok());
+        assert!(check_pick(3, "", Some([2, 7, 4])).is_err() && check_pick(9, "", None).is_err() && check_pick(3, "../x", None).is_err());
+        let ini = "[UI]\r\nitem_filter_sound_volume2=29\r\nitem_filter=VPoe2.filter\r\nitem_filter_loaded_successfully=Old.filter\r\n";
+        assert_eq!(chosen_filter(ini).as_deref(), Some("VPoe2.filter"));
+        assert_eq!(chosen_filter("item_filter=\n"), None);
     }
 
     #[test]
@@ -775,19 +785,18 @@ Show # drop\n\tDropLevel < 8\n\tBaseType == \"Crude Bow\"\n";
     fn write_guard() {
         let d = std::env::temp_dir().join("vpoe2-itemfilter-test");
         let _ = std::fs::create_dir_all(&d);
-        let (f, m) = ("NeverSink's filter 2 - 1-REGULAR.filter", d.join("mark"));
+        let (f, m) = (OUT_FILE, d.join("mark"));
         std::fs::write(d.join(f), "app").unwrap();
-        std::fs::write(&m, mark_of(b"app")).unwrap();
+        std::fs::write(&m, format!("{}\n[2]\n", mark_of(b"app"))).unwrap();
         keep_edited(&d, f, &m);
         assert!(!d.join(format!("{f}.bak")).exists());
         std::fs::write(d.join(f), "sửa tay").unwrap();
         keep_edited(&d, f, &m);
         assert_eq!(std::fs::read_to_string(d.join(format!("{f}.bak"))).unwrap(), "sửa tay");
-        assert!(write_filter(&d, "evil.filter", b"x").is_err());
-        assert!(write_filter(&d.join("nope"), "NeverSink's filter 2 - 0-SOFT.filter", b"x").is_err());
-        write_filter(&d, "NeverSink's filter 2 - 0-SOFT.filter", b"x").unwrap();
-        assert!(d.join("NeverSink's filter 2 - 0-SOFT.filter").is_file());
-        assert!(!d.join("NeverSink's filter 2 - 0-SOFT.filter.part").exists());
+        assert!(write_filter(&d.join("nope"), f, b"x").is_err());
+        write_filter(&d, f, b"x").unwrap();
+        assert_eq!(std::fs::read(d.join(f)).unwrap(), b"x");
+        assert!(!d.join(format!("{f}.part")).exists());
         let _ = std::fs::remove_dir_all(&d);
     }
 }

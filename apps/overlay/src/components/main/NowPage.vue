@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// Bây giờ (spec 35): nhân vật đang chơi. Đồ và chỉ số · Skill · Cây passive · Nhật ký map. Build mục tiêu nằm ở mục Build.
+// Bây giờ (spec 35): nhân vật đang chơi. Nhân vật (đồ, chỉ số, skill) · Cây passive · Nhật ký map. Build mục tiêu nằm ở mục Build.
 import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { since } from "../../price";
 import { api, prefsOf, xpStatus, type AppState, type BuildView, type GamedataChanges, type LogSnapshot } from "../../api";
 import { character, loadCharacter, whole } from "../../characterStore";
 import { mainSkillOf } from "../../character";
@@ -10,19 +11,14 @@ import { firstStepText } from "../../levelingGuide";
 import { findArea, nextArea } from "../../campaign";
 import { changeCount, gdStatus, gdUnseen } from "../../gamedata";
 import { goTo } from "../../nav";
-import { gemVi } from "../../terms";
 import { useVisited } from "../../visited";
 import CharacterImport from "../now/CharacterImport.vue";
-import GearDoll from "../gear/GearDoll.vue";
-import SkillGroups from "../gems/SkillGroups.vue";
+import Sheet from "../sheet/Sheet.vue";
 import PassiveTree from "../PassiveTree.vue";
 import JournalPage from "../session/JournalPage.vue";
-import StatsPanel from "../stats/StatsPanel.vue";
-import StatsTable from "../stats/StatsTable.vue";
 import Ago from "../ui/Ago.vue";
 import Empty from "../ui/Empty.vue";
 import NoticeStack, { type NoticeItem } from "../ui/NoticeStack.vue";
-import Term from "../ui/Term.vue";
 import Tip from "../ui/Tip.vue";
 
 const props = defineProps<{ active: boolean; sub: string; state: AppState; build: BuildView | null; buildError?: string | null; snapshot: LogSnapshot | null }>();
@@ -37,23 +33,31 @@ const zoneName = computed(() => st.value?.zone ?? findArea(st.value)?.area.name 
 const isSupport = (n: string) => gemInfo(n)?.support ?? false;
 const skills = computed(() => whole.value?.skills ?? []);
 const mainSkill = computed(() => mainSkillOf(skills.value, isSupport));
-const level = computed(() => Math.max(whole.value?.level ?? 0, st.value?.charLevel ?? 0) || null);
-/** Đã lên level từ lúc nạp: đồ, gem, cây ở đây có thể cũ. */
-const behind = computed(() => {
-  const a = whole.value?.level, b = st.value?.charLevel;
-  return a && b && b > a ? b - a : 0;
+/** Level lúc nạp, vì mọi số trên trang đo ở level đó. */
+const level = computed(() => whole.value?.level ?? st.value?.charLevel ?? null);
+const importer = ref<InstanceType<typeof CharacterImport> | null>(null);
+/** Game không báo khi đổi đồ, gem, cây: đã lên level hoặc nạp quá một ngày thì coi là cũ. */
+const old = computed(() => {
+  const w = whole.value, now = st.value?.charLevel;
+  if (!w) return null;
+  const up = w.level && now && now > w.level ? now : null;
+  if (!up && Date.now() / 1000 - w.at < 86400) return null;
+  const ago = since(w.at);
+  return up
+    ? `Life, Armour, đồ, gem và cây ở đây là lúc nạp cách đây ${ago}, lv ${w.level}. Bây giờ bạn lv ${up}, nạp lại để có số đúng.`
+    : `Life, Armour, đồ, gem và cây ở đây là lúc nạp cách đây ${ago}. Đã đổi gì từ đó thì nạp lại để có số đúng.`;
 });
 /** Gem 1.0 mới mà mã của poe.ninja không ghi: nhóm chỉ còn support. */
 const lost = computed(() => skills.value.filter((g) => g.enabled && g.gems.every((x) => isSupport(x.name))).length);
 /** Người chơi vừa bấm nạp: đo luôn, khỏi phải bấm thêm. */
-const stats = ref<InstanceType<typeof StatsTable> | null>(null);
+const stats = ref<InstanceType<typeof Sheet> | null>(null);
 async function measureNew() {
   await loadCharacter();
   await nextTick();
   void stats.value?.run();
 }
 watch([() => character.value?.at, () => props.build], () => { nowStats.err.value = null; });
-const who = computed(() => [whole.value?.ascendancy ?? whole.value?.class ?? st.value?.charClass ?? "Nhân vật", level.value && `lv ${level.value}`].filter(Boolean).join(", "));
+const who = computed(() => whole.value?.ascendancy ?? whole.value?.class ?? st.value?.charClass ?? "Nhân vật");
 const tree = computed(() => (whole.value?.tree ? [whole.value.tree] : []));
 
 // ---- Cần làm: mỗi dòng một nút sửa ngay tại chỗ ----
@@ -166,27 +170,15 @@ const todos = computed<NoticeItem[]>(() => {
       </section>
       <template v-else>
         <div v-if="character.worn" class="warnbox">Mới biết {{ character.gear.length }} món bạn đã bấm "Tôi đang mặc món này", chỉ số còn lại tính theo build mục tiêu. Nạp cả nhân vật để có đủ đồ, skill và cây passive.</div>
-        <div v-else-if="behind" class="warnbox">Bạn đã lên {{ behind }} level từ lúc nạp. Bấm Nạp lại để có đồ và cây mới.</div>
-        <CharacterImport :who="character" :active="active && sub === 'here'" @loaded="measureNew" />
-        <div class="cols">
-          <section class="pane">
-            <GearDoll :gear="character.gear" :other="build?.gear.length ? build.gear : null" mode="now" :partial="!!character.worn">
-              <h2>{{ who }}</h2>
-              <div v-if="mainSkill" class="dim"><Term :en="mainSkill" :vi="gemVi(mainSkill)" /></div>
-            </GearDoll>
-          </section>
-          <section class="pane"><h2>Chỉ số</h2><StatsTable ref="stats" who :build="build" /></section>
-        </div>
-        <StatsPanel v-if="nowStats.sheet.value" :sheet="nowStats.sheet.value" />
+        <NoticeStack v-else-if="old" :items="[{ key: 'old', kind: 'warn', text: old, action: 'Nạp lại', run: () => importer?.reload(character!.hasLink) }]" />
+        <CharacterImport ref="importer" :who="character" :active="active && sub === 'here'" @loaded="measureNew" />
+        <Sheet
+          ref="stats" mode="now" now :build="build" :gear="character.gear" :other="build?.gear.length ? build.gear : null" :partial="!!character.worn" :skills="skills" :tree="whole?.tree ?? null"
+          :who="{ name: who, class: character.class, ascId: character.tree?.ascendancyId ?? null, level, mainSkill }"
+        >
+          <template #skills><div v-if="lost" class="warnbox">{{ lost }} nhóm thiếu skill chính: nguồn chưa nhận ra gem mới của bản 1.0. Xuất mã từ PoB2 rồi nạp lại nếu cần đủ.</div></template>
+        </Sheet>
         <p class="dim">Vừa đổi một món: trỏ vào món đó trong game, bấm {{ state.config.hotkeys.price || "phím Kiểm giá" }} rồi chọn "Tôi đang mặc món này".</p>
-      </template>
-    </div>
-
-    <div v-if="seen.has('skills')" v-show="sub === 'skills'">
-      <Empty v-if="!skills.length" icon="search" text="Chưa biết bạn đang dùng gem nào" action="Nạp nhân vật" @action="goTo('now:here')" />
-      <template v-else>
-        <div v-if="lost" class="warnbox">{{ lost }} nhóm thiếu skill chính: nguồn chưa nhận ra gem mới của bản 1.0. Xuất mã từ PoB2 rồi nạp lại nếu cần đủ.</div>
-        <SkillGroups :groups="skills" :spirit-free="nowStats.sheet.value?.spiritUnreserved ?? null" :spirit-total="nowStats.sheet.value?.spirit ?? null" :main-skill="mainSkill" />
       </template>
     </div>
 
@@ -212,11 +204,8 @@ p { margin: 0; }
 .acts { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s1) var(--s2); }
 .none { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2); padding: var(--s5); text-align: center; }
 .none > .ci { width: 100%; }
-.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(min-content, 1fr); gap: var(--s3); }
-.cols > .pane { display: flex; flex-direction: column; }
 .tree { height: max(420px, calc(100vh / var(--zoom, 1) - 120px)); display: flex; flex-direction: column; }
 @container (max-width: 600px) {
   .where { flex-wrap: wrap; }
-  .cols { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

@@ -199,7 +199,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus
   *, *::before, *::after { transition: none !important; animation-duration: 3s !important; scroll-behavior: auto !important; }
 }
 /* Khối dùng chung (spec 38 §2). */
-.meters { display: grid; grid-template-columns: max-content minmax(48px, 1fr) max-content; column-gap: var(--s2); }
 /* Bảng số: mọi hàng cao 32 px, số căn phải cùng đầu cột. */
 .dt th { height: 24px; padding: 0 0 0 var(--s3); white-space: nowrap; }
 .dt td { height: 32px; padding: 0 0 0 var(--s3); border-bottom: 0; border-top: 1px solid var(--border-faint); }

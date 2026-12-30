@@ -129,6 +129,28 @@ pub fn save_link(dir: &Path, link: Option<&str>) -> Result<(), String> {
     }
 }
 
+fn loaded_path(dir: &Path) -> PathBuf {
+    character_path(dir).with_extension("loaded")
+}
+
+/// Lúc nạp cả nhân vật. Đổi một món ghi lại file nhân vật nên `GearStatus::at` không còn là lúc nạp cây.
+pub fn loaded_at(dir: &Path, at: u64) -> u64 {
+    std::fs::read_to_string(loaded_path(dir)).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(at)
+}
+
+/// Gọi trước khi đổi món trên cả nhân vật.
+pub fn keep_loaded_at(dir: &Path) -> Result<(), String> {
+    match status(dir) {
+        Some(GearStatus { at, worn: None }) => crate::config::write_atomic(&loaded_path(dir), loaded_at(dir, at).to_string()),
+        _ => Ok(()),
+    }
+}
+
+/// Nạp nhân vật mới hoặc bỏ nhân vật.
+pub fn forget_loaded_at(dir: &Path) -> Result<(), String> {
+    remove(&loaded_path(dir))
+}
+
 fn remove(p: &Path) -> Result<(), String> {
     match std::fs::remove_file(p) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
@@ -176,6 +198,7 @@ pub fn save_current(dir: &Path, xml: &str, worn: Option<&[String]>) -> Result<()
 
 pub fn clear_current(dir: &Path) -> Result<(), String> {
     remove(&character_path(dir))?;
+    forget_loaded_at(dir)?;
     save_link(dir, None)?;
     clear_worn(dir)
 }

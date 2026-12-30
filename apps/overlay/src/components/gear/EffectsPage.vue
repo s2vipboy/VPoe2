@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Tìm hiệu ứng (spec 36 §5): rune, soul core, idol và unique có hiệu ứng muốn tìm, kèm giá poe.ninja đã lưu.
+// Currency → Tìm theo hiệu ứng (spec 36 §5): rune, soul core, idol và unique có hiệu ứng muốn tìm, kèm giá poe.ninja đã lưu.
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { listen } from "@tauri-apps/api/event";
 import { api, fmtEx, type EffectCatalog, type EffectItem, type QueryDraft } from "../../api";
@@ -7,9 +7,7 @@ import { currencyIcon } from "../../currencyIcons";
 import { AUGMENT_SLOTS, UNIQUE_SLOTS, filterEffects, type EffectHit, type EffectKind } from "../../effects";
 import { itemArt } from "../../itemArt";
 import { goTo } from "../../nav";
-import { since } from "../../price";
 import { rarityColor } from "../../rarity";
-import { refreshing, refreshPrices } from "../../ratesStore";
 import { newDraft } from "../../shop";
 import { loadStatVi, statVi } from "../../statVi";
 import { usePrice } from "../item/usePrice";
@@ -34,27 +32,23 @@ const slot = ref("");
 const maxEx = ref<number | string>("");
 const maxLevel = ref<number | string>("");
 const shown = ref(PAGE);
-const now = ref(Date.now());
 
 async function load() {
   err.value = null;
   try {
     catalog.value = await api.effectCatalog();
-    now.value = Date.now();
   } catch (e) {
     err.value = String(e);
   }
 }
 
-let timer = 0;
 let unlisten: (() => void) | undefined;
 onMounted(() => {
   void load();
   void listen("rates-changed", () => { if (props.active) void load(); }).then((u) => (unlisten = u));
   void loadStatVi();
-  timer = window.setInterval(() => (now.value = Date.now()), 60000);
 });
-onUnmounted(() => { window.clearInterval(timer); unlisten?.(); });
+onUnmounted(() => unlisten?.());
 // Quay lại trang: dữ liệu hoặc giá có thể vừa được tải ở nơi khác.
 watch(() => props.active, (a) => { if (a) void load(); });
 
@@ -106,8 +100,6 @@ function listings(i: EffectItem) {
       <div class="ln">
         <Segmented v-model="kind" :items="KINDS" label="Rune & Augment hoặc Unique" />
         <span class="dim" role="status">{{ found.hits.length }} món<template v-if="found.unpriced">, ẩn {{ found.unpriced }} món chưa có giá</template></span>
-        <span v-if="catalog.pricesAt || refreshing" class="dim r">{{ refreshing ? "Đang lấy giá mới…" : `Giá poe.ninja, lấy ${since(catalog.pricesAt, now)} trước` }}</span>
-        <button v-else type="button" class="r" @click="refreshPrices">Lấy giá từ poe.ninja</button>
       </div>
       <div class="ln filters">
         <input v-model="q" type="search" placeholder="ví dụ: fire resistance" aria-label="Hiệu ứng muốn tìm" />
@@ -160,7 +152,6 @@ function listings(i: EffectItem) {
 .effects { display: flex; flex-direction: column; gap: var(--s2); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .ln { display: flex; align-items: center; gap: var(--s2) var(--s3); }
-.r { margin-left: auto; }
 .filters input[type="search"] { flex: 1; min-width: 140px; }
 .filters { flex-wrap: wrap; }
 .filters select { flex: none; width: 160px; }

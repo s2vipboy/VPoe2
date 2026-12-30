@@ -2,7 +2,7 @@
 
 **English** · [Tiếng Việt](guide.vi.md) · [Back to the main page](../README.md)
 
-**Contents:** [Your first 10 minutes](#your-first-10-minutes) · [Build with an AI](#build-with-an-ai) · [Check an item](#check-an-item-alte) · [Craft an item](#craft-an-item) · [Find by effect](#find-by-effect) · [Which slot to upgrade first](#which-slot-to-upgrade-first) · [Market](#market-altm) · [Trade with buyers](#trade-with-buyers-altt) · [In-game guide panels](#in-game-guide-panels-alt1-to-alt4) · [Quick search](#quick-search-altf) · [Item filter and stash search](#item-filter-and-stash-search) · [After a game patch](#after-a-game-patch) · [Hotkeys](#hotkeys) · [Troubleshooting](#troubleshooting)
+**Contents:** [Your first 10 minutes](#your-first-10-minutes) · [Build with an AI](#build-with-an-ai) · [Check an item](#check-an-item-alte) · [Craft an item](#craft-an-item) · [Look up a currency price](#look-up-a-currency-price) · [Which slot to upgrade first](#which-slot-to-upgrade-first) · [Market](#market-altm) · [Trade with buyers](#trade-with-buyers-altt) · [In-game guide panels](#in-game-guide-panels-alt1-to-alt4) · [Quick search](#quick-search-altf) · [Item filter and stash search](#item-filter-and-stash-search) · [After a game patch](#after-a-game-patch) · [Hotkeys](#hotkeys) · [Troubleshooting](#troubleshooting)
 
 Pictures show sample data, not real prices.
 
@@ -17,11 +17,13 @@ Pictures show sample data, not real prices.
 
 The first time you compare an item, the app may list effects of your build that pob2 cannot calculate. Read them and click **I understand, calculate**. The app remembers your answer.
 
-**Now and Build:** **Now** is the character you are playing: equipped gear with the runes in its sockets, stats, skills and passive tree. Paste your poe.ninja link there; next time just click **Reload**. **Build** is your target: **Overview** puts the build's gear next to the stats and ticks the items you already have; **Skill** and **Passive tree** show what is missing. Hover an item to read it, click it to compare with the item in the same slot.
+**Now and Build:** **Now** is the character you are playing: DPS, EHP and your pools, equipped gear with the runes in its sockets, resistances, skills with their supports, keystones and notables, all on one page. Paste your poe.ninja link there; next time just click **Reload**. **Build** is your target: **Overview** has the same layout, ticks the items you already have and marks missing gems and notables. Hover an item to read it, click it to compare with the item in the same slot.
 
 <img src="images/now-en.webp" width="560" alt="The Now page: equipped gear and stats next to the target">
 
-**The stats table** has three columns: **Now**, **Target** and **Gap**. Resistances below 75% and negative Spirit are shown in red.
+On **Now**, the number of the target build is under each of yours, with how much is missing. **Build** is the other way round: the large number is the target, yours is underneath. Under Skill, the shaded line is the skill and the gems below it are its supports; click a gem to read its stats. Resistances below 75% and negative Spirit are shown in red.
+
+**Is your tree right?** **Build → Passive tree** compares the build with your character. Colors mean Weapon Sets, as in the game. Nodes to **allocate** have a white outline, nodes to **refund** are pink and crossed out, and nodes on the wrong Weapon Set show both colors. Click a count to zoom to those nodes; **Build only** shows the build alone. If it does not match the game, load your character again.
 
 ## Build with an AI
 
@@ -38,7 +40,7 @@ Go to **Build → Choose build** and open the **Get help from an AI** card. All 
 Hover an item and press `Alt+E`. No click needed.
 
 1. **Read the item.** **P1** means Prefix tier 1, **S2** means Suffix tier 2. Hover the badge to see every tier.
-2. **Choose the lines to search by.** Click a line to search by it (it turns blue) and edit min and max on the right. The app already picks the lines that usually set the price. Weapons are searched by DPS, armour by Armour, Evasion and Energy Shield.
+2. **Choose the lines to search by.** Click a line to search by it (it turns blue) and edit min and max on the right. The app already picks the lines that usually set the price. Weapons are searched by DPS, armour by Armour, Evasion and Energy Shield. Items with more sockets than usual (Exceptional items) are also searched by their number of sockets.
 3. **Click Find price.** Each click is one search on the official market.
 
 | You see | Meaning |
@@ -80,9 +82,11 @@ The same key works for other things:
 
 Odds are always **estimates**: GGG has not published the modifier weights. pob2 cannot simulate a few things yet: Desecrating an item that is already full, Quality from Catalysts, and the Essences of the Abyss, Hysteria, Delirium, Horror and Insanity.
 
-## Find by effect
+## Look up a currency price
 
-Open **Gear → Find by effect** and type what you want, for example `fire resistance`. You get every rune, soul core, idol or unique with that effect and its poe.ninja price. Narrow it down by slot, budget and level. For a unique, **See cheapest listings** does one market search.
+Open **Gear → Currency** and type a name. The list has everything poe.ninja tracks on the Currency Exchange: currency, runes, essences, omens, uncut gems, Lineage Support Gems and more, with the price in Exalted and Divine and the change over 7 days. **Get new prices** updates the whole list in about a minute.
+
+To search by what something does, open **Find by effect** there and type what you want, for example `fire resistance`. You get every rune, soul core, idol or unique with that effect and its poe.ninja price. Narrow it down by slot, budget and level. For a unique, **See cheapest listings** does one market search.
 
 Prices look old? Click the round arrow next to the Divine rate at the top of the window. It gets every poe.ninja price again for all pages, in about a minute, and you can switch pages meanwhile.
 
@@ -149,7 +153,9 @@ Type a boss, currency, gem, node, mod or a question about a mechanic. It works o
 
 ## Item filter and stash search
 
-**Item filter:** open **Gear → Filter & search → Style and strictness**, pick a style by its picture, choose how strict it should be and click **Install filter** in the top corner. **Items to keep** is the part the app adds, **White base prices** lists the bases that sell. In the game, open **Options → Item Filter** and choose the file name the app shows. The app takes NeverSink's filter and adds a part that keeps valuable drops visible at today's prices.
+**Item filter:** open **Gear → Filter & search → Style and strictness**, pick a style by its picture, choose how strict it should be and click **Install filter** in the top corner. **Items to keep** is the part the app adds, **White base prices** lists the bases that sell. The app takes NeverSink's filter and adds a part that keeps valuable drops visible at today's prices.
+
+The first time, open **Options → Item Filter** in the game and pick **VPoe2**. After that, whatever you change, click **Reinstall**, then **Reload in game**. The game does not read a new file by itself, so without the reload drops look the same as before.
 
 Choose **Gets stricter by itself** to use one file for the whole league: it changes level when you enter maps and again at tier 11, with no reload. The preview shows how common drops will look, even for a style you have not installed.
 

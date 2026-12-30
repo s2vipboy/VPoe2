@@ -34,7 +34,9 @@ export function compareSides(a: Side, b: Side): CmpRow[] {
     const vague = /\b(reduced|less|taken|requirements?)\b/i.test(r.label);
     // Hơn kém của vũ khí tính theo Total DPS; hai dòng còn lại chỉ để xem.
     const part = /^(Physical|Elemental) DPS$/.test(r.label);
-    const tone = r.now === r.item || vague || part ? "" : r.diff ? (r.diff > 0 ? "up" : "down") : !r.now ? "up" : !r.item ? "down" : "";
+    // Chợ làm tròn min, max của sát thương trước khi tính DPS nên cùng một món vẫn lệch 1 (chợ 103, app 104).
+    const same = r.now === r.item || (equip.includes(r.label) && r.now && r.item && Math.abs(r.diff ?? 2) <= 1);
+    const tone = same || vague || part ? "" : r.diff ? (r.diff > 0 ? "up" : "down") : !r.now ? "up" : !r.item ? "down" : "";
     return { label: r.label, mine: r.now, theirs: r.item, diff: r.diff, unit: r.unit, tone };
   });
 }

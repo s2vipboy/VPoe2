@@ -117,13 +117,6 @@ export function missingGems(goal: SkillGroup[], now: SkillGroup[], isSupport: (n
   return out;
 }
 
-// ---------- cây ----------
-
-export function treeDiff(goal: number[], now: number[]): { missing: number[]; extra: number[] } {
-  const g = new Set(goal), n = new Set(now);
-  return { missing: goal.filter((x) => !n.has(x)), extra: now.filter((x) => !g.has(x)) };
-}
-
 // ---------- chỉ số ----------
 
 export interface StatRow { key: string; now: number | null; goal: number | null; unit: string; bad: boolean }

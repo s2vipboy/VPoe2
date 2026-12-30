@@ -138,7 +138,10 @@ pub fn wear_blocking(dir: &Path, cache: &Path, text: &str, slot: &str) -> Result
         }
         w
     });
-    swap(dir, cache, text, slot, |xml| pobimport::save_current(dir, xml, worn.as_deref()))?;
+    swap(dir, cache, text, slot, |xml| {
+        pobimport::keep_loaded_at(dir)?;
+        pobimport::save_current(dir, xml, worn.as_deref())
+    })?;
     *UNDO.lock().unwrap() = Some((dir.to_owned(), before));
     Ok(pobimport::status(dir))
 }

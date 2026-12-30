@@ -180,11 +180,11 @@ fn holds(b: &Block, p: &Probe) -> bool {
 
 /// Khối đầu tiên bắt món ở `area` (bỏ khối `Continue`); None = không khối nào nêu đích danh.
 fn caught<'a, 'b>(bs: &'b [Block<'a>], v: &Valued, rarity: &str, area: u32) -> Option<&'b Block<'a>> {
-    let (base, gem) = gem_level(&v.base).map_or((v.base.as_str(), 0), |(b, l)| (b, l));
+    let gem = gem_level(&v.base).map_or(0, |(_, l)| l);
     // Món không phải trang bị: không biết Class nên chỉ tin khối có nêu tên base.
     let gear = v.kind != Kind::Currency;
     // Cỡ ô, giáp và waystone để 0: món định giá không cần tới.
-    let p = Probe { base, class: None, rarity, ilvl: v.ilvl.max(65), area, gem, stack: 1, waystone: 0, size: (0, 0), defence: [0; 3] };
+    let p = Probe { base: &v.base, class: None, rarity, ilvl: v.ilvl.max(65), area, gem, stack: 1, waystone: 0, size: (0, 0), defence: [0; 3] };
     bs.iter().filter(|b| !b.cont).find(|b| (gear || b.conds.iter().any(|c| c.0 == "BaseType")) && holds(b, &p))
 }
 
@@ -347,11 +347,13 @@ pub fn inject(src: &str, items: &[Valued], rules: &Rules) -> (String, Report) {
 
     let mut add = String::new();
     if rules.skill_gem_min > 1 && !src.contains(GEM_HIDE) {
-        add += &format!("{GEM_HIDE}\n\tBaseType == \"{SKILL_GEM}\"\n\tGemLevel <= {}\n\tAreaLevel >= 65\n\tSetFontSize 18\n\n", rules.skill_gem_min - 1);
+        add += &format!("{GEM_HIDE}\n\tBaseType \"{SKILL_GEM}\"\n\tGemLevel <= {}\n\tAreaLevel >= 65\n\tSetFontSize 18\n\n", rules.skill_gem_min - 1);
     }
     for ((kind, not_top, ilvl, gem), mut names) in groups {
         names.sort_unstable();
-        let mut c = vec![format!("BaseType == \"{}\"", names.join("\" \""))];
+        // Tên thật của gem là "Uncut Skill Gem (Level 17)": so đúng y (`==`) thì không bao giờ khớp, NeverSink cũng so một phần tên.
+        let op = if gem > 0 { "" } else { "== " };
+        let mut c = vec![format!("BaseType {op}\"{}\"", names.join("\" \""))];
         match kind {
             Kind::Unique => c.insert(0, "Rarity Unique".into()),
             Kind::Base => c.splice(0..0, ["Corrupted False".to_owned(), "Rarity Normal".into()]).for_each(drop),
@@ -449,11 +451,25 @@ Hide # layer\n\tRarity Normal Magic Rare\n\tClass == \"A\" \"B\" \"C\" \"D\" \"E
         // Khối đứng trước (unique) không bị chặn, và luật ẩn chỉ đụng đồ trắng ở endgame.
         assert!(at("!uniques_a") < at(WHITE_HIDE));
         assert!(out.contains("Rarity Normal\n\tClass == \"Body Armours\"") && out.contains("\"Rings\"\n\tAreaLevel >= 65"));
-        assert!(out.contains("BaseType == \"Uncut Skill Gem\"\n\tGemLevel <= 18\n\tAreaLevel >= 65"));
+        assert!(out.contains("BaseType \"Uncut Skill Gem\"\n\tGemLevel <= 18\n\tAreaLevel >= 65"));
         assert!(at(GEM_HIDE) < at("Show # [VPoe2]"));
         assert!(rep.white_only && rep.hidden.is_empty() && rep.raised.is_empty(), "NeverSink đã hiện rõ: {rep:?}");
         // Tắt cả hai thì giữ nguyên file.
         assert_eq!(inject(&src, &[v(Kind::Base, "Ancestral Tiara", 60.0, 82)], &only(5.0)).0, src);
+    }
+
+    /// Gem rơi ra có tên kèm level: hỏi filter bằng đúng tên đó.
+    #[test]
+    fn low_gems_are_hidden_by_their_real_name() {
+        let src = "Show # gem18 !typebased_gems2\n\tGemLevel 18\n\tBaseType \"Uncut Skill Gem\"\n\nShow # gem19 !typebased_gems1\n\tGemLevel 19\n\tBaseType \"Uncut Skill Gem\"\n";
+        let (out, _) = inject(src, &[], &Rules { skill_gem_min: 19, ..only(5.0) });
+        let shown = |gem: u32, area| {
+            let base = format!("{SKILL_GEM} (Level {gem})");
+            let p = Probe { base: &base, class: Some("Uncut Skill Gems"), rarity: "Normal", ilvl: area, area, gem, stack: 1, waystone: 0, size: (1, 1), defence: [0; 3] };
+            Filter::read(&out).look_at(&p).unwrap().0
+        };
+        assert_eq!([17, 18, 19].map(|g| shown(g, 79)), [false, false, true]);
+        assert!(shown(18, 60), "Campaign vẫn hiện");
     }
 
     #[test]
@@ -480,7 +496,7 @@ Hide # layer\n\tRarity Normal Magic Rare\n\tClass == \"A\" \"B\" \"C\" \"D\" \"E
         // Kiểu lấy từ chính file: món đắt nhất dùng apex_stier, unique thường dùng uniques_a (kể cả âm thanh riêng).
         assert!(out.contains("!apex_stier\n\tRarity Unique\n\tBaseType == \"Leather Vest\"\n\tSetFontSize 45\n\tPlayAlertSound 6 300\n"));
         assert!(out.contains("BaseType == \"Fur Plate\"\n\tSetFontSize 45\n\tCustomAlertSound \"3uniques.mp3\" 300\n"));
-        assert!(out.contains("BaseType == \"Uncut Spirit Gem\"\n\tGemLevel 15\n"));
+        assert!(out.contains("BaseType \"Uncut Spirit Gem\"\n\tGemLevel 15\n"));
         assert!(!out.contains("Maji Platemail"));
         // Chèn xong thì không còn gì phải thêm.
         let (again, rep2) = inject(&out, &items, &high(5.0));

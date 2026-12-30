@@ -73,10 +73,10 @@ Every hotkey can be changed. The interface comes in English and Vietnamese. **[I
 
 ## Install
 
-1. Download `VPoe2_1.4.1_x64-setup.exe` from [Releases](../../releases/latest) and run it.
+1. Download `VPoe2_1.4.2_x64-setup.exe` from [Releases](../../releases/latest) and run it.
 2. The installer is not code-signed, so Windows SmartScreen may show "Windows protected your PC". Click **More info → Run anyway**. You can compare the file with the published SHA-256 first:
    ```powershell
-   Get-FileHash .\VPoe2_1.4.1_x64-setup.exe
+   Get-FileHash .\VPoe2_1.4.2_x64-setup.exe
    ```
 3. Set the game to **Windowed Fullscreen** and follow the 3-step setup.
 4. Recommended: click **Install pob2** on the setup screen (about 60 MB). [pob2](https://github.com/Path-of-Agents/pob4agents) calculates DPS and EHP; without it, everything except build comparisons still works.

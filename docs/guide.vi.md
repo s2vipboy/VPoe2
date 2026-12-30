@@ -2,7 +2,7 @@
 
 [English](guide.md) · **Tiếng Việt** · [Về trang chính](../README.vi.md)
 
-**Mục lục:** [10 phút đầu tiên](#10-phút-đầu-tiên) · [Nhờ AI dựng build](#nhờ-ai-dựng-build) · [Kiểm giá một món](#kiểm-giá-một-món-alte) · [Craft một món](#craft-một-món) · [Tìm hiệu ứng](#tìm-hiệu-ứng) · [Nên nâng ô nào trước](#nên-nâng-ô-nào-trước) · [Chợ](#chợ-altm) · [Trade với khách](#trade-với-khách-altt) · [Bảng hướng dẫn trong game](#bảng-hướng-dẫn-trong-game-alt1-đến-alt4) · [Tìm nhanh](#tìm-nhanh-altf) · [Item filter và lọc kho](#item-filter-và-lọc-kho) · [Khi game có patch mới](#khi-game-có-patch-mới) · [Bảng phím](#bảng-phím) · [Gặp trục trặc](#gặp-trục-trặc)
+**Mục lục:** [10 phút đầu tiên](#10-phút-đầu-tiên) · [Nhờ AI dựng build](#nhờ-ai-dựng-build) · [Kiểm giá một món](#kiểm-giá-một-món-alte) · [Craft một món](#craft-một-món) · [Tra giá currency](#tra-giá-currency) · [Nên nâng ô nào trước](#nên-nâng-ô-nào-trước) · [Chợ](#chợ-altm) · [Trade với khách](#trade-với-khách-altt) · [Bảng hướng dẫn trong game](#bảng-hướng-dẫn-trong-game-alt1-đến-alt4) · [Tìm nhanh](#tìm-nhanh-altf) · [Item filter và lọc kho](#item-filter-và-lọc-kho) · [Khi game có patch mới](#khi-game-có-patch-mới) · [Bảng phím](#bảng-phím) · [Gặp trục trặc](#gặp-trục-trặc)
 
 Ảnh trong bài dùng dữ liệu mẫu, không phải giá thật.
 
@@ -17,11 +17,13 @@
 
 Lần đầu so món, app có thể liệt kê vài hiệu ứng của build mà pob2 chưa tính được. Đọc qua rồi bấm **Tôi hiểu, cứ tính**. App nhớ lựa chọn này.
 
-**Bây giờ và Build:** mục **Bây giờ** là nhân vật bạn đang chơi: đồ đang mặc kèm rune trong ổ, chỉ số, skill, cây passive. Dán link poe.ninja ở đó, lần sau chỉ bấm **Nạp lại**. Mục **Build** là mục tiêu: **Tổng quan** đặt đồ của build cạnh bảng chỉ số, món bạn đã có thì có dấu tick; **Skill** và **Cây passive** chỉ ra phần còn thiếu. Rê chuột lên một món để đọc chỉ số, bấm vào để so với món cùng ô.
+**Bây giờ và Build:** mục **Bây giờ** là nhân vật bạn đang chơi: DPS, EHP, Life, Mana, Spirit, đồ đang mặc kèm rune trong ổ, kháng, skill kèm support, keystone và notable, tất cả trên một trang. Dán link poe.ninja ở đó, lần sau chỉ bấm **Nạp lại**. Mục **Build** là mục tiêu: **Tổng quan** có cùng bố cục, món bạn đã có thì có dấu tick, gem và notable còn thiếu được đánh dấu. Rê chuột lên một món để đọc chỉ số, bấm vào để so với món cùng ô.
 
 <img src="images/now-vi.webp" width="560" alt="Trang Bây giờ: đồ đang mặc và bảng chỉ số so với mục tiêu">
 
-**Bảng chỉ số** có ba cột: **Bây giờ**, **Mục tiêu**, **Còn cách**. Kháng dưới 75% và Spirit âm hiện màu đỏ.
+Ở **Bây giờ**, dưới mỗi số là số của build mục tiêu và còn thiếu bao nhiêu. Ở **Build** thì ngược lại: số lớn là mục tiêu, dưới là số của bạn. Ở phần Skill, dòng có nền là skill, các gem bên dưới là support; bấm một gem để đọc chỉ số. Kháng dưới 75% và Spirit âm hiện màu đỏ.
+
+**Đã cộng đúng cây chưa?** **Build → Cây passive** so build với nhân vật của bạn. Màu cho biết Weapon Set như trong game. Node **cần cộng** có viền trắng, **cần bỏ** màu hồng gạch chéo, sai Weapon Set thì hai nửa màu. Bấm vào số đếm để phóng tới các node đó; **Chỉ build** thì vẽ riêng cây của build. Thấy lệch so với trong game thì nạp lại nhân vật.
 
 ## Nhờ AI dựng build
 
@@ -38,7 +40,7 @@ Vào **Build → Chọn build**, bấm mở thẻ **Nhờ AI dựng build**. T�
 Rê chuột vào món đồ, bấm `Alt+E`. Không cần bấm vào món.
 
 1. **Đọc món.** Mỗi dòng có câu tiếng Việt bên dưới; từ gạch chân thì bấm vào để xem giải thích. **P1** là Prefix tier 1, **S2** là Suffix tier 2; rê chuột lên đó để xem mọi tier.
-2. **Chọn dòng để tìm.** Bấm vào một dòng để tìm theo dòng đó (dòng xanh), sửa min và max bên phải. App chọn sẵn những dòng thường quyết định giá. Vũ khí tìm theo DPS, giáp tìm theo Armour, Evasion, Energy Shield.
+2. **Chọn dòng để tìm.** Bấm vào một dòng để tìm theo dòng đó (dòng xanh), sửa min và max bên phải. App chọn sẵn những dòng thường quyết định giá. Vũ khí tìm theo DPS, giáp tìm theo Armour, Evasion, Energy Shield. Món có nhiều socket hơn mức thường (đồ Exceptional) thì tìm theo cả số socket.
 3. **Bấm Tìm giá.** Mỗi lần bấm là một lượt tìm trên chợ chính thức.
 
 | Bạn thấy | Ý nghĩa |
@@ -82,9 +84,11 @@ Bấm nhầm thì **Lùi 1 bước**. **Lưu** để mở lại sau ở **Đã l
 
 Tỉ lệ luôn là **ước tính**: GGG chưa công bố trọng số mod. Vài thứ pob2 chưa mô phỏng được: Desecrate trên món đã đủ mod, Quality từ Catalyst, và các Essence of the Abyss, Hysteria, Delirium, Horror, Insanity.
 
-## Tìm hiệu ứng
+## Tra giá currency
 
-Vào **Đồ → Tìm hiệu ứng**, gõ thứ bạn cần, ví dụ `fire resistance` hoặc `kháng lửa`. App liệt kê rune, soul core, idol và unique có hiệu ứng đó kèm giá poe.ninja. Lọc thêm theo ô đồ, số tiền và level. Với unique, **Xem tin rẻ nhất** là một lượt tìm trên chợ.
+Vào **Đồ → Currency** rồi gõ tên. Bảng giá có mọi thứ poe.ninja theo dõi trên Currency Exchange: currency, rune, essence, omen, gem chưa cắt, Lineage Support Gem… với giá Exalted, giá Divine và mức đổi trong 7 ngày. **Lấy giá mới** cập nhật cả bảng, khoảng một phút.
+
+Muốn tìm theo công dụng thì mở **Tìm theo hiệu ứng**, gõ thứ bạn cần, ví dụ `fire resistance` hoặc `kháng lửa`. App liệt kê rune, soul core, idol và unique có hiệu ứng đó kèm giá poe.ninja. Lọc thêm theo ô đồ, số tiền và level. Với unique, **Xem tin rẻ nhất** là một lượt tìm trên chợ.
 
 Thấy giá đã cũ thì bấm mũi tên tròn cạnh tỉ giá Divine ở thanh trên cùng. App lấy lại mọi giá poe.ninja cho tất cả các trang, khoảng một phút; trong lúc đó bạn cứ chuyển trang.
 
@@ -151,7 +155,9 @@ Gõ tên boss, currency, gem, node, mod hoặc câu hỏi về cơ chế. Gõ kh
 
 ## Item filter và lọc kho
 
-**Item filter:** vào **Đồ → Filter & lọc kho → Kiểu và mức lọc**, chọn style bằng hình, chọn độ gắt rồi bấm **Cài filter** ở góc trên. **Món giữ lại** là phần app thêm vào, **Giá base trắng** là các base đang có giá. Trong game: **Options → Item Filter**, chọn đúng tên file app ghi. App lấy filter của NeverSink và thêm một phần giữ lại món đáng giá theo giá hôm nay.
+**Item filter:** vào **Đồ → Filter & lọc kho → Kiểu và mức lọc**, chọn style bằng hình, chọn độ gắt rồi bấm **Cài filter** ở góc trên. **Món giữ lại** là phần app thêm vào, **Giá base trắng** là các base đang có giá. App lấy filter của NeverSink và thêm một phần giữ lại món đáng giá theo giá hôm nay.
+
+Lần đầu, trong game vào **Options → Item Filter** và chọn **VPoe2**. Từ đó đổi style, mức lọc hay ngưỡng gì cũng vậy: bấm **Cài lại**, rồi **Tải lại trong game**. Game không tự đọc file mới, nên thiếu bước tải lại thì đồ rơi ra vẫn như cũ.
 
 Chọn **Tự chặt dần** để dùng một file cho cả league: filter tự đổi mức khi vào map, và lần nữa từ map tier 11, không phải tải lại. Khung xem trước cho biết các món hay gặp trông ra sao, kể cả style bạn chưa cài.
 

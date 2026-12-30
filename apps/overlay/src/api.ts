@@ -113,6 +113,10 @@ export interface FilterStatus {
   dir: string;
   dirExists: boolean;
   installedFile: string | null;
+  /** File đã cài đúng với lựa chọn hiện tại. */
+  applied: boolean;
+  /** Filter đang chọn trong game; null = chưa đọc được. */
+  inGame: string | null;
   /** Lần cài gần nhất app đã thêm gì; null = filter gốc hoặc chưa cài. */
   extra: FilterReport | null;
 }
@@ -323,6 +327,8 @@ export interface SlotGain {
 /** Nhân vật đang chơi (spec 35). */
 export interface CharacterView {
   at: number;
+  /** lúc nạp cây; `at` đổi mỗi lần thay một món */
+  loadedAt: number;
   /** Có = mới biết đồ ở các ô này; cây và gem chưa biết. */
   worn: string[] | null;
   level: number | null;
@@ -793,6 +799,8 @@ export const api = {
   /** Chơi thử một cách bằng pob2; vài giây tới một phút. */
   craftTry: (spec: FreeSpec, id: string, baseEx: number) => invoke<CraftTry>("craft_try", { spec, id, baseEx }),
   /** Rune và unique kèm giá đã lưu, không gọi mạng. */
+  /** Mọi giá xếp chồng của poe.ninja đã lưu, không gọi mạng. */
+  priceList: () => invoke<PriceList>("price_list"),
   effectCatalog: () => invoke<EffectCatalog>("effect_catalog"),
   /** Lấy lại mọi giá poe.ninja, khoảng 1 phút; tiến độ qua sự kiện `prices-progress`. */
   pricesRefresh: () => invoke<{ fetched: number; warning: string | null }>("prices_refresh"),
@@ -862,7 +870,7 @@ export const api = {
 
 // --- Spec 27: chat, thẻ trade, theo dõi giá ---
 export type TradeAction = "invite" | "trade" | "wait" | "thanks" | "kick" | "sold" | "resend" | "ask" | "hideout" | "leave";
-export type QuickCmd = "cmdHideout" | "cmdExit" | "cmdReply" | "cmdStashRegex";
+export type QuickCmd = "cmdReloadFilter" | "cmdHideout" | "cmdExit" | "cmdReply" | "cmdStashRegex";
 export interface ChatResult {
   /** false = chat đang tắt, câu chỉ được chép vào clipboard. */
   sent: boolean;
@@ -1051,6 +1059,8 @@ export interface LogState {
   charLevel?: number | null;
   levelAt?: string | null;
   allocated?: string[];
+  /** id node → lần cộng (+) hay hoàn (-) gần nhất, vd "-2026/12/28 17:05:59" (giờ máy) */
+  passiveLast?: Record<string, string>;
   atlasAllocated?: string[];
   pointsReceived?: Record<string, number>;
 }
@@ -1233,6 +1243,10 @@ export interface EffectItem {
   kind: string; name: string; base: string | null; level: number; effects: { slot: string; lines: string[] }[];
   ex: number | null; listings: number | null; source: string | null;
 }
+/** `group`: nhóm poe.ninja, vd "Essences". `change7`: phần trăm đổi trong 7 ngày. */
+export interface StackPrice { group: string; name: string; ex: number; change7: number | null }
+/** `at`: giây Unix của nhóm cũ nhất. */
+export interface PriceList { items: StackPrice[]; at: number | null }
 export interface EffectCatalog { items: EffectItem[]; pricesAt: number | null }
 export interface PreviewItem { label: string; show: boolean; fontSize: number; text: string; background: string; border: string; beam: string | null }
 /** `installed` false: filter gốc tải thử, chưa gồm phần app thêm. */

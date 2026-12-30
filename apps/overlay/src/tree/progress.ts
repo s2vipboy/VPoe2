@@ -26,7 +26,8 @@ export function nodesByLogId(tree: TreeJson): Map<string, number> {
 export function passiveProgress(
   tree: TreeJson, plan: LevelPlan, level: number, allocated: string[] | undefined, count = 5,
 ): PassiveProgress {
-  const start = (id: number) => { const k = tree.nodes[String(id)]?.k; return k === "classStart" || k === "ascStart"; };
+  /** không phải node để cộng: ô bắt đầu, quà nhiệm vụ (không có trong cây) */
+  const start = (id: number) => { const k = tree.nodes[String(id)]?.k; return !k || k === "classStart" || k === "ascStart"; };
   const ids = nodesByLogId(tree);
   const real = new Set((allocated ?? []).map((a) => ids.get(a)).filter((x): x is number => x !== undefined));
   const byLevel = plan.nodesAt(level).filter((id) => !start(id));

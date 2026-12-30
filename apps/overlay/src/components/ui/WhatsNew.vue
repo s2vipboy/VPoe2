@@ -6,12 +6,11 @@ import { markNews, NEWS_VERSION, newsSeen } from "../../whatsNew";
 
 const open = ref(!newsSeen());
 const lines: { b: string; t: string; to?: Page; go?: string }[] = [
-  { b: "Alt+E", t: "gọn hơn. Bấm một dòng chỉ số để tìm theo dòng đó, mỗi tin ghi hơn và kém món của bạn mấy dòng. Alt+D đã gộp vào đây." },
-  { b: "Kiểm giá", t: "mở cạnh Inventory và không làm game mất tiêu điểm. Bấm vào game hoặc Esc thì tự đóng. Muốn như cũ thì tắt trong Cài đặt.", to: "settings:general", go: "Mở Cài đặt" },
-  { b: "Craft", t: "đi từng bước trên bản sao của món, có tỉ lệ ước tính và giá từng orb.", to: "gear:craft", go: "Mở Craft" },
-  { b: "Endgame", t: "tự hiện đúng phần cho Trial, boss hay map bạn đang đứng." },
-  { b: "Nâng cấp", t: "đo từng ô bằng pob2 để biết nên nâng ô nào trước.", to: "build:upgrade", go: "Mở Nâng cấp" },
-  { b: "Tìm giá", t: "sửa lỗi ra quá ít tin với đồ có DPS, Armour, Evasion hoặc Energy Shield." },
+  { b: "Bây giờ", t: "gom cả nhân vật vào một trang: chỉ số, đồ, kháng, skill và passive. Trang Build cùng bố cục cho mục tiêu.", to: "now:here", go: "Mở Bây giờ" },
+  { b: "Cây passive", t: "so build với nhân vật: điểm nào cần cộng, cần bỏ, hay đang ở sai Weapon Set.", to: "build:tree", go: "Mở cây" },
+  { b: "Alt+E", t: "tìm theo số socket, và không còn lỗi 400 với món có nhiều dòng." },
+  { b: "Currency", t: "là bảng giá mới. Tìm theo hiệu ứng nằm ở tab bên cạnh.", to: "gear:currency", go: "Mở bảng giá" },
+  { b: "Item filter", t: "luôn lưu tên VPoe2. Cài lại một lần rồi chọn VPoe2 trong Options → Item Filter của game.", to: "gear:filter", go: "Mở Filter" },
 ];
 function close() {
   markNews();

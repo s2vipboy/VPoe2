@@ -2,7 +2,7 @@
 // Hàng tên notable, keystone: tối đa hai hàng nguyên, còn lại sau nút "Xem đủ". Không cắt ngang chữ.
 import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 
-export interface Chip { id: string; name: string; keystone?: boolean; color?: string; title?: string; note?: string }
+export interface Chip { id: string; name: string; keystone?: boolean; color?: string; /** viền quanh chấm màu */ ring?: string; title?: string; note?: string }
 const props = defineProps<{ items: Chip[] }>();
 defineEmits<{ (e: "pick", id: string, keyboard: boolean): void }>();
 
@@ -53,7 +53,7 @@ async function toggle() {
 <template>
   <div ref="box" class="nc">
     <button v-for="c in all ? items : items.slice(0, limit)" :key="c.id" type="button" :class="{ ks: c.keystone }" :title="c.title" @click="$emit('pick', c.id, $event.detail === 0)">
-      <i v-if="c.color" :style="{ background: c.color }" />{{ c.name }}<span v-if="c.note" class="dim">{{ c.note }}</span>
+      <i v-if="c.color" :style="{ background: c.color, outline: c.ring ? `2px solid ${c.ring}` : undefined }" />{{ c.name }}<span v-if="c.note" class="dim">{{ c.note }}</span>
     </button>
     <button v-if="all || limit < items.length" type="button" class="more" @click="toggle">{{ all ? "Thu gọn" : `Xem đủ ${items.length}` }}</button>
   </div>

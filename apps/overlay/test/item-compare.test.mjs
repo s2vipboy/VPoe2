@@ -31,6 +31,11 @@ test("có DPS thì mod sát thương và tốc đánh không đếm lại", () =
   assert.deepEqual(arm.map((r) => [r.label, r.tone]), [["Armour", "up"], ["Adds Fire damage to Attacks", "down"]]);
 });
 
+test("lệch 1 do chợ làm tròn thì không tính là hơn hay kém", () => {
+  const tone = (a, b) => compareSides(side([], [["Physical DPS", a]]), side([], [["Physical DPS", b], ["Total DPS", b]])).find((r) => r.label === "Total DPS").tone;
+  assert.deepEqual([tone(104, 103), tone(104, 104), tone(104, 102), tone(104, 106)], ["", "", "down", "up"]);
+});
+
 test("tìm đúng họ mod để hiện mọi tier", () => {
   const m = { prefixes: [
     { id: "Life", name: "maximum Life", tiers: [{ tier: 1, text: "+(140-159) to maximum Life" }] },

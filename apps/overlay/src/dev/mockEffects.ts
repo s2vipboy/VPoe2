@@ -1,5 +1,5 @@
 // Dữ liệu giả cho spec 36, xem mock.ts.
-import type { EffectCatalog, EffectItem } from "../api";
+import type { EffectCatalog, EffectItem, PriceList } from "../api";
 
 const rune = (name: string, kind: string, level: number, ex: number | null, ...effects: [string, ...string[]][]): EffectItem => ({
   kind, name, base: null, level, ex, listings: null, source: null, effects: effects.map(([slot, ...lines]) => ({ slot, lines })),
@@ -30,10 +30,19 @@ const ITEMS: EffectItem[] = [
   unique("The Sentry", "Feathered Tiara", 10, 0.5, ["Helmet", "+(30–40) to maximum Life", "+(15–20)% to Lightning Resistance"]),
 ];
 
+const PRICES: [string, string, number, number | null][] = [
+  ["Currency", "Divine Orb", 120, -4], ["Currency", "Chaos Orb", 5.4, 12], ["Currency", "Exalted Orb", 1, null], ["Currency", "Orb of Augmentation", 0.032, 0.4], ["Currency", "Greater Orb of Transmutation", 0.51, 3],
+  ["Currency", "Mirror of Kalandra", 412_000, 31], ["Currency", "Perfect Orb of Augmentation", 88.4, -18], ["Fragments", "Simulacrum Splinter", 11.6, 6], ["Fragments", "The Arbiter's Reliquary Key", 3982.7, 9], ["Abyss", "Amanamu's Gaze", 2344.3, 54],
+  ["UncutGems", "Uncut Skill Gem (Level 20)", 1210, 22], ["UncutGems", "Uncut Skill Gem (Level 19)", 9.8, -40], ["LineageSupportGems", "Uul-Netol's Embrace", 2110, 231.6], ["Essences", "Perfect Essence of the Infinite", 41, 2],
+  ["SoulCores", "Soul Core of Tacati", 24, -7], ["Idols", "Fox Idol", 42.8, null], ["Runes", "Iron Rune", 17.9, 80], ["Runes", "Lesser Iron Rune", 6.7, 12], ["Ritual", "Omen of Sinistral Annulment", 640, 5], ["Expedition", "Black Scythe Artifact", 0.4, 1],
+  ["Delirium", "Concentrated Liquid Isolation", 290, -3], ["Breach", "Adaptive Catalyst", 15.7, 231.6], ["Verisium", "Adaptive Alloy", 7.6, 53.8], ["Forgemarks", "Undying Hide", 1764.5, 14],
+];
+
 export function effectMocks(bad: boolean, empty: boolean): Record<string, (a: any) => unknown> {
   const catalog = (): EffectCatalog => {
     if (bad) throw "Chưa tải dữ liệu ExileDB. Vào Cài đặt → Dữ liệu để tải.";
     return { items: empty ? [] : ITEMS, pricesAt: empty ? null : Math.floor(Date.now() / 1000) - 5400 };
   };
-  return { effect_catalog: catalog };
+  const list = (): PriceList => ({ items: empty ? [] : PRICES.map(([group, name, ex, change7]) => ({ group, name, ex, change7 })), at: empty ? null : Math.floor(Date.now() / 1000) - 5400 });
+  return { effect_catalog: catalog, price_list: list };
 }

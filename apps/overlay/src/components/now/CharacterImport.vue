@@ -28,6 +28,12 @@ async function run(what: typeof busy.value, f: () => Promise<unknown>) {
 const read = () => run("read", async () => { await api.characterImport(text.value.trim()); text.value = ""; open.value = false; emit("loaded"); });
 const update = () => run("update", async () => { await api.characterImport(null); emit("loaded"); });
 const file = () => run("file", async () => { const p = await api.pickPobXml(); if (p) { await api.pobImportFile(p); open.value = false; emit("loaded"); } });
+/** Nạp lại link cũ; nạp bằng mã hoặc file thì mở ô để dán mã mới. */
+function reload(link: boolean) {
+  if (link) void update();
+  else open.value = true;
+}
+defineExpose({ reload });
 const clear = () => run("clear", async () => { await api.pobCurrentClear(); open.value = false; });
 </script>
 

@@ -54,6 +54,7 @@ pub struct ChangeKey {
     char_level: Option<u32>,
     deaths: u32,
     allocated: Vec<String>,
+    passive_last: BTreeMap<String, String>,
     atlas_allocated: Vec<String>,
     points: BTreeMap<String, u32>,
 }
@@ -65,6 +66,7 @@ pub fn change_key(st: &LogState, deaths: u32) -> ChangeKey {
         char_level: st.char_level,
         deaths,
         allocated: st.allocated.clone(),
+        passive_last: st.passive_last.clone(),
         atlas_allocated: st.atlas_allocated.clone(),
         points: st.points_received.clone(),
     }

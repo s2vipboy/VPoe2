@@ -2,9 +2,9 @@
 import { ref, watch } from "vue";
 
 export const SECTIONS = {
-  now: ["here", "skills", "tree", "journal"],
-  gear: ["stash", "craft", "effects", "filter", "trades"],
-  build: ["overview", "skills", "tree", "upgrade", "library"],
+  now: ["here", "tree", "journal"],
+  gear: ["stash", "craft", "currency", "filter", "trades"],
+  build: ["overview", "tree", "upgrade", "library"],
   guide: ["campaign", "leveling", "endgame", "atlas"],
   settings: ["general", "game", "keys", "data", "legal"],
 } as const;
@@ -23,7 +23,10 @@ const OLD: Record<string, string> = {
   market: "gear:trades",
   "gear:market": "gear:trades",
   "gear:watch": "gear:trades",
+  "gear:effects": "gear:currency",
   campaign: "guide:campaign",
+  "now:skills": "now:here",
+  "build:skills": "build:overview",
   "build:stats": "build:overview",
   "build:gear": "build:overview",
   "settings:build": "build:library",
@@ -58,6 +61,13 @@ const VIEW_KEY = "gearView";
 const storage = typeof localStorage === "undefined" ? null : localStorage;
 export const gearView = ref<GearView>(GEAR_VIEWS.find((v) => v === storage?.getItem(VIEW_KEY)) ?? "look");
 watch(gearView, (v) => storage?.setItem(VIEW_KEY, v));
+
+/** Hai tab của trang Currency: bảng giá, tìm theo hiệu ứng. */
+export type CurrencyView = "prices" | "effects";
+export const currencyView = ref<CurrencyView>("prices");
+export function currencyViewOf(name: string | null | undefined): CurrencyView | null {
+  return name === "gear:effects" ? "effects" : name === "gear:currency" ? "prices" : null;
+}
 
 /** Ô đồ được yêu cầu bằng tên "build:upgrade:<ô>"; UpgradeFinder đọc rồi xoá. */
 export const upgradeSlot = ref<string | null>(null);

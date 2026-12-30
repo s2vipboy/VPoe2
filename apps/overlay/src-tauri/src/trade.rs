@@ -578,6 +578,18 @@ fn equip_rows(item: &ParsedItem, category: &str) -> Vec<EquipRow> {
     out
 }
 
+/// (số Augment Socket, mức thường của loại đồ). Nhiều hơn mức thường là đồ Exceptional hoặc Vaal ra thêm.
+fn sockets_of(item: &ParsedItem, category: &str) -> Option<(usize, usize)> {
+    let n = item.sockets.as_deref()?.matches('S').count();
+    let normal = match category {
+        "armour.chest" | "weapon.twosword" | "weapon.twoaxe" | "weapon.twomace" | "weapon.warstaff" | "weapon.talisman" | "weapon.bow"
+        | "weapon.crossbow" | "weapon.staff" => 2,
+        c if c.starts_with("armour.") || c.starts_with("weapon.") => 1,
+        _ => 0,
+    };
+    (n > 0).then_some((n, normal))
+}
+
 /// Mod đã nằm trong DPS hoặc phòng thủ của món.
 fn in_equip(norm: &str, category: &str) -> Option<&'static str> {
     let n = norm.to_ascii_lowercase();
@@ -831,7 +843,20 @@ pub fn draft_from_item(item: &ParsedItem, mode: Mode) -> QueryDraft {
         tag: "equip".into(),
         note: (e.best.round() > e.now.round()).then(|| format!("ở Quality 20%, hiện tại {}", e.now.round())),
     });
-    pseudo.splice(0..0, head);
+    // Artificer's Orb chỉ thêm tới mức thường, nên chỉ socket vượt mức mới làm món đắt hơn.
+    let sockets = sockets_of(item, category.unwrap_or("")).map(|(n, normal)| FilterRow {
+        key: "q:rune_sockets".into(),
+        text: format!("Sockets {n}"),
+        id: format!("{EQUIP}rune_sockets"),
+        option: None,
+        value: Some(n as f64),
+        min: Some(n as f64),
+        max: None,
+        enabled: n > normal,
+        tag: "socket".into(),
+        note: (n > normal).then(|| "nhiều hơn mức thường".into()),
+    });
+    pseudo.splice(0..0, head.chain(sockets));
     pseudo.extend(rows);
     // Định giá phôi: món còn đúng số ô trống như món này. Người dùng tự tick.
     if let Some((p, s)) = empty_slots(item, category) {
@@ -861,7 +886,27 @@ pub fn draft_from_item(item: &ParsedItem, mode: Mode) -> QueryDraft {
         d.quality.on = item.quality.unwrap_or(0) > 0;
     }
     d.corrupted = item.corrupted.then_some(true);
+    // Còn quá nhiều dòng so với mức chợ cho khách: bỏ tick từ cuối lên, giữ DPS, phòng thủ và dòng tổng.
+    while complexity(&query_from_draft(&d)) > GUEST_COMPLEXITY {
+        let Some(r) = d.rows.iter_mut().rev().find(|r| r.enabled && !matches!(r.tag.as_str(), "equip" | "socket" | "pseudo")) else { break };
+        r.enabled = false;
+        r.note = Some("chợ giới hạn số dòng lọc, muốn tick thì bỏ bớt dòng khác".into());
+    }
     d
+}
+
+/// Chợ từ chối truy vấn phức tạp của người không đăng nhập ("Query is too complex"). Đo 30/12/2026 bằng 25 lượt tìm:
+/// mọi lượt qua đều có `complexity` từ 10 trở xuống, mọi lượt bị từ chối đều trên 10.
+const GUEST_COMPLEXITY: usize = 10;
+
+/// Nhóm bắt buộc tốn 1 + số dòng, nhóm "ít nhất N" tốn 2 + số dòng; loại đồ, item level và mỗi lọc phòng thủ tốn 1.
+/// Quality, misc và yêu cầu chưa đo, tính như item level. Giá, độ hiếm, gộp tin không tốn.
+fn complexity(body: &Value) -> usize {
+    let q = &body["query"];
+    let stats: usize = q["stats"].as_array().into_iter().flatten().map(|g| 1 + usize::from(g["type"] == "count") + g["filters"].as_array().map_or(0, Vec::len)).sum();
+    let filters: usize = q["filters"].as_object().into_iter().flatten().filter(|(k, _)| *k != "trade_filters")
+        .map(|(_, g)| g["filters"].as_object().map_or(0, |m| m.keys().filter(|k| *k != "rarity").count())).sum();
+    stats + filters
 }
 
 fn range_value(min: Option<f64>, max: Option<f64>) -> serde_json::Map<String, Value> {
@@ -991,7 +1036,28 @@ pub fn query_from_draft(d: &QueryDraft) -> Value {
     if !fg.is_empty() {
         query["filters"] = Value::Object(fg);
     }
-    json!({ "query": query, "sort": { "price": "asc" } })
+    let mut body = json!({ "query": query, "sort": { "price": "asc" } });
+    if complexity(&body) > GUEST_COMPLEXITY {
+        slim_down(&mut body["query"]);
+    }
+    body
+}
+
+/// Cùng kết quả nhưng ít tốn hơn. Các nhóm "một trong các mã trùng chữ" gộp với nhóm bắt buộc thành một nhóm "ít nhất N":
+/// một món chỉ mang một trong các mã trùng chữ, nên khớp đủ N là khớp mọi dòng.
+fn slim_down(q: &mut Value) {
+    let groups = q["stats"].as_array().cloned().unwrap_or_default();
+    if groups.len() > 1 {
+        let need: usize = groups.iter().map(|g| if g["type"] == "count" { 1 } else { g["filters"].as_array().map_or(0, Vec::len) }).sum();
+        let all: Vec<Value> = groups.iter().flat_map(|g| g["filters"].as_array().cloned().unwrap_or_default()).collect();
+        q["stats"] = json!([{ "type": "count", "value": { "min": need }, "filters": all }]);
+    }
+    // Đã có tên base thì loại đồ là thừa.
+    if q.get("type").is_some() {
+        if let Some(t) = q.pointer_mut("/filters/type_filters/filters").and_then(Value::as_object_mut) {
+            t.remove("category");
+        }
+    }
 }
 
 fn used_from_draft(d: &QueryDraft) -> Vec<UsedFilter> {
@@ -1248,6 +1314,7 @@ pub(crate) fn finish(res: Result<ureq::Response, ureq::Error>, limiter: &Mutex<L
                 .ok()
                 .and_then(|v| v.pointer("/error/message").and_then(Value::as_str).map(str::to_owned));
             Err(match msg {
+                Some(m) if m.contains("too complex") => "Chợ không nhận nhiều dòng lọc như vậy khi chưa đăng nhập. Bỏ tick bớt một hai dòng rồi tìm lại.".to_owned(),
                 Some(m) => format!("Chợ trả lỗi {status}: {m}"),
                 None => format!("Chợ trả lỗi {status}"),
             })
@@ -1911,6 +1978,101 @@ mod tests {
             assert!(r.total > 0, "{class}: {line}");
             std::thread::sleep(Duration::from_secs(5));
         }
+    }
+
+    /// Lỗi người dùng báo 30/12: 4 dòng + 3 mã "more Spell Damage" + Energy Shield, chợ trả 400 "Query is too complex".
+    const FOCUS: &str = "Item Class: Foci\nRarity: Rare\nGolem Song\nLeyline Focus\n--------\nEnergy Shield: 155 (augmented)\n--------\nRequires: Level 70, 99 (unmet) Int\n--------\nSockets: S \n--------\nItem Level: 80\n--------\n{ Prefix Modifier \"Indomitable\" (Tier: 2) — Energy Shield }\n90(80-91)% increased Energy Shield\n{ Prefix Modifier \"Celestial\" (Tier: 3) — Mana, Energy Shield }\n29(27-32)% increased Energy Shield\n+22(21-26) to maximum Mana\n{ Prefix Modifier \"Occultist's\" (Tier: 1) }\n21(20-21)% more Spell Damage\n{ Suffix Modifier \"of the Philosopher\" (Tier: 4) — Attribute }\n+21(21-24) to Intelligence\n{ Suffix Modifier \"of the Polar Bear\" (Tier: 3) — Elemental, Cold, Resistance }\n+31(31-35)% to Cold Resistance\n";
+
+    #[test]
+    fn query_stays_under_guest_limit() {
+        let d = draft_for_text(FOCUS, Mode::Wide).unwrap();
+        assert_eq!(d.rows.iter().filter(|r| r.enabled).count(), 5, "không phải bỏ dòng nào");
+        let b = query_from_draft(&d);
+        assert!(complexity(&b) <= GUEST_COMPLEXITY, "{b}");
+        let g = b["query"]["stats"].as_array().unwrap();
+        assert_eq!((g.len(), &g[0]["type"], &g[0]["value"], g[0]["filters"].as_array().unwrap().len()), (1, &json!("count"), &json!({ "min": 4 }), 6));
+        // Tick thêm dòng: vẫn tìm đủ mọi dòng, chỉ bỏ lọc loại đồ vì đã có tên base.
+        let ilvl = QueryDraft { ilvl: MiscFilter { on: true, min: Some(80.0), max: None }, ..d };
+        assert_eq!(query_from_draft(&ilvl).pointer("/query/filters/type_filters/filters/category"), None);
+    }
+
+    /// Các lượt đã hỏi chợ thật: (dòng bắt buộc, mã trong nhóm "ít nhất N", lọc phòng thủ, loại đồ + item level, chợ nhận).
+    #[test]
+    fn complexity_matches_measured() {
+        for (and, count, equip, ty, ok) in [
+            (3, 3, 1, 1, false), (3, 2, 1, 1, true), (4, 0, 1, 1, true), (1, 3, 1, 1, true), (0, 6, 1, 1, true), (0, 7, 1, 1, false), (0, 7, 0, 1, true),
+            (0, 8, 1, 1, false), (7, 0, 1, 1, true), (8, 0, 1, 1, false), (8, 0, 0, 1, true), (9, 0, 1, 1, false), (4, 2, 1, 1, false), (5, 2, 1, 1, false),
+            (7, 0, 1, 2, false), (8, 0, 1, 0, true),
+        ] {
+            let list = |n: usize| vec![json!({}); n];
+            let mut stats = Vec::new();
+            if and > 0 { stats.push(json!({ "type": "and", "filters": list(and) })); }
+            if count > 0 { stats.push(json!({ "type": "count", "filters": list(count) })); }
+            let mut t = json!({ "rarity": {} });
+            for k in ["category", "ilvl"].iter().take(ty) { t[*k] = json!({}); }
+            let mut e = json!({});
+            if equip > 0 { e["es"] = json!({}); }
+            let b = json!({ "query": { "stats": stats, "filters": { "type_filters": { "filters": t }, "equipment_filters": { "filters": e }, "trade_filters": { "filters": { "collapse": {} } } } } });
+            assert_eq!(complexity(&b) <= GUEST_COMPLEXITY, ok, "{and} {count} {equip} {ty}");
+        }
+    }
+
+    #[test]
+    fn too_many_lines_are_unticked() {
+        let lines = ["+50 to Accuracy Rating", "8% increased Attack Speed", "+20 to Strength", "+20 to Dexterity", "+20 to Intelligence", "+40 to maximum Mana", "10% increased Rarity of Items found", "Adds 5 to 10 Fire damage to Attacks", "Adds 5 to 10 Cold damage to Attacks", "+3 Life gained per Enemy Killed"];
+        let d = draft_from_item(&item_with("Rare", "Gloves", &lines), Mode::Wide);
+        assert!(complexity(&query_from_draft(&d)) <= GUEST_COMPLEXITY);
+        assert!(d.rows.iter().filter(|r| r.enabled).count() >= 7);
+        assert!(d.rows.iter().any(|r| r.note.as_deref().is_some_and(|n| n.starts_with("chợ giới hạn"))));
+    }
+
+    const SPEAR: &str = "Item Class: Spears\nRarity: Normal\nExceptional Orichalcum Spear\n--------\nPhysical Damage: 46-62\nCritical Hit Chance: 5.00%\nAttacks per Second: 1.60\n--------\nRequires: Level 67, 98 (augmented) Str, 250 (augmented) Dex\n--------\nSockets: S S \n--------\nItem Level: 80\n--------\nGrants Skill: Spear Throw\n";
+
+    #[test]
+    fn extra_sockets_are_searched() {
+        for mode in [Mode::Exact, Mode::Wide, Mode::BaseOnly] {
+            let d = draft_for_text(SPEAR, mode).unwrap();
+            let r = row(&d, "equip.rune_sockets");
+            assert_eq!((r.text.as_str(), r.min, r.enabled), ("Sockets 2", Some(2.0), true));
+            let q = query_from_draft(&d);
+            assert_eq!(q["query"]["type"], "Orichalcum Spear");
+            assert_eq!(q["query"]["filters"]["equipment_filters"]["filters"], json!({ "rune_sockets": { "min": 2.0 } }));
+        }
+        // Đủ mức thường: có dòng để tự tick, không tick sẵn. Không có socket: không có dòng.
+        let one = draft_for_text(&SPEAR.replace("S S", "S"), Mode::Wide).unwrap();
+        assert!(!row(&one, "equip.rune_sockets").enabled);
+        let chest = ParsedItem { sockets: Some("S S".into()), ..rare_chest() };
+        assert!(!row(&draft_from_item(&chest, Mode::Wide), "equip.rune_sockets").enabled);
+        let chest = ParsedItem { sockets: Some("S S S".into()), ..rare_chest() };
+        assert!(row(&draft_from_item(&chest, Mode::Wide), "equip.rune_sockets").enabled);
+        assert!(draft_from_item(&rare_chest(), Mode::Wide).rows.iter().all(|r| r.tag != "socket"));
+    }
+
+    /// Tìm thật cây thương trên, có và không lọc socket: `cargo test -p poe2-overlay --lib live_sockets -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn live_sockets() {
+        let limiter = Mutex::new(Limiter::default());
+        let two = draft_for_text(SPEAR, Mode::Wide).unwrap();
+        let mut any = two.clone();
+        any.rows.iter_mut().for_each(|r| r.enabled = false);
+        let run = |d| {
+            let r = search_blocking(d, Mode::Wide, String::new(), &limiter, false).unwrap();
+            println!("{} tin, rẻ nhất {:?}, giữa {:?}", r.total, r.cheapest, r.median);
+            r.total
+        };
+        let n = run(two);
+        std::thread::sleep(Duration::from_secs(5));
+        assert!(n > 0 && n < run(any));
+    }
+
+    /// Tìm thật món trên: `cargo test -p poe2-overlay --lib live_focus -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn live_focus() {
+        let r = search_blocking(draft_for_text(FOCUS, Mode::Wide).unwrap(), Mode::Wide, String::new(), &Mutex::new(Limiter::default()), false).unwrap();
+        println!("{} tin, rẻ nhất {:?}", r.total, r.cheapest);
+        assert!(r.total > 0);
     }
 
     /// Tìm thật theo DPS, phòng thủ và dòng roll của Unique: `cargo test -p poe2-overlay --lib live_equip_search -- --ignored --nocapture`

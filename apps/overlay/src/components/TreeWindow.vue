@@ -10,6 +10,8 @@ import { cleanStat } from "../statVi";
 import { applyPrefs, watchPrefs } from "../theme";
 import { charLevel, watchCharLevel } from "../charLevel";
 import { useSnapshot } from "../snapshot";
+import { loadCharacter } from "../characterStore";
+import { useMyTree } from "../myTree";
 import Icon from "./icons/Icon.vue";
 import Hint from "./ui/Hint.vue";
 import StatText from "./ui/StatText.vue";
@@ -18,6 +20,7 @@ import PassiveTree from "./PassiveTree.vue";
 const build = ref<BuildView | null>(null);
 const snapshot = useSnapshot();
 const allocated = computed(() => snapshot.value?.state.allocated);
+const mine = useMyTree(snapshot);
 const error = ref<string | null>(null);
 let unlisten: UnlistenFn[] = [];
 
@@ -125,6 +128,7 @@ async function onBuildChanged() {
   backToBuild();
   build.value = null;
   levelsFile.value = null;
+  void loadCharacter();
   miles.value = await api.buildMilestones().catch(() => []);
   if (miles.value.length && !treeJson.value) treeJson.value = await loadTreeJson().catch(() => null);
   await reload();
@@ -134,6 +138,7 @@ onMounted(async () => {
   const s = await api.getState().catch(() => null);
   if (s) applyPrefs(s.config);
   watchCharLevel();
+  void loadCharacter();
   miles.value = await api.buildMilestones().catch(() => []);
   levelsFile.value = await api.buildLevels().catch(() => null);
   if (miles.value.length) treeJson.value = await loadTreeJson().catch(() => null);
@@ -189,7 +194,7 @@ onUnmounted(() => unlisten.forEach((u) => u()));
         <div v-else-if="error" class="error">{{ error }}</div>
         <div v-else-if="!build" class="dim">Đang tải…</div>
         <div v-else-if="!build.trees.length" class="dim">Build không có cây passive (thiếu pobXml).</div>
-        <PassiveTree v-else :specs="build.trees" :allocated="allocated" />
+        <PassiveTree v-else :specs="build.trees" :mine="mine" :allocated="allocated" :no-power="!!mine" />
       </div>
     </div>
   </div>

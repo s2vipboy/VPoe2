@@ -89,7 +89,7 @@ export function buildLevelPlan(
     const adj = adjacency(tree);
     for (const st of list) {
       if (st.level <= prev) continue;
-      const fresh = st.nodes.filter((id) => !have.has(id));
+      const fresh = st.nodes.filter((id) => !have.has(id) && tree.nodes[String(id)]); // quà nhiệm vụ không có trong cây
       const normal: number[] = [];
       const asc: number[] = [];
       for (const id of fresh) (tree.nodes[String(id)]?.a ? asc : normal).push(id);

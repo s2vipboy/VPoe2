@@ -15,7 +15,7 @@ export function tradeMocks(config: Config, bad: boolean, empty: boolean, item: P
     const maces = it.itemClass === "Two Hand Maces", boots = it.itemClass === "Boots", uni = it.rarity === "Unique";
     let i = 0;
     const head = [
-      ...(maces ? [row(i++, uni ? "Physical DPS 472" : "Physical DPS 412", "equip", uni ? 472 : 412, !uni, uni ? null : "ở Quality 20%, hiện tại 384"), ...(uni ? [] : [row(i++, "Elemental DPS 42", "equip", 42, false), row(i++, "Total DPS 455", "equip", 455, false, "ở Quality 20%, hiện tại 427")])] : []),
+      ...(maces ? [row(i++, uni ? "Physical DPS 472" : "Physical DPS 412", "equip", uni ? 472 : 412, !uni, uni ? null : "ở Quality 20%, hiện tại 384"), ...(uni ? [] : [row(i++, "Elemental DPS 42", "equip", 42, false), row(i++, "Total DPS 455", "equip", 455, false, "ở Quality 20%, hiện tại 427")]), { ...row(i++, "Sockets 3", "socket", 3, true, "nhiều hơn mức thường"), min: 3 }] : []),
       ...(boots ? [row(i++, "Armour 151", "equip", 151, true, "ở Quality 20%, hiện tại 132"), row(i++, "Energy Shield 42", "equip", 42, true, "ở Quality 20%, hiện tại 37")] : []),
       ...(res && !uni ? [row(i++, `+${res}% total Elemental Resistance`, "pseudo", res)] : []),
     ];
