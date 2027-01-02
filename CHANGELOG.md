@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.3
+
+2 January 2027. Install over 1.4.2, your settings stay.
+
+**Fixed**
+- **Add to stash** on a currency in the price window now adds to its count in **Gear → Stash**. It used to land in the item list below, so the stash looked empty. Currency added that way before is moved to the right place by itself; if you added the same one several times, the latest count is used
+- After adding you see how many the stash holds, and one button sets it to this stack when you were re-counting
+
+**Changed**
+- One stash for every build. It used to be a separate list per build, so switching builds showed an empty stash. Your old lists are merged the first time you open the app: the newest one wins, older ones only fill in what is missing
+
 ## 1.4.2
 
 31 December 2026. Install over 1.4.1, your settings stay.

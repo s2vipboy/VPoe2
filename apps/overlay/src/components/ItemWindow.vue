@@ -60,6 +60,7 @@ function setItem(t: string, it: ParsedItem | null, err: string | null) {
   itemError.value = err && trRust(err);
   skipNotice.value = null;
   msg.value = null;
+  added.value = null;
   editing.value = false;
   itemSeq.value++;
   checkSeq.value++;
@@ -96,7 +97,32 @@ const isBase = computed(() => {
 const say = (p: Promise<unknown>, ok: string) => p.then(() => { msg.value = ok; }, (e) => { msg.value = String(e); });
 let msgTimer = 0;
 watch(msg, (m) => { window.clearTimeout(msgTimer); if (m) msgTimer = window.setTimeout(() => (msg.value = null), 6000); });
-const addToStash = () => say(api.addItemText(text.value, ""), "Đã thêm vào kho.");
+/** Vừa cộng một chồng currency: số trong Kho bây giờ, để thấy khi bấm trùng và sửa lại bằng một nút. */
+const added = ref<{ name: string; stack: number; total: number } | null>(null);
+async function addToStash() {
+  const it = item.value, seq = itemSeq.value;
+  const name = it?.baseType ?? it?.name;
+  if (!it || !isCurrency(it) || !name) return say(api.addItemText(text.value, ""), "Đã thêm vào kho.");
+  try {
+    const inv = await api.addItemText(text.value, "");
+    if (seq !== itemSeq.value) return;
+    msg.value = null;
+    const stack = it.stackSize?.[0] ?? 1;
+    added.value = { name, stack, total: inv.currency.find((c) => c.name.toLowerCase() === name.toLowerCase())?.count ?? stack };
+  } catch (e) {
+    msg.value = String(e);
+  }
+}
+async function setStash() {
+  const a = added.value;
+  if (!a) return;
+  try {
+    await api.applyCurrency(a.name, a.stack, "set");
+    if (added.value === a) added.value = { ...a, total: a.stack };
+  } catch (e) {
+    msg.value = String(e);
+  }
+}
 const isUnique = computed(() => item.value?.rarity === "Unique");
 /** Trang bị, jewel: thứ có mod để đọc và so. */
 const gear = computed(() => !!item.value && !currency.value && !isWaystone.value);
@@ -215,6 +241,10 @@ onUnmounted(() => {
 
       <template v-else-if="currency">
         <CurrencyQuote :item="item" :seq="itemSeq" @add="addToStash" />
+        <div v-if="added" class="added" role="status">
+          <span class="ok">Trong Kho: {{ added.total }} {{ added.name }}</span>
+          <button v-if="added.total !== added.stack" type="button" title="Dùng khi bạn đếm lại cả chồng, không phải nhặt thêm" @click="setStash">Đặt = {{ added.stack }}</button>
+        </div>
         <ItemTranslate :key="itemSeq" :item="item" :text="text" />
       </template>
       <template v-else>
@@ -242,4 +272,5 @@ onUnmounted(() => {
 .secs > :deep(*) { padding: var(--s3) var(--s4); }
 .secs > :deep(* + *) { border-top: 1px solid var(--border-faint); }
 .secs > :deep(:empty) { display: none; }
+.added { display: flex; align-items: center; gap: var(--s2) var(--s3); flex-wrap: wrap; }
 </style>

@@ -219,19 +219,10 @@ onMounted(async () => {
 });
 watch(() => props.active, (v) => { void (v ? load() : flush()); });
 
-// Đổi build = đổi file kho: bỏ hoàn tác của kho cũ rồi nạp lại.
-let unlistenBuild: UnlistenFn | null = null;
 let unlistenInv: UnlistenFn | null = null;
 let unlistenRates: UnlistenFn | null = null;
 let dead = false;
 onMounted(async () => {
-  const u = await listen("build-changed", () => {
-    removed.value = [];
-    lastAdd.value = null;
-    void load();
-  });
-  if (dead) u();
-  else unlistenBuild = u;
   // Tỉ giá vừa tự cập nhật: tính lại tổng giá trị kho.
   const r = await listen("rates-changed", () => void loadPrices());
   if (dead) r();
@@ -243,7 +234,6 @@ onMounted(async () => {
 });
 onUnmounted(() => {
   dead = true;
-  unlistenBuild?.();
   unlistenInv?.();
   unlistenRates?.();
   void flush();

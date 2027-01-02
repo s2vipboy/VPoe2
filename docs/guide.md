@@ -57,7 +57,7 @@ Hover an item and press `Alt+E`. No click needed.
 While you play, the window opens beside your Inventory or Stash and the game keeps focus, so your sound and movement are not interrupted. Click the game or press Esc and it closes; pin it to keep it open. The window borrows the keyboard only while you type in a box. To go back to the old way, turn off **Price check keeps the game in focus** in **Settings → General**.
 
 The same key works for other things:
-- **Currency, runes, essences:** what it does and its poe.ninja price, with a button to add it to your stash list.
+- **Currency, runes, essences:** what it does and its poe.ninja price, with a button to add it to your stash list (**Gear → Stash**, shared by all your builds).
 - **Uniques:** shows the poe.ninja price at once. If unidentified, it lists the uniques it could be.
 - **Waystones:** **Runnable**, **Careful** or **Skip**, with the mods that are dangerous for your build.
 

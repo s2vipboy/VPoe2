@@ -57,7 +57,7 @@ Rê chuột vào món đồ, bấm `Alt+E`. Không cần bấm vào món.
 Khi đang chơi, cửa sổ mở cạnh Inventory hoặc Stash và game không mất tiêu điểm: tiếng không tắt, nhân vật vẫn điều khiển được. Bấm vào game hoặc Esc thì cửa sổ tự đóng, bấm ghim thì giữ lại. Cửa sổ chỉ mượn bàn phím lúc bạn gõ vào ô. Muốn như cũ thì tắt **Kiểm giá không làm game mất tiêu điểm** ở **Cài đặt → Chung**.
 
 Cùng phím đó dùng cho loại khác:
-- **Currency, rune, essence:** công dụng, giá theo poe.ninja, có nút thêm vào kho.
+- **Currency, rune, essence:** công dụng, giá theo poe.ninja, có nút thêm vào kho (**Đồ → Kho**, dùng chung cho mọi build).
 - **Unique:** hiện giá poe.ninja ngay. Chưa nhận dạng thì liệt kê các unique có thể.
 - **Waystone:** **Chạy được**, **Cẩn thận** hoặc **Bỏ**, kèm mod nào nguy hiểm với build của bạn.
 

@@ -73,10 +73,10 @@ Mọi phím đổi được. Giao diện có tiếng Việt và tiếng Anh; tê
 
 ## Cài đặt
 
-1. Tải `VPoe2_1.4.2_x64-setup.exe` ở [Releases](../../releases/latest) rồi chạy.
+1. Tải `VPoe2_1.4.3_x64-setup.exe` ở [Releases](../../releases/latest) rồi chạy.
 2. Bộ cài chưa có chữ ký số nên Windows SmartScreen có thể báo "Windows protected your PC". Bấm **More info → Run anyway**. Muốn chắc hơn thì so mã SHA-256 với mã ghi ở trang tải:
    ```powershell
-   Get-FileHash .\VPoe2_1.4.2_x64-setup.exe
+   Get-FileHash .\VPoe2_1.4.3_x64-setup.exe
    ```
 3. Để game ở **Windowed Fullscreen** rồi làm theo 3 bước thiết lập.
 4. Nên có: [pob2](https://github.com/Path-of-Agents/pob4agents) để tính DPS và EHP. Bấm **Cài pob2** ở màn thiết lập, khoảng 60 MB. Không có pob2 thì app vẫn chạy, chỉ thiếu phần so với build.

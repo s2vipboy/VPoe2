@@ -766,10 +766,6 @@ fn current_build_dir(state: &AppState) -> Result<PathBuf, String> {
         .ok_or_else(|| "chưa đặt thư mục build".to_string())
 }
 
-fn current_league(dir: &std::path::Path) -> Option<String> {
-    plan::load_build(dir).ok().and_then(|b| b.league)
-}
-
 fn cache_dir(app: &AppHandle) -> Result<PathBuf, String> {
     app.path().app_cache_dir().map_err(|e| e.to_string())
 }
@@ -1244,9 +1240,27 @@ fn set_client_log_path(path: String, app: AppHandle, state: State<AppState>) -> 
     Ok(())
 }
 
+/// Kho chung nằm cạnh config.json.
+fn stash_dir(state: &AppState) -> PathBuf {
+    state.config_path.parent().map(PathBuf::from).unwrap_or_default()
+}
+
 fn load_inventory(state: &AppState) -> Result<(PathBuf, Inventory), String> {
-    let dir = current_build_dir(state)?;
-    let inv = inventory::load(&dir, current_league(&dir))?;
+    let dir = stash_dir(state);
+    let (build, league) = {
+        let c = state.config.lock().unwrap();
+        (c.build_dir.clone().map(PathBuf::from), c.market_league.clone())
+    };
+    if !inventory::path(&dir).is_file() {
+        // Nơi có thể có kho riêng của bản cũ: cạnh build đang chọn, và nơi app tự tạo build.
+        let mut roots = vec![dir.join("builds")];
+        roots.extend(build.as_deref().and_then(|b| b.parent()).map(PathBuf::from).filter(|r| *r != roots[0]));
+        if let Some(inv) = inventory::merge_old(&roots) {
+            inventory::save(&dir, &inv)?;
+            return Ok((dir, inv));
+        }
+    }
+    let inv = inventory::load(&dir, league)?;
     Ok((dir, inv))
 }
 
@@ -1296,8 +1310,7 @@ async fn refresh_stash_prices(app: AppHandle, state: State<'_, AppState>) -> Res
 
 #[tauri::command]
 fn save_inventory(inv: Inventory, state: State<AppState>) -> Result<(), String> {
-    let dir = current_build_dir(&state)?;
-    inventory::save(&dir, &inv)
+    inventory::save(&stash_dir(&state), &inv)
 }
 
 #[tauri::command]
@@ -1320,7 +1333,8 @@ fn add_item_text(text: String, note: String, app: AppHandle, state: State<AppSta
 
 #[tauri::command]
 fn list_crafts(app: AppHandle, state: State<AppState>) -> Result<Vec<craft::CraftGuide>, String> {
-    let (dir, inv) = load_inventory(&state)?;
+    let dir = current_build_dir(&state)?;
+    let (_, inv) = load_inventory(&state)?;
     prices::ensure_rates(&app);
     let league = state.config.lock().unwrap().market_league.clone().unwrap_or_default();
     // Chỉ đọc cache poe.ninja/chợ đã có (không mạng); khác league → coi như chưa có giá.

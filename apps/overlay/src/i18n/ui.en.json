@@ -1711,5 +1711,7 @@
  "là bảng giá mới. Tìm theo hiệu ứng nằm ở tab bên cạnh.": "is a new price list. Find by effect is the tab next to it.",
  "Mở bảng giá": "Open prices",
  "luôn lưu tên VPoe2. Cài lại một lần rồi chọn VPoe2 trong Options → Item Filter của game.": "is always saved as VPoe2. Install it once more, then pick VPoe2 in the game under Options → Item Filter.",
- "Mở Filter": "Open Filter"
+ "Mở Filter": "Open Filter",
+ "Trong Kho: {0} {1}": "In stash: {0} {1}",
+ "Dùng khi bạn đếm lại cả chồng, không phải nhặt thêm": "Use when you re-counted the whole stack, not when you picked up more"
 }

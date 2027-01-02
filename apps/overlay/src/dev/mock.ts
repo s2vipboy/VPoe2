@@ -65,7 +65,7 @@ const ROOMS: Record<string, any> = {
 
 const GATE = '[RED_TEXT_GATE_REQUIRED] {"key":"ab12","effects":["Knight: Lead the Crusade: Skills which require Glory generate 3 Glory every 2 seconds","Runemark"]}';
 const UPDATE_NOTES: Record<string, [string, string]> = {
-  app: ["ok", "1.4.2"], pob2: ["done", "0.2.23 → 0.2.24 · PoB2 0.27.0"], data: ["ok", "Patch 1.0.1"], prices: ["done", "Conquerors of Wraeclast"], filter: ["ok", "NeverSink 1.0.3"],
+  app: ["ok", "1.4.3"], pob2: ["done", "0.2.23 → 0.2.24 · PoB2 0.27.0"], data: ["ok", "Patch 1.0.1"], prices: ["done", "Conquerors of Wraeclast"], filter: ["ok", "NeverSink 1.0.3"],
 };
 async function mockUpdate(ids: string[]) {
   for (const id of ids) {
@@ -80,6 +80,12 @@ export function install(): void {
   const label = q.get("w") ?? "main";
   if (q.get("tab")) localStorage.setItem("overlayTab", q.get("tab")!); // chụp ảnh hướng dẫn
   const d = makeData(q.get("s") ?? "");
+  const mockStash = (name: string, n: number, mode: string) => {
+    const c = d.inventory.currency.find((x) => x.name === name);
+    if (c) c.count = mode === "add" ? c.count + n : n;
+    else d.inventory.currency.push({ name, count: n, source: "mock", readAt: new Date().toISOString() });
+    return d.inventory;
+  };
   if (q.has("new")) localStorage.removeItem("whatsNew.seen"); else markNews(); // ?new: bảng Có gì mới
   d.state.config.zoom = Number(q.get("zoom")) || 1; // ?zoom=1.3: thử Cỡ chữ
   const item = { currency: d.currency, waystone: d.waystone, gear: d.gearItem, magic: d.magicRing, unique: { ...d.unique, unidentified: !!q.get("unid") } }[q.get("item") ?? ""] ?? d.rare;
@@ -150,8 +156,8 @@ export function install(): void {
     reset_hotkeys: () => { d.actions.forEach((x) => (x.key = x.default)); return d.actions; },
     get_inventory: () => d.inventory,
     save_inventory: (a) => { d.inventory = a.inv; },
-    add_item_text: () => d.inventory,
-    apply_currency: () => d.inventory,
+    add_item_text: () => mockStash("Exalted Orb", 12, "add"),
+    apply_currency: (a) => mockStash(a.name, a.count, a.mode),
     get_stash_prices: () => ({
       league: "Standard", updatedAt: d.snapshot.readAt, rates: { divine: { exalted: 120, samples: 1, at: d.snapshot.readAt, source: "ninja" } }, totalExalted: 320, divineExalted: 120, unpriced: [], unknown: [],
       note: null, queried: 0, ninjaAt: d.snapshot.readAt, ninjaTypes: [], ninjaLines: 3, ninjaCalls: 1,
